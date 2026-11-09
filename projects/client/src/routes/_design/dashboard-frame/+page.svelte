@@ -1,5 +1,6 @@
 <script lang="ts">
 import DashboardCustomizer from '#lib/components/dashboard/DashboardCustomizer.svelte';
+import { mediaImage } from '#lib/images/mediaImage.ts';
 import DashboardGreeting from '#lib/components/dashboard/DashboardGreeting.svelte';
 import { type DashboardLayout, dashboardPrefs } from '#lib/dashboard/dashboardPrefs.ts';
 import { pinKey } from '#lib/dashboard/listPins.ts';
@@ -123,8 +124,8 @@ const watching: WatchingNow = {
   title: 'The Boys',
   episode: { number: '1x05', title: 'Good for the Soul' },
   href: '/shows/the-boys-2019/seasons/1/episodes/5',
-  fanartUrl: 'https://media.trakt.tv/images/shows/000/099/080/fanarts/full/a049f455c1.jpg.webp',
-  stillUrl: 'https://media.trakt.tv/images/shows/000/099/080/fanarts/medium/a049f455c1.jpg.webp',
+  fanartUrl: mediaImage({ type: 'show', id: 99080, slot: 'fanart', size: 'full' }),
+  stillUrl: mediaImage({ type: 'show', id: 99080, slot: 'fanart', size: 'medium' }),
   endsAt: new Date(Date.now() + 31 * 60_000).toISOString(),
   runtime: 60,
 };

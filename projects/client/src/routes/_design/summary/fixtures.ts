@@ -1,10 +1,8 @@
 import { toExternalRatings } from '../../../lib/components/summary/toExternalRatings.ts';
 import { episodeType } from '../../../lib/components/media/episodeTags.ts';
-import { type ImageSize, imageUrl } from '../../../lib/utils/imageUrl.ts';
+import { mediaImage } from '../../../lib/images/mediaImage.ts';
 
 /** Real items with their real art and counts, so the summary, episode and action demos look like their pages. */
-const art = (path: string, size: ImageSize) => imageUrl(`media.trakt.tv/images/${path}`, size);
-
 export const noWayHome = {
   type: 'movie',
   id: 474180,
@@ -22,10 +20,10 @@ export const noWayHome = {
     'Peter Parker is unmasked and no longer able to separate his normal life from the high-stakes of being a super-hero. When he asks for help from Doctor Strange the stakes become even more dangerous, forcing him to discover what it truly means to be Spider-Man.',
   collection: { title: 'Spider-Man (MCU) Collection', href: '/lists/official/spider-man-mcu-collection' },
   credits: { duringCredits: true, afterCredits: true },
-  poster: art('movies/000/474/180/posters/medium/9ce30fb23f.jpg.webp', 'medium'),
-  posterThumb: art('movies/000/474/180/posters/medium/9ce30fb23f.jpg.webp', 'thumb'),
-  fanart: art('movies/000/474/180/fanarts/medium/9af09a031b.jpg.webp', 'full'),
-  fanartThumb: art('movies/000/474/180/fanarts/medium/9af09a031b.jpg.webp', 'thumb'),
+  poster: mediaImage({ type: 'movie', id: 474180, slot: 'poster', size: 'medium' }),
+  posterThumb: mediaImage({ type: 'movie', id: 474180, slot: 'poster', size: 'thumb' }),
+  fanart: mediaImage({ type: 'movie', id: 474180, slot: 'fanart', size: 'full' }),
+  fanartThumb: mediaImage({ type: 'movie', id: 474180, slot: 'fanart', size: 'thumb' }),
   tmdb: 'https://www.themoviedb.org/movie/634649',
   external: toExternalRatings({
     ratings: {
@@ -54,10 +52,10 @@ export const breakingBad = {
   runtime: 50,
   airedEpisodes: 62,
   rating: 9.32,
-  poster: art('shows/000/001/388/posters/medium/fa39b59954.jpg.webp', 'medium'),
-  posterThumb: art('shows/000/001/388/posters/medium/fa39b59954.jpg.webp', 'thumb'),
-  fanart: art('shows/000/001/388/fanarts/medium/fdbc0cb02d.jpg.webp', 'full'),
-  fanartThumb: art('shows/000/001/388/fanarts/medium/fdbc0cb02d.jpg.webp', 'thumb'),
+  poster: mediaImage({ type: 'show', id: 1388, slot: 'poster', size: 'medium' }),
+  posterThumb: mediaImage({ type: 'show', id: 1388, slot: 'poster', size: 'thumb' }),
+  fanart: mediaImage({ type: 'show', id: 1388, slot: 'fanart', size: 'full' }),
+  fanartThumb: mediaImage({ type: 'show', id: 1388, slot: 'fanart', size: 'thumb' }),
 } as const;
 
 export const seasonOne = {
@@ -69,7 +67,7 @@ export const seasonOne = {
   airedEpisodes: 7,
   rating: 8.5,
   season: { show: breakingBad.id, number: 1 },
-  poster: art('seasons/000/003/950/posters/medium/eded236292.jpg.webp', 'thumb'),
+  poster: mediaImage({ type: 'season', id: 3950, slot: 'poster', size: 'thumb' }),
 } as const;
 
 export const pilot = {
@@ -84,8 +82,8 @@ export const pilot = {
   rating: 8.37,
   votes: 5_008,
   season: { show: breakingBad.id, number: 1, episode: 1 },
-  screenshot: art('episodes/000/073/482/screenshots/medium/ef3352bcb8.jpg.webp', 'full'),
-  screenshotThumb: art('episodes/000/073/482/screenshots/medium/ef3352bcb8.jpg.webp', 'thumb'),
+  screenshot: mediaImage({ type: 'episode', id: 73482, slot: 'screenshot', size: 'full' }),
+  screenshotThumb: mediaImage({ type: 'episode', id: 73482, slot: 'screenshot', size: 'thumb' }),
   episodeType: episodeType({ season: 1, number: 1 }),
   parents: [
     { title: breakingBad.title, href: breakingBad.href },
@@ -103,33 +101,30 @@ export const pilot = {
 
 /** Breaking Bad's first four episodes, for screenshot cards. */
 export const seasonOneEpisodes = [
-  { episode: 1, id: 73482, title: 'Pilot', rating: 8.37, screenshot: '073/482/screenshots/medium/ef3352bcb8.jpg.webp' },
+  { episode: 1, id: 73482, title: 'Pilot', rating: 8.37 },
   {
     episode: 2,
     id: 73483,
     title: "Cat's in the Bag...",
     rating: 8.12,
-    screenshot: '073/483/screenshots/medium/f6bf31513b.jpg.webp',
   },
   {
     episode: 3,
     id: 73484,
     title: "...And the Bag's in the River",
     rating: 8.06,
-    screenshot: '073/484/screenshots/medium/9483b907fd.jpg.webp',
   },
   {
     episode: 4,
     id: 73485,
     title: 'Cancer Man',
     rating: 7.93,
-    screenshot: '073/485/screenshots/medium/ca9f75795e.jpg.webp',
   },
-].map(({ episode, screenshot, ...item }) => ({
+].map(({ episode, ...item }) => ({
   ...item,
   type: 'episode' as const,
   number: `1x0${episode}`,
   href: `${breakingBad.href}/seasons/1/episodes/${episode}`,
   season: { show: breakingBad.id, number: 1, episode },
-  screenshot: art(`episodes/000/${screenshot}`, 'thumb'),
+  screenshot: mediaImage({ type: 'episode', id: item.id, slot: 'screenshot', size: 'thumb' }),
 }));

@@ -6,6 +6,7 @@
   demo.
 -->
 <script lang="ts">
+import { mediaImage } from '#lib/images/mediaImage.ts';
 import DashboardPanel from '#lib/components/dashboard/DashboardPanel.svelte';
 import Specimen from '#lib/design/Specimen.svelte';
 import Variant from '#lib/design/Variant.svelte';
@@ -42,7 +43,7 @@ const vip: ProfileUser = {
   isLocked: false,
   vip: { kind: 'vip', tag: { text: 'OG', title: 'Original VIP Member' }, years: 15 },
   location: 'Planet Express',
-  coverUrl: 'https://media.trakt.tv/images/shows/000/099/080/fanarts/full/a049f455c1.jpg.webp',
+  coverUrl: mediaImage({ type: 'show', id: 99080, slot: 'fanart', size: 'full' }),
   about: null,
   joinedAt: '2010-09-25T17:49:25.000Z',
 };
@@ -81,7 +82,7 @@ const scrobbling: WatchingNow = {
   episode: null,
   href: '/movies/futurama-bender-s-big-score-2007',
   fanartUrl: vip.coverUrl,
-  stillUrl: 'https://media.trakt.tv/images/shows/000/099/080/fanarts/medium/a049f455c1.jpg.webp',
+  stillUrl: mediaImage({ type: 'show', id: 99080, slot: 'fanart', size: 'medium' }),
   endsAt: endsIn(73),
   runtime: 89,
 };
@@ -108,7 +109,7 @@ const matchScores = [94, 81, 62, 47, 31, 12];
 const relation = (value: Partial<ViewerRelation>) =>
   Promise.resolve({ follow: 'none', followsYou: false, blocked: false, requestId: null, ...value } as const);
 
-const listCover = 'https://media.trakt.tv/images/shows/000/167/187/fanarts/full/88ea4a00c4.jpg.webp';
+const listCover = mediaImage({ type: 'show', id: 167187, slot: 'fanart', size: 'full' });
 
 const tabs = (slug: string, section = '') => profileTabs({ slug, pathname: `/users/${slug}/${section}`, isSelf: true });
 

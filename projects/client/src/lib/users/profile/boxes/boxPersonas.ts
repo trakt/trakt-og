@@ -5,6 +5,7 @@ import type { WatchedItemRow } from '../watchedItemsSchema.ts';
 import type { BoxInput } from './BoxInput.ts';
 import { boxExtraLoader } from './boxExtraLoader.ts';
 import { boxMath } from './boxMath.ts';
+import { mediaImage } from '../../../images/mediaImage.ts';
 import { capitalize } from '../../../utils/capitalize.ts';
 
 /**
@@ -18,24 +19,10 @@ const DAY = 86_400_000;
 
 const at = (daysAgo: number, hour = 20) => new Date((TODAY - daysAgo) * DAY + hour * 3_600_000).toISOString();
 
-const imagePath = (kind: 'shows' | 'movies', trakt: number) =>
-  `media.trakt.tv/images/${kind}/${String(trakt)
-    .padStart(9, '0')
-    .replace(/(\d{3})(\d{3})(\d{3})/, '$1/$2/$3')}`;
+type MediaArgs = [trakt: number, slug: string, title: string, year: number, genres: string, aired?: number];
 
-type MediaArgs = [
-  trakt: number,
-  slug: string,
-  title: string,
-  year: number,
-  art: string,
-  genres: string,
-  aired?: number,
-];
-
-const media = (kind: 'shows' | 'movies', [trakt, slug, title, year, art, genres, aired]: MediaArgs) => {
-  const [fanart, poster] = art.split(' ');
-  const path = imagePath(kind, trakt);
+const media = (kind: 'shows' | 'movies', [trakt, slug, title, year, genres, aired]: MediaArgs) => {
+  const type = kind === 'shows' ? 'show' : 'movie';
   return {
     ids: { trakt, slug },
     title,
@@ -44,30 +31,30 @@ const media = (kind: 'shows' | 'movies', [trakt, slug, title, year, art, genres,
     aired_episodes: aired ?? null,
     genres: genres.split(' '),
     images: {
-      fanart: [`${path}/fanarts/medium/${fanart}.jpg.webp`],
-      poster: [`${path}/posters/medium/${poster}.jpg.webp`],
+      fanart: [mediaImage({ type, id: trakt, slot: 'fanart', size: 'medium' })],
+      poster: [mediaImage({ type, id: trakt, slot: 'poster', size: 'medium' })],
     },
   };
 };
 const show = (...args: MediaArgs) => media('shows', args);
 const film = (...args: MediaArgs) => media('movies', args);
 
-const severance = show(154997, 'severance', 'Severance', 2022, '9400ecb8e2 f60ddb06de', 'science-fiction mystery', 19);
-const shogun = show(170054, 'shogun-2024', 'Shōgun', 2024, '5295f531e4 6c986db7d0', 'drama war', 10);
-const slowHorses = show(155534, 'slow-horses', 'Slow Horses', 2022, '631e5c2683 6b6d40b6de', 'drama crime', 33);
-const thePitt = show(232884, 'the-pitt', 'The Pitt', 2025, '83c378f8a1 f45f3b3c1f', 'drama', 30);
-const theBear = show(189717, 'the-bear', 'The Bear', 2022, '59290b738d ef28e34e51', 'drama comedy', 46);
-const pluribus = show(206790, 'pluribus', 'Pluribus', 2025, '27e7ef3b00 e255ecc15c', 'drama fantasy', 9);
-const theOffice = show(2302, 'the-office', 'The Office', 2005, 'f8291605e7 af6d76d403', 'comedy', 186);
-const theThing = film(843, 'the-thing-1982', 'The Thing', 1982, '12e0dff3af aec9f68dac', 'horror mystery');
-const alien = film(295, 'alien-1979', 'Alien', 1979, '8dc868d676 42faf18edc', 'horror science-fiction');
-const duneTwo = film(537449, 'dune-part-two-2024', 'Dune: Part Two', 2024, 'b7e56e851f 2acc44f507', 'science-fiction');
-const dune = film(287071, 'dune-2021', 'Dune', 2021, '4257cce705 ac59f28ad6', 'science-fiction adventure');
-const arrival = film(210803, 'arrival-2016', 'Arrival', 2016, '00dd6427c9 fc306afd42', 'science-fiction drama');
-const sicario = film(171369, 'sicario-2015', 'Sicario', 2015, '06c19bf336 a3938a03db', 'crime thriller');
-const sinners = film(997581, 'sinners-2025', 'Sinners', 2025, 'cbebc553c1 5f2fd22691', 'horror thriller');
-const weapons = film(867094, 'weapons-2025', 'Weapons', 2025, '61b76e51d4 70d5a3734e', 'horror mystery');
-const nosferatu = film(808857, 'nosferatu-2024', 'Nosferatu', 2024, '0c8cd6c840 b1fde04511', 'horror fantasy');
+const severance = show(154997, 'severance', 'Severance', 2022, 'science-fiction mystery', 19);
+const shogun = show(170054, 'shogun-2024', 'Shōgun', 2024, 'drama war', 10);
+const slowHorses = show(155534, 'slow-horses', 'Slow Horses', 2022, 'drama crime', 33);
+const thePitt = show(232884, 'the-pitt', 'The Pitt', 2025, 'drama', 30);
+const theBear = show(189717, 'the-bear', 'The Bear', 2022, 'drama comedy', 46);
+const pluribus = show(206790, 'pluribus', 'Pluribus', 2025, 'drama fantasy', 9);
+const theOffice = show(2302, 'the-office', 'The Office', 2005, 'comedy', 186);
+const theThing = film(843, 'the-thing-1982', 'The Thing', 1982, 'horror mystery');
+const alien = film(295, 'alien-1979', 'Alien', 1979, 'horror science-fiction');
+const duneTwo = film(537449, 'dune-part-two-2024', 'Dune: Part Two', 2024, 'science-fiction');
+const dune = film(287071, 'dune-2021', 'Dune', 2021, 'science-fiction adventure');
+const arrival = film(210803, 'arrival-2016', 'Arrival', 2016, 'science-fiction drama');
+const sicario = film(171369, 'sicario-2015', 'Sicario', 2015, 'crime thriller');
+const sinners = film(997581, 'sinners-2025', 'Sinners', 2025, 'horror thriller');
+const weapons = film(867094, 'weapons-2025', 'Weapons', 2025, 'horror mystery');
+const nosferatu = film(808857, 'nosferatu-2024', 'Nosferatu', 2024, 'horror fantasy');
 
 type Show = typeof severance;
 type Movie = typeof theThing;
@@ -414,7 +401,7 @@ const lena = ((): Persona => {
           list(`Lena's list ${i + 1}`, [i < 12 ? 53 : 0, 20, 2, 30 + i], [arrival, sicario, dune]),
         ),
       ],
-      latestTen: film(842677, 'past-lives-2023', 'Past Lives', 2023, 'none none', 'drama'),
+      latestTen: film(842677, 'past-lives-2023', 'Past Lives', 2023, 'drama'),
     }),
   };
 })();

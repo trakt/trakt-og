@@ -1,4 +1,5 @@
 <script lang="ts">
+import { mediaImage } from '#lib/images/mediaImage.ts';
 import type { ReactionType } from '#lib/components/comments/ReactionType.ts';
 import { page } from '$app/state';
 import CommentCard from '#lib/components/comments/CommentCard.svelte';
@@ -54,7 +55,7 @@ const viewerFor = (comment: CommentResponse): CommentViewer => {
 };
 
 let reaction = $state<ReactionType>();
-const fanart = 'https://media.trakt.tv/images/shows/000/167/187/fanarts/full/88ea4a00c4.jpg.webp';
+const fanart = mediaImage({ type: 'show', id: 167187, slot: 'fanart', size: 'full' });
 </script>
 
 <div class="cards">

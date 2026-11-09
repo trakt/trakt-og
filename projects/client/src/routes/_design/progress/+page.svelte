@@ -30,6 +30,7 @@ import ProgressSeasonGrid from '#lib/users/progress/ProgressSeasonGrid.svelte';
 import { toProgressRow } from '#lib/users/progress/toProgressRow.ts';
 import type { ProgressListRow } from '#lib/users/progress/loadProgressListRow.ts';
 import { isProgressType, type ProgressType } from '#lib/users/progress/progressTypes.ts';
+import { mediaImage } from '#lib/images/mediaImage.ts';
 import { PLACEHOLDER_AVATAR } from '#lib/users/placeholderAvatar.ts';
 import { toProfileUser } from '#lib/users/toProfileUser.ts';
 
@@ -171,7 +172,7 @@ const owner = (slug: string, name: string) => ({ slug, name, href: `/users/${slu
 function sampleRow(id: number): ProgressListRow {
   const posters = progressFixture.watched(false)
     .filter(({ show }) => id === 3 || (id === 1 && [1388, 60300].includes(show.id)))
-    .map(({ show }) => ({ title: show.title, image: show.poster }));
+    .map(({ show }) => ({ title: show.title, image: mediaImage({ type: 'show', id: show.id, slot: 'poster', size: 'thumb' }) }));
   if (id === 3) return { href: '/users/morbus/watchlist', name: 'Watchlist', owner: owner('morbus', 'Morbus Iff'), posters };
   const [slug, name] = id === 1 ? ['prestige-tv', 'Prestige TV'] : id === 4 ? ['sci-fi-night', 'Sci-Fi Night'] : ['someday', 'Someday'];
   return { href: `/users/demo/lists/${slug}`, name, owner: owner('demo', 'Demo User'), posters };

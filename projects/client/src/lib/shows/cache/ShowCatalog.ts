@@ -18,7 +18,6 @@ export type CatalogEpisode = {
   readonly streamsOn?: string;
   readonly runtime?: number;
   readonly rating?: number;
-  readonly screenshot?: string;
 };
 
 export type CatalogSeason = {

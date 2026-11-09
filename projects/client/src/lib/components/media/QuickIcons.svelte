@@ -87,7 +87,7 @@ interface Props {
    * button of its own (the chart hero).
    */
   watchNow?: 'play' | 'cinema' | false;
-  /** The card's fanart, for the Watch Now dialog's header. Left out, the dialog fetches the item's own. */
+  /** The card's fanart, for the Watch Now dialog's header. Left out, the dialog builds it from the item's id. */
   watchNowArt?: string;
   /** What Watch Now opens, for a bar with no other target to find it from (a profile's history, a comment's poster). */
   watchNowTarget?: WatchTarget;

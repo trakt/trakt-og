@@ -124,7 +124,6 @@ describe('toCalendarCard', () => {
         worded: false,
         variant: 'fanart',
         hideTitle: false,
-        hideSmallTitle: true,
         tagline: undefined,
         rating: undefined,
         released: true,

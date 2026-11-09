@@ -16,7 +16,6 @@ const show: CachedShow = {
   runtime: 30,
   airedEpisodes: 4,
   fetchedAt: 0,
-  complete: true,
 };
 
 // Episode ids are season * 10 + number. Season 1 has 1x01-1x03, season 2 has 2x01 aired and 2x02 not yet.

@@ -16,11 +16,6 @@ export type CachedShow = {
   readonly airedEpisodes?: number;
   readonly firstAired?: string;
   readonly lastAired?: string;
-  /** `extended=images` paths, for `imageUrl`. */
-  readonly poster?: string;
-  readonly fanart?: string;
   /** When the metadata was read, in ms. */
   readonly fetchedAt: number;
-  /** The images were read too. A metadata-only response never sets it. */
-  readonly complete: boolean;
 };

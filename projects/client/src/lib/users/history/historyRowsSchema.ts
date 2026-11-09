@@ -1,14 +1,6 @@
 import { z } from 'zod/v4';
 import { watchedDateSchema } from '../../utils/watchedDateSchema.ts';
 
-export const images = z
-  .object({
-    poster: z.array(z.string()).nullish(),
-    fanart: z.array(z.string()).nullish(),
-    screenshot: z.array(z.string()).nullish(),
-  })
-  .nullish();
-
 export const movie = z.object({
   ids: z.object({ trakt: z.number(), slug: z.string() }),
   title: z.string(),
@@ -18,7 +10,6 @@ export const movie = z.object({
   votes: z.number().nullish(),
   /** A bare date. */
   released: z.string().nullish(),
-  images,
 });
 
 export const show = movie.extend({
@@ -38,7 +29,6 @@ export const episode = z.object({
   rating: z.number().nullish(),
   votes: z.number().nullish(),
   first_aired: z.string().nullish(),
-  images,
 });
 
 const play = { id: z.number(), watched_at: watchedDateSchema };

@@ -1,5 +1,4 @@
 import { z } from 'zod/v4';
-import { images } from '../../users/history/historyRowsSchema.ts';
 import type { ShowCatalog } from './ShowCatalog.ts';
 import { earlyStreamDate } from '../earlyStreamDate.ts';
 import { episodeReleasedAt } from '../episodeReleasedAt.ts';
@@ -23,7 +22,6 @@ const seasonsSchema = z.array(
           released: z.string().nullish(),
           runtime: z.number().nullish(),
           rating: z.number().nullish(),
-          images,
         }),
       )
       .nullish(),
@@ -54,7 +52,6 @@ export function toShowCatalog({ id, body, fetchedAt }: { id: number; body: unkno
           streamsOn: earlyStreamDate(episode),
           runtime: episode.runtime ?? undefined,
           rating: episode.rating ?? undefined,
-          screenshot: episode.images?.screenshot?.at(0),
         }))
         .toSorted((a, b) => a.number - b.number),
     }))

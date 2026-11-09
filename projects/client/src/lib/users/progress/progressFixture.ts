@@ -123,7 +123,6 @@ function toShow(sample: Sample): CachedShow {
     rating: 8.4,
     airedEpisodes: sample.seasons.flat().length,
     fetchedAt: NOW,
-    complete: true,
   };
 }
 

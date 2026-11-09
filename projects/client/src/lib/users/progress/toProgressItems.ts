@@ -88,7 +88,6 @@ export function toProgressItems({
     // The endpoint's next and last episodes stay; its watched counts don't (see the doc above).
     if (!base) return item;
     // Once the catalog is in, the next and last episodes follow your watches at once, without waiting on the endpoint.
-    // The endpoint's copy of the same episode carries its screenshot.
     const local = item.detail;
     return {
       ...item,

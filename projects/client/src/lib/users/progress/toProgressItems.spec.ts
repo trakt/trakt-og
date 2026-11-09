@@ -46,7 +46,6 @@ const droppedShow: CachedShow = {
   runtime: 30,
   airedEpisodes: 4,
   fetchedAt: 0,
-  complete: true,
 };
 
 describe('toProgressItems', () => {
@@ -181,9 +180,7 @@ describe('toProgressItems', () => {
       ],
     };
     const withNext = (id: number) =>
-      nitro.map((item) =>
-        item.show.id === 1 ? { ...item, next: { id, season: 1, number: id - 10, screenshot: 'shot.jpg' } } : item,
-      );
+      nitro.map((item) => (item.show.id === 1 ? { ...item, next: { id, season: 1, number: id - 10 } } : item));
     const next = (id: number) =>
       toProgressItems({
         ...base,
@@ -195,11 +192,10 @@ describe('toProgressItems', () => {
 
     it('should follow your watches without waiting on the endpoint', () => {
       expect(next(12)).toMatchObject({ id: 13, number: 3 });
-      expect(next(12)?.screenshot).toBeUndefined();
     });
 
-    it('should keep the endpoint’s copy of the same episode, with its screenshot', () => {
-      expect(next(13)).toMatchObject({ id: 13, screenshot: 'shot.jpg' });
+    it('should keep the endpoint’s copy of the same episode,', () => {
+      expect(next(13)).toMatchObject({ id: 13 });
     });
   });
 });

@@ -39,7 +39,6 @@ describe('toShowCatalog', () => {
             episode(1, 1, {
               episode_type: 'series_premiere',
               overview: 'Walt cooks.',
-              images: { screenshot: ['s.jpg'] },
               effective_release_date: '2008-01-20T14:00:00.000Z',
             }),
           ],
@@ -59,7 +58,6 @@ describe('toShowCatalog', () => {
       releasedAt: '2008-01-20T14:00:00.000Z',
       runtime: 47,
       rating: undefined,
-      screenshot: 's.jpg',
     });
   });
 

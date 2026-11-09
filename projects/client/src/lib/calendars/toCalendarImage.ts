@@ -45,6 +45,5 @@ export function toCalendarImage(item: CalendarItem, type: ImageType) {
     worded: type === 'thumb' || type === 'banner' || type === 'poster',
     variant: type === 'poster' ? ('poster' as const) : type === 'banner' ? ('banner' as const) : ('fanart' as const),
     hideTitle: item.type === 'movie' && type === 'poster',
-    hideSmallTitle: type === 'logo' || type === 'thumb' || type === 'poster' || type === 'banner',
   };
 }

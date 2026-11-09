@@ -34,8 +34,6 @@ interface Props {
   number?: string;
   /** The show above an episode title. OG hid it when the logo already names the show. */
   smallTitle?: { text: string; href: string };
-  /** Worded artwork already names the show. */
-  hideSmallTitle?: boolean;
   image?: string;
   /** Show artwork replaces an unwatched episode screenshot, as in OG. */
   spoilerImage?: string;
@@ -85,7 +83,6 @@ const {
   year,
   number,
   smallTitle,
-  hideSmallTitle = false,
   image,
   spoilerImage,
   logo,
@@ -162,7 +159,7 @@ const restoreTarget = $derived(target?.type === 'show' ? { ...target, type: 'sho
     <div class="titles">
       {#if episodeBadge}<EpisodeTypeBadge {...episodeBadge} inline />{/if}
       {#each tags as tag, i (i)}<CardTag {...tag} />{/each}
-      {#if smallTitle && !logo && !hideSmallTitle}
+      {#if smallTitle && !logo}
         <a class="titles-link small-title" href={smallTitle.href}>{smallTitle.text}</a>
       {/if}
       <div class={['title-wrapper', { 'hidden-title': hideTitle }]}>

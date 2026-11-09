@@ -16,7 +16,6 @@ export function progressItemFixture(
       runtime: 30,
       airedEpisodes: 10,
       fetchedAt: 0,
-      complete: true,
       ...show,
     },
     aired: 10,

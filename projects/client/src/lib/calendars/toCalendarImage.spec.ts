@@ -59,7 +59,6 @@ describe('toCalendarImage', () => {
       hideTitle: true,
       image: `${media}/movies/5/thumb/poster.webp`,
     });
-    expect(toCalendarImage(item, 'thumb')).toMatchObject({ hideSmallTitle: true, worded: true });
-    expect(toCalendarImage(item, 'fanart').hideSmallTitle).toBe(false);
+    expect(toCalendarImage(item, 'thumb')).toMatchObject({ worded: true });
   });
 });

@@ -35,6 +35,5 @@ export function toProgressShow(show: ProgressShowSource, fetchedAt: number): Cac
     firstAired: show.first_aired ?? undefined,
     lastAired: show.last_aired ?? undefined,
     fetchedAt,
-    complete: true,
   };
 }

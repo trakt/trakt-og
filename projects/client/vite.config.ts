@@ -9,14 +9,17 @@ import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // Cloudflare needs a Durable Object's class exported from the worker's own module, and SvelteKit's adapter only
-// exports the request handler. Wrangler bundles the class when it deploys.
+// exports the request handler. The production server build gets the class as an entry of its own, which wrangler
+// deploys as is. Dev never loads it: the adapter's dev stand-in for `cloudflare:workers` has no `DurableObject`.
+const WATCHING_NOW_LIVE_ENTRY = 'entries/watching-now-live';
+
 const withWatchingNowLive = (base: Adapter): Adapter => ({
   ...base,
   async adapt(builder) {
     await base.adapt(builder);
     await appendFile(
-      '.svelte-kit/cloudflare/_worker.js',
-      "\nexport { WatchingNowLive } from '../../src/lib/live/WatchingNowLive.ts';\n",
+      '.svelte-kit/cloudflare/worker/index.js',
+      `\nexport { WatchingNowLive } from './server/${WATCHING_NOW_LIVE_ENTRY}.js';\n`,
     );
   },
 });
@@ -41,11 +44,30 @@ export default defineConfig(({ mode }) => ({
     {
       name: 'zod-openapi-shim',
       enforce: 'pre',
-      // The real package's CommonJS build bundles a second copy of zod. The Worker bundle stubs it in wrangler.jsonc.
-      resolveId(source, _importer, options) {
-        if (source !== '@anatine/zod-openapi' || options.ssr) return null;
+      // The real package's CommonJS build bundles a second copy of zod into the pages and the Worker.
+      resolveId(source) {
+        if (source !== '@anatine/zod-openapi') return null;
         return fileURLToPath(new URL('./src/lib/zodOpenApiShim.ts', import.meta.url));
       },
+    },
+    {
+      name: 'watching-now-live-entry',
+      apply: 'build',
+      config: () => ({
+        environments: {
+          ssr: {
+            build: {
+              rolldownOptions: {
+                input: {
+                  [WATCHING_NOW_LIVE_ENTRY]: fileURLToPath(
+                    new URL('./src/lib/live/WatchingNowLive.ts', import.meta.url),
+                  ),
+                },
+              },
+            },
+          },
+        },
+      }),
     },
     sveltekit({
       compilerOptions: {

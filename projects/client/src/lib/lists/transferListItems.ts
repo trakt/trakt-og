@@ -1,5 +1,6 @@
 import { z } from 'zod/v4';
 import { createList } from '../components/lists/createList.ts';
+import { readListItemLimit } from '../components/lists/toggleListItem.ts';
 import type { createOverlay } from '../overlay/createOverlay.svelte.ts';
 import { emptyListMembership, withListItems } from '../overlay/listMembership.ts';
 import type { ListItemRef } from './fetchListItemRefs.ts';
@@ -153,6 +154,9 @@ async function addItems({
       target.watchlist ? '/sync/watchlist' : `/users/${encodeURIComponent(target.owner)}/lists/${target.id}/items`,
       body,
     );
+    if (response.status === 420 && target.watchlist) {
+      throw new Error((await readListItemLimit(response, { own: true, watchlist: true }))?.message ?? GENERIC_ERROR);
+    }
     if (!response.ok) throw new Error(response.status === 429 ? '429' : await listWriteError(response));
     const result = resultSchema.parse(await response.json());
     const accepted =

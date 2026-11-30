@@ -203,6 +203,20 @@ describe('transferListItems', () => {
     ).toBe(true);
     expect(overlay.patch).toHaveBeenCalledWith('watchlist', expect.any(Function), expect.any(Object));
   });
+  it('should say the watchlist is full when it refuses the copy', async () => {
+    server.use(
+      http.post('https://apiz.trakt.tv/sync/watchlist', () =>
+        HttpResponse.json(
+          { error: 'list_item_limit_reached' },
+          { status: 420, headers: { 'X-VIP-User': 'false', 'X-Account-Limit': '500' } },
+        ),
+      ),
+    );
+    const watchlist = { id: 0, name: 'Watchlist', owner: 'me', watchlist: true };
+    expect((await transfer({ move: false, destination: watchlist })).ok).toBe(false);
+    expect(rollback).toHaveBeenCalled();
+    expect(notify.error).toHaveBeenCalledWith('Your watchlist already holds 500 items.');
+  });
   it('should move from a watchlist through its sync removal and shared overlay helper', async () => {
     success();
     server.use(

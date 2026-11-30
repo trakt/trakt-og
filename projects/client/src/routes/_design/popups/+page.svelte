@@ -207,6 +207,9 @@ const limitToast = (limit: Parameters<typeof listItemLimitFailure>[0]) => {
     <DemoButton onclick={() => limitToast({ error: 'total_list_item_limit_reached', limit: 1_000, own: false, vip: false })}>
       Owner's lists full
     </DemoButton>
+    <DemoButton onclick={() => limitToast({ error: 'list_item_limit_reached', limit: 500, own: true, vip: false, watchlist: true })}>
+      Watchlist full
+    </DemoButton>
     <DemoButton onclick={() => toast.success('You hid Season 3 of Dexter.', {
       label: 'Undo',
       icon: undo,

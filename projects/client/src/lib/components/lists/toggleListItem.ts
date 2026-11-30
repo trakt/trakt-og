@@ -25,6 +25,7 @@ type ListItemLimit = {
   limit: number | null;
   own: boolean;
   vip: boolean;
+  watchlist?: boolean;
 };
 const resultSchema = z.object({ not_found: z.record(z.string(), z.array(z.unknown())).optional() });
 const limitErrorSchema = z.object({ error: z.enum(['list_item_limit_reached', 'total_list_item_limit_reached']) });
@@ -69,7 +70,10 @@ export async function toggleListItem({ target, list, viewer, remove, overlay, re
     const response = await request(`${path}${remove ? '/remove' : ''}`, {
       [`${target.type}s`]: [{ ids: { trakt: target.id } }],
     });
-    if (response.status === 420 && list) failure = (await limitFailure(response, list.owner === viewer)) ?? failure;
+    if (response.status === 420) {
+      failure =
+        (await readListItemLimit(response, { own: !list || list.owner === viewer, watchlist: !list })) ?? failure;
+    }
     if (!response.ok) throw new Error(String(response.status));
     const result = resultSchema.parse(await response.json());
     if (Object.values(result.not_found ?? {}).some((items) => items.length > 0)) throw new Error('Item not found');
@@ -87,14 +91,19 @@ export async function toggleListItem({ target, list, viewer, remove, overlay, re
   return true;
 }
 
-export function listItemLimitFailure({ error, limit, own, vip }: ListItemLimit): Failure {
+export function listItemLimitFailure({ error, limit, own, vip, watchlist }: ListItemLimit): Failure {
   const items = limit ? countLabel(limit, 'item') : 'the most items';
+  if (watchlist) return { message: `Your watchlist already holds ${items}.`, ...(vip ? {} : { action: upgrade }) };
   if (error === 'list_item_limit_reached') return { message: `This list already holds ${items}.` };
   if (!own) return { message: `This list's owner has already added ${items} to their lists.` };
   return { message: `You've already added ${items} to your lists.`, ...(vip ? {} : { action: upgrade }) };
 }
 
-async function limitFailure(response: Response, own: boolean) {
+/** The API's 420 for a list or watchlist add, as the toast that says which limit it hit. */
+export async function readListItemLimit(
+  response: Response,
+  { own, watchlist }: Pick<ListItemLimit, 'own' | 'watchlist'>,
+) {
   const body = limitErrorSchema.safeParse(await response.json().catch(() => null));
   if (!body.success) return null;
   const limit = Number(response.headers.get('x-account-limit'));
@@ -103,5 +112,6 @@ async function limitFailure(response: Response, own: boolean) {
     limit: Number.isFinite(limit) ? limit : null,
     own,
     vip: response.headers.get('x-vip-user') !== 'false',
+    watchlist,
   });
 }

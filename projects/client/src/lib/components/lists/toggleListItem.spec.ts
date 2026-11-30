@@ -108,6 +108,26 @@ describe('toggleListItem', () => {
       );
     },
   );
+  it.each([
+    ['false', '500', 'Your watchlist already holds 500 items.', true],
+    ['true', '5000', 'Your watchlist already holds 5,000 items.', false],
+  ])('should roll back a watchlist 420 (VIP %s) and say it is full', async (vip, limit, message, upgrade) => {
+    const params = setup();
+    server.use(
+      http.post('https://apiz.trakt.tv/sync/watchlist', () =>
+        HttpResponse.json(
+          { error: 'list_item_limit_reached' },
+          { status: 420, headers: { 'X-VIP-User': vip, 'X-Account-Limit': limit } },
+        ),
+      ),
+    );
+    expect(await toggleListItem({ ...params, list: null, viewer: 'me', remove: false })).toBe(false);
+    expect(params.overlay.state('movie', 1).watchlisted).toBeUndefined();
+    expect(params.notify.error).toHaveBeenCalledWith(
+      message,
+      upgrade ? expect.objectContaining({ label: 'Upgrade' }) : undefined,
+    );
+  });
   it('should open VIP credited to lists from the Upgrade button', async () => {
     const params = setup();
     const open = vi.fn();

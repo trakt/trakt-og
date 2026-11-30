@@ -104,6 +104,15 @@ describe('toProgressItem', () => {
       });
     });
 
+    it('should date the last watch from regular episodes, specials only when they count', () => {
+      const lateSpecial = new Map([...watched, [0, new Map([[1, ['2026-03-01T00:00:00Z']]])]]);
+
+      expect(toProgressItem({ ...base, watched: lateSpecial }).lastAt).toBe('2026-02-03T00:00:00Z');
+      expect(toProgressItem({ ...base, watched: lateSpecial, includeSpecials: true }).lastAt).toBe(
+        '2026-03-01T00:00:00Z',
+      );
+    });
+
     it('should name the hidden seasons in order, specials only when they count', () => {
       const hiddenSeasons = new Set([8, 0, 7]);
 

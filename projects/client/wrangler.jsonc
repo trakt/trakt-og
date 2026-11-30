@@ -1,19 +1,11 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "trakt-og",
-  "main": ".svelte-kit/cloudflare/_worker.js",
   "compatibility_date": "2026-09-29",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "binding": "ASSETS",
-    "directory": ".svelte-kit/cloudflare"
-  },
   // Served only on og.trakt.tv. wrangler deploy creates the DNS record and cert (same pattern as the auth worker).
   "routes": [{ "pattern": "og.trakt.tv", "custom_domain": true }],
   "workers_dev": false,
-  // og never reads the API contracts' OpenAPI metadata, and the real package's CommonJS build bundles a second zod.
-  // The browser build stubs it the same way (vite.config.ts).
-  "alias": { "@anatine/zod-openapi": "./src/lib/zodOpenApiShim.ts" },
   "observability": {
     "enabled": true
   },

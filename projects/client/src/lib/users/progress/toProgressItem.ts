@@ -33,10 +33,11 @@ const sum = (values: readonly number[]) => values.reduce((total, value) => total
 
 /**
  * Without a catalog: the summary's aired count against the overlay's episodes, specials left out like the count, and
- * hidden seasons left out like the catalog's.
+ * hidden seasons left out like the catalog's. The last watch skips specials unless they count, as the catalog's does,
+ * so the row sorts the same before and after its catalog loads.
  */
 function fromSummary(params: ToProgressItemParams): ProgressItem {
-  const { show, watched, resetAt, droppedAt, hiddenSeasons } = params;
+  const { show, watched, resetAt, droppedAt, hiddenSeasons, includeSpecials } = params;
   const aired = show.airedEpisodes ?? 0;
   const runtime = episodeRuntime(show);
   const visible = [...(watched ?? [])].filter(([number]) => !hiddenSeasons?.has(number));
@@ -45,7 +46,11 @@ function fromSummary(params: ToProgressItemParams): ProgressItem {
   const plays = sum(watches.map((dates) => dates.length));
   const done = watches.filter((dates) => dates.some((date) => !resetAt || date >= resetAt)).length;
   const completed = Math.min(done, aired);
-  const lastAt = latest(visible.flatMap(([, episodes]) => [...episodes.values()].flat()));
+  const lastAt = latest(
+    visible
+      .filter(([number]) => number > 0 || includeSpecials)
+      .flatMap(([, episodes]) => [...episodes.values()].flat()),
+  );
 
   return {
     show,

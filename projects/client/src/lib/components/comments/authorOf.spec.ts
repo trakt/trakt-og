@@ -25,6 +25,12 @@ describe('util: authorOf', () => {
     });
   });
 
+  it("should prefer the API's avatar URL, but not for a private member", () => {
+    const images = { avatar: { full: 'https://media.trakt.tv/users/1/avatar.webp?v=1730000000' } };
+    expect(authorOf(user({ images })).avatar).toBe(images.avatar.full);
+    expect(authorOf(user({ images, private: true })).avatar).toContain('/placeholders/medium/zoidberg.png');
+  });
+
   it('should fall back to the username and OG placeholder avatar', () => {
     const author = authorOf(user({ name: '  ', private: true }));
     expect(author.name).toBe('sean');

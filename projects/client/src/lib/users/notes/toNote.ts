@@ -2,7 +2,7 @@ import type { z } from 'zod/v4';
 import type { DatePreferences } from '../../settings/DatePreferences.ts';
 import { formatDate } from '../../utils/formatDate.ts';
 import { episodeNumber } from '../../components/media/episodeTags.ts';
-import { userAvatar } from '../../images/userAvatar.ts';
+import { avatarOf } from '../../images/userAvatar.ts';
 import { mediaImage } from '../../images/mediaImage.ts';
 import { toVipBadge } from '../toVipBadge.ts';
 import type { noteRowsSchema } from './noteRowsSchema.ts';
@@ -138,7 +138,7 @@ function author(user: Row['note']['user']) {
     id: user.ids.trakt ?? null,
     name: user.name?.trim() || user.username,
     href: `/users/${user.ids.slug ?? user.username}`,
-    avatar: user.ids.trakt ? userAvatar(user.ids.trakt) : PLACEHOLDER_AVATAR,
+    avatar: avatarOf(user) ?? PLACEHOLDER_AVATAR,
     vip: toVipBadge(user),
   };
 }

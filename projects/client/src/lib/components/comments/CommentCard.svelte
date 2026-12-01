@@ -89,7 +89,7 @@ import { parseComment } from './text/parseComment.ts';
 import { watchedIndicator } from './watchedIndicator.ts';
 import { withoutBlocked } from './withoutBlocked.ts';
 import { prefersReducedMotion } from 'svelte/motion';
-import { userAvatar } from '../../images/userAvatar.ts';
+import { avatarOf } from '../../images/userAvatar.ts';
 import { PLACEHOLDER_AVATAR } from '../../users/placeholderAvatar.ts';
 import { GENERIC_ERROR } from '../../utils/genericError.ts';
 import type { ReactionType } from './ReactionType.ts';
@@ -680,7 +680,7 @@ const vanish = (node: Element) => fade(node, { duration: prefersReducedMotion.cu
           placeholder="Reply to {author.name}..."
           submit="Reply"
           posting="Posting your reply"
-          avatar={settings?.user.ids.trakt ? userAvatar(settings.user.ids.trakt) : PLACEHOLDER_AVATAR}
+          avatar={(settings && avatarOf(settings.user)) || PLACEHOLDER_AVATAR}
           small
           oncancel={closeReply}
           gifs={page.data.gifs}

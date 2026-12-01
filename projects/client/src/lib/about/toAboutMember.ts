@@ -1,6 +1,6 @@
 import { PLACEHOLDER_AVATAR } from '../users/placeholderAvatar.ts';
 import { mediaImage } from '../images/mediaImage.ts';
-import { userAvatar } from '../images/userAvatar.ts';
+import { avatarOf, type AvatarSource } from '../images/userAvatar.ts';
 import type { AboutFavorite } from './AboutFavorite.ts';
 import type { AboutMember } from './AboutMember.ts';
 
@@ -20,6 +20,7 @@ export type AboutUserRow = {
   readonly username: string;
   readonly name?: string | null;
   readonly ids: { readonly slug?: string | null; readonly trakt?: number | null };
+  readonly images?: AvatarSource['images'];
   readonly location?: string | null;
   readonly joined_at?: string | null;
 };
@@ -60,7 +61,7 @@ export function toAboutMember({ user, favorites, stats }: ToAboutMemberParams): 
     slug: user.ids.slug ?? user.username,
     username: user.username,
     name: user.name?.trim() || user.username,
-    avatar: user.ids.trakt ? userAvatar(user.ids.trakt) : PLACEHOLDER_AVATAR,
+    avatar: avatarOf(user) ?? PLACEHOLDER_AVATAR,
     location: user.location?.trim() || null,
     since: yearOf(user.joined_at),
     favorites: favorites.slice(0, FAVORITES).map(toFavorite),

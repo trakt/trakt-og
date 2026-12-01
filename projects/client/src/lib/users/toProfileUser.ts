@@ -1,5 +1,5 @@
 import type { ProfileUser } from './ProfileUser.ts';
-import { userAvatar } from '../images/userAvatar.ts';
+import { avatarOf, type AvatarSource } from '../images/userAvatar.ts';
 import { webpImageUrl } from '../utils/imageUrl.ts';
 import { toVipBadge } from './toVipBadge.ts';
 import { PLACEHOLDER_AVATAR } from './placeholderAvatar.ts';
@@ -16,6 +16,7 @@ export type ProfileResponse = {
   readonly vip_cover_image?: string | null;
   readonly director?: boolean | null;
   readonly ids: { readonly slug?: string | null; readonly trakt?: number | null };
+  readonly images?: AvatarSource['images'];
   readonly location?: string | null;
   readonly about?: string | null;
   readonly joined_at?: string | null;
@@ -33,7 +34,7 @@ export function toProfileUser(profile: ProfileResponse): ProfileUser {
     username: profile.username,
     displayName,
     firstName: displayName.split(' ').at(0) ?? displayName,
-    avatarUrl: profile.ids.trakt && !isLocked ? userAvatar(profile.ids.trakt) : PLACEHOLDER_AVATAR,
+    avatarUrl: (!isLocked && avatarOf(profile)) || PLACEHOLDER_AVATAR,
     isPrivate: profile.private,
     // A private profile the viewer can't see comes back as username, ids and flags only, so `name` is missing.
     isLocked,

@@ -26,6 +26,7 @@ const user = z.object({
   vip_years: z.number().nullish(),
   director: z.boolean().nullish(),
   deleted: z.boolean().nullish(),
+  images: z.object({ avatar: z.object({ full: z.string().nullish() }).nullish() }).nullish(),
 });
 
 /** API's listing wraps each note; @trakt/api 0.6.0 types this endpoint as a bare NoteResponse[]. */

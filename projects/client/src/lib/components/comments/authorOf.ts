@@ -1,7 +1,7 @@
 import type { CommentResponse } from '@trakt/api';
 import { toVipBadge } from '../../users/toVipBadge.ts';
 import type { VipBadge } from '../../users/VipBadge.ts';
-import { userAvatar } from '../../images/userAvatar.ts';
+import { avatarOf } from '../../images/userAvatar.ts';
 import { PLACEHOLDER_AVATAR } from '../../users/placeholderAvatar.ts';
 
 export type CommentAuthor = {
@@ -24,7 +24,7 @@ export function authorOf(user: CommentResponse['user']): CommentAuthor {
     name: user.name?.trim() || user.username,
     href: `/users/${user.ids.slug}`,
     slug: user.ids.slug,
-    avatar: user.private || !user.ids.trakt ? PLACEHOLDER_AVATAR : userAvatar(user.ids.trakt),
+    avatar: (!user.private && avatarOf(user)) || PLACEHOLDER_AVATAR,
     badge: toVipBadge(user),
   };
 }

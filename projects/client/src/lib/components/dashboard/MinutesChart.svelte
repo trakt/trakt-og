@@ -1,5 +1,5 @@
 <!--
-  The Last 30 Days minutes chart: one bar a day, episodes stacked under movies in the genre tooltip's colors, over
+  The Last 30 Days minutes chart: one bar a day, episodes stacked under movies in the episode and movie colors, over
   dashed hour lines and a dashed line for the average watching day. Brackets over the bars group the days into the
   viewer's weeks, each with its total, the best one picked out. Hovering or focusing a bar dims the others, like the
   genre band, and shows the day, the time watched and a line per type; clicking it opens that day's history. Each

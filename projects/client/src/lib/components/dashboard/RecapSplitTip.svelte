@@ -1,7 +1,7 @@
 <!--
   The recap strip's hover card for a month or the year: its name in the month's accent beside the plays over a bar split
-  into episode plays (solid) and movie plays (striped), then a footer with a row for each and the shows or movies they
-  came from. The rows shimmer while the split loads, and a failed one offers Try again. Over a cell of `RecapRibbon`, it
+  into episode and movie plays in the Last 30 Days chart's colors, then a footer with a row for each and the shows or
+  movies they came from, its icon in that color so the rows key the bar. The rows shimmer while the split loads, and a failed one offers Try again. Over a cell of `RecapRibbon`, it
   takes the cell's `--month-accent`.
     <RecapSplitTip heading="October 2026 so far" plays={52} state={…} onretry={…} />
 -->
@@ -26,9 +26,9 @@ const exact = (n: number) => n.toLocaleString('en-US');
 const count = (n: number, one: string, many: string) => `${exact(n)} ${n === 1 ? one : many}`;
 </script>
 
-{#snippet row(svg: string, kind: string, tally: RecapTally | undefined, one: string, many: string)}
-  <span class="row">
-    <Icon {svg} fixedWidth />
+{#snippet row(kind: 'episode' | 'movie', tally: RecapTally | undefined, one: string, many: string)}
+  <span class="row" style:--type="var(--color-minutes-{kind})">
+    <Icon svg={mediaTypeIcons[kind]} fixedWidth />
     {#if tally}
       <span><b>{exact(tally.plays)}</b> {kind} {tally.plays === 1 ? 'play' : 'plays'}</span>
       {#if tally.titles !== null}<span class="titles">{count(tally.titles, one, many)}</span>{/if}
@@ -50,8 +50,8 @@ const count = (n: number, one: string, many: string) => `${exact(n)} ${n === 1 ?
     {#if state.status === 'failed'}
       <EmptyNote action={{ onclick: onretry, text: 'Try again' }}>The split didn't load.</EmptyNote>
     {:else}
-      {@render row(mediaTypeIcons.episode, 'episode', split?.episodes, 'show', 'shows')}
-      {@render row(mediaTypeIcons.movie, 'movie', split?.movies, 'movie', 'movies')}
+      {@render row('episode', split?.episodes, 'show', 'shows')}
+      {@render row('movie', split?.movies, 'movie', 'movies')}
     {/if}
   </TooltipFooter>
 </span>
@@ -103,18 +103,13 @@ const count = (n: number, one: string, many: string) => `${exact(n)} ${n === 1 ?
 }
 
 .episodes {
-  background-color: var(--month-accent);
+  background-color: var(--color-minutes-episode);
 }
 
-/* Movies stripe in a lighter accent, split from the episodes by a sliver of the box. */
+/* Split from the episodes by a sliver of the box. */
 .movies {
-  border-inline-start: var(--dashboard-recaps-tip-stripe) solid var(--color-tooltip-bg);
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--month-accent) var(--dashboard-recaps-tip-stripe-tint), var(--color-tooltip-text)) 0
-      var(--dashboard-recaps-tip-stripe),
-    transparent var(--dashboard-recaps-tip-stripe) calc(2 * var(--dashboard-recaps-tip-stripe))
-  );
+  border-inline-start: var(--dashboard-recaps-tip-split) solid var(--color-tooltip-bg);
+  background-color: var(--color-minutes-movie);
 }
 
 .row {
@@ -127,7 +122,7 @@ const count = (n: number, one: string, many: string) => `${exact(n)} ${n === 1 ?
   font-variant-numeric: tabular-nums;
 
   & :global(.icon) {
-    color: var(--month-accent);
+    color: var(--type);
   }
 
   & b {

@@ -3775,6 +3775,7 @@
   --color-error-scene-text: #fff;
   --color-error-scene-muted: rgb(255 255 255 / 0.72);
   --color-error-scene-faint: rgb(255 255 255 / 0.45);
+  --color-error-scene-speaker: var(--brand-primary); /* the tag bar's speaker, like the person fanart's character */
   --color-error-scene-winterfell: #0b0f17;
   --color-error-scene-winterfell-accent: #cfe1ff;
   --color-error-scene-matrix: #030805;

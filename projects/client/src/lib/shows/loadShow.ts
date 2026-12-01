@@ -8,13 +8,12 @@ import { api } from '../api/api.ts';
 import { assertOk } from '../api/assertOk.ts';
 import { rawApiFetch } from '../api/rawApiFetch.ts';
 import type { HeaderUser } from '../components/header/HeaderUser.ts';
-import { loadWatchNow } from '../components/watchnow/loadWatchNow.ts';
+import { loadWatchNowEarly } from '../components/watchnow/loadWatchNow.ts';
 import type { DatePreferences } from '../settings/DatePreferences.ts';
 import type { ViewerSettings } from '../settings/ViewerSettings.ts';
 import { toRelatedSource } from '../summary/toRelatedSource.ts';
 import { toShowEpisodes } from './toShowEpisodes.ts';
 import { toShowSummary } from './toShowSummary.ts';
-import { watchNowCountry } from '../settings/watchNowCountry.ts';
 import { okBody } from '../api/okBody.ts';
 import { contractSchema } from '../api/contractSchema.ts';
 import { type Season, seasonSchema } from './seasonSchema.ts';
@@ -22,7 +21,7 @@ import { loadPortraitToken } from '../images/loadPortraitToken.ts';
 
 type LoadShowParams = {
   fetch: typeof fetch;
-  /** Only for the parental guide, the one call here that needs the viewer. */
+  /** Only for the parental guide, the one call here that needs the viewer. It starts before the layout says who they are. */
   token: string | null;
   parent: () => Promise<{
     settings: ViewerSettings | null;
@@ -71,6 +70,7 @@ export async function loadShowData({ fetch, token, parent, id: requested, path =
   const client = api({ fetch });
   const summaryRead = client.shows.summary({ params: { id: requested }, query: { extended: 'full' } });
   const layout = parent();
+  const guideRead = guide ? fetchParentalGuide({ fetch, token, type: 'show', id: requested }) : [];
   // The extras go by the requested id alongside the summary, not after it; a non-canonical id redirects before they're
   // used. Each resolves to null on failure, and the catch only stops a failed summary leaving them unhandled.
   const id = requested;
@@ -81,16 +81,13 @@ export async function loadShowData({ fetch, token, parent, id: requested, path =
     okBody(client.shows.studios({ params: { id } })),
     // ponytail: every episode of every season in one response (~1KB each). Split per season if long runners get slow.
     raw(fetch, `/shows/${id}/seasons?extended=full,episodes`, seasonsBody),
-    layout.then(({ settings }) =>
-      loadWatchNow({
-        fetch,
-        path: `/shows/${id}`,
-        fallback: `/shows/${id}/seasons/1/episodes/1`,
-        country: watchNowCountry(settings),
-        settings,
-      }),
-    ),
-    guide ? layout.then(({ user }) => fetchParentalGuide({ fetch, token: user ? token : null, type: 'show', id })) : [],
+    loadWatchNowEarly({
+      fetch,
+      path: `/shows/${id}`,
+      fallback: `/shows/${id}/seasons/1/episodes/1`,
+      settings: layout.then(({ settings }) => settings),
+    }),
+    layout.then(({ user }) => (user ? guideRead : [])),
     layout.then(({ user }) => loadPortraitToken({ fetch, user })),
   ]);
   extras.catch(() => {});

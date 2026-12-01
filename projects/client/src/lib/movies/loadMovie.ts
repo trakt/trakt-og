@@ -3,19 +3,18 @@ import { redirect } from '@sveltejs/kit';
 import { api } from '../api/api.ts';
 import { assertOk } from '../api/assertOk.ts';
 import type { HeaderUser } from '../components/header/HeaderUser.ts';
-import { loadWatchNow } from '../components/watchnow/loadWatchNow.ts';
+import { loadWatchNowEarly } from '../components/watchnow/loadWatchNow.ts';
 import type { DatePreferences } from '../settings/DatePreferences.ts';
 import type { ViewerSettings } from '../settings/ViewerSettings.ts';
 import { toRelatedSource } from '../summary/toRelatedSource.ts';
 import { toMovieSummary } from './toMovieSummary.ts';
-import { watchNowCountry } from '../settings/watchNowCountry.ts';
 import { okBody } from '../api/okBody.ts';
 import { OFFICIAL_LISTS_LIMIT, pickCollectionList } from '../lists/pickCollectionList.ts';
 import { loadPortraitToken } from '../images/loadPortraitToken.ts';
 
 type LoadMovieParams = {
   fetch: typeof fetch;
-  /** Only for the parental guide, the one call here that needs the viewer. */
+  /** Only for the parental guide, the one call here that needs the viewer. It starts before the layout says who they are. */
   token: string | null;
   /** The layout's data, for the viewer's watch-now country, rating settings and note dates. */
   parent: () => Promise<{ settings: ViewerSettings | null; user: HeaderUser | null; datePreferences: DatePreferences }>;
@@ -32,6 +31,7 @@ export async function loadMovie({ fetch, token, parent, id: requested }: LoadMov
   const client = api({ fetch });
   const summaryRead = client.movies.summary({ params: { id: requested }, query: { extended: 'full' } });
   const layout = parent();
+  const guideRead = fetchParentalGuide({ fetch, token, type: 'movie', id: requested });
   // The extras go by the requested id alongside the summary, not after it; a non-canonical id redirects before they're
   // used. Each resolves to null on failure, and the catch only stops a failed summary leaving them unhandled.
   const id = requested;
@@ -50,16 +50,13 @@ export async function loadMovie({ fetch, token, parent, id: requested }: LoadMov
     okBody(client.movies.people({ params: { id } })),
     okBody(client.movies.studios({ params: { id } })),
     okBody(client.movies.releases({ params: { id } })),
-    layout.then(({ settings }) =>
-      loadWatchNow({
-        fetch,
-        path: `/movies/${id}`,
-        country: watchNowCountry(settings),
-        settings,
-      }),
-    ),
+    loadWatchNowEarly({
+      fetch,
+      path: `/movies/${id}`,
+      settings: layout.then(({ settings }) => settings),
+    }),
     collection,
-    layout.then(({ user }) => fetchParentalGuide({ fetch, token: user ? token : null, type: 'movie', id })),
+    layout.then(({ user }) => (user ? guideRead : [])),
     layout.then(({ user }) => loadPortraitToken({ fetch, user })),
   ]);
   extras.catch(() => {});

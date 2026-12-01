@@ -42,9 +42,14 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-const load = (token: string | null = 'token', cookies: Record<string, string> = {}, settings: unknown = null) =>
+const load = (
+  token: string | null = 'token',
+  cookies: Record<string, string> = {},
+  settings: unknown = null,
+  { isVip = true, fetch: loadFetch = fetch }: { isVip?: boolean; fetch?: typeof fetch } = {},
+) =>
   loadDashboard({
-    fetch,
+    fetch: loadFetch,
     locals: { token },
     cookies: { get: (key) => cookies[key] },
     parent: () =>
@@ -54,7 +59,7 @@ const load = (token: string | null = 'token', cookies: Record<string, string> = 
           firstName: 'OG',
           displayName: 'OG',
           avatarUrl: 'avatar',
-          isVip: true,
+          isVip,
           isDirector: false,
           joinedAt: null,
           named: true,
@@ -204,6 +209,47 @@ describe('loadDashboard', () => {
       expect(listReads).toEqual([]);
       expect(data.watched).toBe(12);
       expect(data.firstNight).toBeNull();
+    });
+
+    describe('blocking round trips', () => {
+      const countPath = /\/users\/me\/(watched|history|ratings|comments|lists)/;
+      const rounds = async (isVip: boolean) => {
+        let finished = 0;
+        let deepest = 0;
+        const reads: string[] = [];
+        const timed: typeof fetch = async (input, init) => {
+          const round = finished + 1;
+          const path = new URL(input instanceof Request ? input.url : String(input)).pathname;
+          if (path.startsWith('/users/')) deepest = Math.max(deepest, round);
+          reads.push(path);
+          await new Promise((resolve) => setTimeout(resolve, 10));
+          const response = await fetch(input, init);
+          finished = Math.max(finished, round);
+          return response;
+        };
+        await load('token', {}, null, { isVip, fetch: timed });
+        return { deepest, counts: reads.filter((path) => countPath.test(path)).length };
+      };
+
+      it('should add no second round trip to a non-VIP whose stats are empty', async () => {
+        server.use(http.get(`${API}/users/me/stats`, () => new HttpResponse(null, { status: 204 })));
+        const { deepest, counts } = await rounds(false);
+        expect(counts).toBeGreaterThan(0);
+        expect(deepest).toBe(1);
+      });
+
+      it('should read no counts for a VIP with the API stats, in one round trip', async () => {
+        const { deepest, counts } = await rounds(true);
+        expect(counts).toBe(0);
+        expect(deepest).toBe(1);
+      });
+
+      it('should still read the counts after a VIP whose stats are empty', async () => {
+        server.use(http.get(`${API}/users/me/stats`, () => new HttpResponse(null, { status: 204 })));
+        const { deepest, counts } = await rounds(true);
+        expect(counts).toBeGreaterThan(0);
+        expect(deepest).toBe(2);
+      });
     });
 
     it('should go without the panel, not fail the page, when the counts fail', async () => {

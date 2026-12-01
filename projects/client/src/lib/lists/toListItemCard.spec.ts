@@ -112,6 +112,19 @@ describe('toListItemCard', () => {
     expect(card(personRow, 'percentage').lines.at(0)).toEqual({ text: ' ', href: '/people/al-pacino' });
   });
 
+  it('should keep what the sort dividers group by, a season or episode under its show', () => {
+    const listedAt = listed.listed_at;
+    expect(card(movieRow, 'rank').sortFacts).toEqual({
+      title: 'Heat',
+      listedAt,
+      released: { at: '1995-12-15', dateOnly: true },
+      runtime: 170,
+    });
+    expect(card(seasonRow, 'rank').sortFacts).toEqual({ title: 'The Boys', listedAt, runtime: 480 });
+    expect(card(episodeRow, 'rank').sortFacts).toEqual({ title: 'The Boys', listedAt });
+    expect(card(personRow, 'rank').sortFacts).toEqual({ title: 'Al Pacino', listedAt });
+  });
+
   it('should skip rows the schema cannot read', () => {
     expect(
       listItemRowsSchema.parse([

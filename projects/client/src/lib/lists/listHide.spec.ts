@@ -14,6 +14,7 @@ const card = (fields: Partial<ListItemCard> = {}): ListItemCard => ({
   title: 'Heat',
   rank: 1,
   listRuntime: 170,
+  sortFacts: { title: 'Heat', listedAt: '2026-11-01T00:00:00.000Z' },
   lines: [
     { text: ' ', href: '/movies/heat-1995' },
     { text: ' ', href: '/movies/heat-1995' },

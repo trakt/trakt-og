@@ -51,7 +51,17 @@ export interface ListItemCard {
     readonly show?: string;
     readonly fanart?: string;
   };
+  /** What the list's sort dividers group it by: a season's or episode's show title, the sort's runtime and release. */
+  readonly sortFacts: SortFacts;
 }
+
+type SortFacts = {
+  readonly title: string;
+  readonly listedAt: string;
+  /** A movie's bare date, or an instant to read in the viewer's zone. */
+  readonly released?: { readonly at: string; readonly dateOnly: boolean };
+  readonly runtime?: number;
+};
 
 type Options = { sortBy: string; datePreferences: DatePreferences; now?: Date };
 
@@ -124,6 +134,15 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
     listRuntime: listItemRuntime(row),
     ...(row.notes?.trim() && { notes: row.notes.trim() }),
   };
+  const sortFacts = (title: string, facts: Pick<Facts, 'releasedDate' | 'firstAired' | 'runtime'> = {}): SortFacts => {
+    const at = facts.releasedDate ?? facts.firstAired;
+    return {
+      title,
+      listedAt: row.listed_at,
+      ...(at && { released: { at, dateOnly: Boolean(facts.releasedDate) } }),
+      ...(facts.runtime && { runtime: facts.runtime }),
+    };
+  };
   const sorted = (facts: Omit<Facts, 'listedAt'>, href: string) =>
     sortLine(sortBy, { ...facts, listedAt: row.listed_at }, href, datePreferences);
 
@@ -142,6 +161,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         runtime: movie.runtime ?? undefined,
         release: { at: movie.released ?? null, status: movie.status ?? null },
         noteTitle: { title: movie.title, year: movie.year ?? undefined, fanart: fanart('movie', movie.ids.trakt) },
+        sortFacts: sortFacts(movie.title, { releasedDate: movie.released, runtime: movie.runtime }),
         lines: lines({
           sorted: sorted(
             { ...movie, rating: rated(movie.rating ?? 0, movie.released), releasedDate: movie.released },
@@ -165,6 +185,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         airedEpisodes: show.aired_episodes ?? undefined,
         release: { at: show.first_aired ?? null, status: show.status ?? null },
         noteTitle: { title: show.title, year: show.year ?? undefined, fanart: fanart('show', show.ids.trakt) },
+        sortFacts: sortFacts(show.title, { firstAired: show.first_aired, runtime: show.total_runtime }),
         lines: lines({
           sorted: sorted(
             {
@@ -203,6 +224,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         airedEpisodes: season.aired_episodes ?? undefined,
         seasonOf: { show: show.ids.trakt, number: season.number },
         noteTitle: { title: `${show.title}: ${name}`, fanart: fanart('show', show.ids.trakt) },
+        sortFacts: sortFacts(show.title, { firstAired: season.first_aired, runtime: season.total_runtime }),
         lines: lines({
           top: { text: show.title, href: showHref(show.ids.slug) },
           sorted: sorted(
@@ -239,6 +261,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
           fanart: fanart('show', show.ids.trakt),
         },
         episodeBadge: episodeBadge(episode),
+        sortFacts: sortFacts(show.title, { firstAired: episode.first_aired, runtime: episode.runtime ?? show.runtime }),
         lines: lines({
           top: { text: show.title, href: showHref(show.ids.slug) },
           sorted: sorted(
@@ -264,6 +287,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         title: person.name,
         image: mediaImage({ type: 'person', id: person.ids.trakt, slot: 'headshot', size: 'thumb' }),
         noteTitle: { title: person.name },
+        sortFacts: sortFacts(person.name),
         lines: lines({ sorted: sorted({}, href), href }),
       };
     }

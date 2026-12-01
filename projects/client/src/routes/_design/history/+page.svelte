@@ -10,6 +10,7 @@ import { quickIconFill } from '#lib/components/media/quickIconFill.ts';
 import Specimen from '#lib/design/Specimen.svelte';
 import Variant from '#lib/design/Variant.svelte';
 import { overlay } from '#lib/overlay/overlay.ts';
+import calendarPlus from '#lib/icons/regular/calendar-plus.svg?raw';
 import HistoryItemBand from '#lib/users/history/HistoryItemBand.svelte';
 import { breakingBad, noWayHome, pilot, seasonOne, seasonOneEpisodes } from '../summary/fixtures.ts';
 
@@ -125,6 +126,28 @@ const upTo = {
   <DayGroup date="Unknown Date" runtime="59m">
     <PosterGrid>{@render episodeCard()}</PosterGrid>
   </DayGroup>
+</Specimen>
+
+<Specimen title="Sort dividers"
+  note="List pages group cards under the same divider on Title, Added Date, Release Date, Runtime, Trakt Percentage, Plays and the My sorts. Title marks the group with its letter, the others with the sort's icon. A rating group puts a heart in that rating's color in the margin, Unrated an outline.">
+  <Variant label="Title">
+    <DayGroup name={[{ text: 'A', bold: true }]} markText="A">
+      <PosterGrid>{@render historyCard('8:15 pm')}</PosterGrid>
+    </DayGroup>
+  </Variant>
+  <Variant label="Added Date">
+    <DayGroup name={[{ text: 'November ' }, { text: '2026', bold: true }]} mark={calendarPlus}>
+      <PosterGrid>{@render historyCard('8:15 pm')}</PosterGrid>
+    </DayGroup>
+  </Variant>
+  <Variant label="My Rating">
+    <DayGroup name={[{ text: '10', bold: true }, { text: ' — Totally Ninja!' }]} heart={10}>
+      <PosterGrid>{@render historyCard('8:15 pm')}</PosterGrid>
+    </DayGroup>
+    <DayGroup name={[{ text: 'Unrated', bold: true }]} heart={null}>
+      <PosterGrid>{@render episodeCard()}</PosterGrid>
+    </DayGroup>
+  </Variant>
 </Specimen>
 
 <Specimen title="Title band"

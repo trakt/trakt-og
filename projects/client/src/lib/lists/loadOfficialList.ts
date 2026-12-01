@@ -1,6 +1,6 @@
 import type { Collaborator } from '../users/lists/Collaborator.ts';
 import { error, redirect } from '@sveltejs/kit';
-import { readListFilters } from './readListFilters.ts';
+import { readListDividers, readListFilters } from './readListFilters.ts';
 import { loadListFilterSources } from './loadListFilterSources.ts';
 import type { ViewerSettings } from '../settings/ViewerSettings.ts';
 import type { HeaderUser } from '../components/header/HeaderUser.ts';
@@ -79,6 +79,7 @@ export async function loadOfficialList({ fetch, locals, params, url, parent, coo
     list,
     query,
     fadeHide,
+    dividers: readListDividers(cookies),
     filterSources,
     ...items,
     datePreferences,

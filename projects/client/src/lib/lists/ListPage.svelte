@@ -80,6 +80,15 @@
   import { listGenreOptions } from '#lib/lists/listGenreOptions.ts';
   import { listHref } from '#lib/lists/listHref.ts';
   import ListItemPoster from '#lib/lists/ListItemPoster.svelte';
+  import DayGroup from '#lib/components/history/DayGroup.svelte';
+  import DividersToggle from '#lib/components/filters/DividersToggle.svelte';
+  import { dividesListSort, groupListCards, type ListSortMark } from '#lib/lists/listSortGroups.ts';
+  import calendarPlus from '#lib/icons/regular/calendar-plus.svg?raw';
+  import calendarDays from '#lib/icons/regular/calendar-days.svg?raw';
+  import clock from '#lib/icons/regular/clock.svg?raw';
+  import checkThick from '#lib/icons/trakt/check-thick.svg?raw';
+  import collectionThick from '#lib/icons/trakt/collection-thick.svg?raw';
+  import playThick from '#lib/icons/trakt/play2-thick.svg?raw';
   import { listPrivacy } from '#lib/lists/listPrivacy.ts';
   import ListManageBar from '#lib/lists/ListManageBar.svelte';
   import { listSortHow, reverseHow } from '#lib/lists/listItemSorts.ts';
@@ -589,6 +598,7 @@ const request = (path: string, init?: Parameters<typeof rawApiFetch>[0]['init'])
     ownerManaging = false;
   });
   const managing = $derived(owner ? ownerManaging : canManage && manager.managing);
+
   // The items stat's count, which counts the filtered items: the total header doesn't apply the hide filters.
   const filteredCount = $derived(hiding ? hiddenStats?.count : listStats?.count);
   // The owner's count is the loaded selection's; until it loads, the filtered count.
@@ -596,6 +606,41 @@ const manageCount = $derived(
   owner && selectedKeys ? ownerCards.length : filteredCount ?? (data.list ? data.total : 0),
 );
   const displayCards = $derived(owner ? ownerCards : manager.cards);
+
+  // The sort dividers: on unless hidden, off while managing, and on My Rating once the viewer's ratings are in.
+  let dividers = $derived(data.dividers);
+  const sortBy = $derived(data.list ? data.sort.by : 'rank');
+  const dividing = $derived(dividesListSort(sortBy) && !managing);
+  const groupsReady = $derived(sortBy !== 'my_rating' || overlay.slices().ratings !== undefined);
+  const viewerDate = (by: string, card: ListItemCard) => {
+    const at = viewerValue(by)(card);
+    return typeof at === 'string' ? at : undefined;
+  };
+  const sortRuns = $derived(
+    dividing && dividers && groupsReady
+      ? groupListCards({
+        by: sortBy,
+        cards: displayCards,
+        timeZone: data.datePreferences.timeZone,
+        viewerOf: (card) => ({
+          rating: card.type === 'person' ? undefined : stateOf(card).rating,
+          watchedAt: viewerDate('watched', card),
+          collectedAt: viewerDate('collected', card),
+          plays: card.type === 'person' ? undefined : stateOf(card).watchedPlays,
+        }),
+        scope: shownCards,
+      })
+      : undefined,
+  );
+  const sortMarks: Readonly<Record<ListSortMark, string | undefined>> = {
+    letter: undefined,
+    added: calendarPlus,
+    released: calendarDays,
+    runtime: clock,
+    watched: checkThick,
+    collected: collectionThick,
+    plays: playThick,
+  };
   // The writes on the filtered items wait until the page knows which ones the hides drop.
   const writing = $derived((owner ? ownerBusy : manager.busy) || transferBusy || !itemsReady);
   // OG dragged only a ranked list that fits one page, and offered "Change position" in the other sorts.
@@ -791,6 +836,7 @@ const draggable = $derived(
           } />
       </span>
       <span class="filter-icons">
+        {#if dividing}<DividersToggle bind:shown={dividers} cookie="filter-hide-list-dividers" label="Sort dividers" />{/if}
         <TermsFilter
           bind:terms={() => data.query.terms ?? '', (terms) => goto(listHref(page.url, { terms }))}
         />
@@ -928,29 +974,46 @@ const draggable = $derived(
         <CardShimmerRow columns={6} ratio="poster" />
       {:else if displayCards.length > 0}
         {#if !(owner && managing) && pageMeta?.type === 'paginated'}<Pagination meta={pageMeta} label="List pages" />{/if}
-        <div class="grid" {@attach reorder.attach}>
-          <PosterGrid>
-            {#each reorder.items as item (item.key)}
-              <div data-list-item={item.key} class={{ dragging: reorder.dragging === item.key }} animate:flip={{ duration }}>
-                <ListItemPoster
-                  item={item}
-                  sortBy={data.sort.by}
-                  rank={list.displayNumbers && !managing ? item.rank : undefined}
-                  removing={() => removingFromOwner
-                    ? removedKeys.includes(item.key)
-                    : manager.isRemoved(item.key)}
-                  datePreferences={data.datePreferences}
-                  edit={managing ? edit : undefined}
-                  fade={fadeHide.fade}
-                  oneditnotes={owner || canManage
-                    ? (card) => owner ? editNotes(card) : openNotes(card)
-                    : undefined}
-                  ondeletenotes={owner || canManage ? deleteNotes : undefined}
-                />
-              </div>
-            {/each}
-          </PosterGrid>
-        </div>
+        {#if sortRuns}
+          {#each sortRuns as run (`${run.group.key}-${run.cards.at(0)?.key}`)}
+            <DayGroup name={run.group.name} mark={run.group.mark && sortMarks[run.group.mark]}
+              markText={run.group.mark === 'letter' ? run.group.name.at(0)?.text : undefined}
+              heart={run.group.heart}>
+              <PosterGrid>
+                {#each run.cards as item (item.key)}
+                  <div data-list-item={item.key}>{@render poster(item)}</div>
+                {/each}
+              </PosterGrid>
+            </DayGroup>
+          {/each}
+        {:else}
+          <div class="grid" {@attach reorder.attach}>
+            <PosterGrid>
+              {#each reorder.items as item (item.key)}
+                <div data-list-item={item.key} class={{ dragging: reorder.dragging === item.key }} animate:flip={{ duration }}>
+                  {@render poster(item)}
+                </div>
+              {/each}
+            </PosterGrid>
+          </div>
+        {/if}
+        {#snippet poster(item: ListItemCard)}
+          <ListItemPoster
+            item={item}
+            sortBy={data.sort.by}
+            rank={list.displayNumbers && !managing ? item.rank : undefined}
+            removing={() => removingFromOwner
+              ? removedKeys.includes(item.key)
+              : manager.isRemoved(item.key)}
+            datePreferences={data.datePreferences}
+            edit={managing ? edit : undefined}
+            fade={fadeHide.fade}
+            oneditnotes={owner || canManage
+              ? (card) => owner ? editNotes(card) : openNotes(card)
+              : undefined}
+            ondeletenotes={owner || canManage ? deleteNotes : undefined}
+          />
+        {/snippet}
         {#if reorder.ghost}
           <DragGhost ghost={reorder.ghost} {duration} onlanded={reorder.landed} poster={reorder.ghost.item.image} />
         {/if}

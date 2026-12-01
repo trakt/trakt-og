@@ -3,7 +3,7 @@ import { RATING_LABELS } from '../components/rating/ratingPrompt.ts';
 import type { LiveWatch } from '../dashboard/fetchWatching.ts';
 import { type ProfileRatings, toProfileRatings } from '../users/profile/toProfileRatings.ts';
 import type { SocialRow } from './SocialRow.ts';
-import { userAvatar } from '../images/userAvatar.ts';
+import { avatarOf, type AvatarSource } from '../images/userAvatar.ts';
 import { PLACEHOLDER_AVATAR } from '../users/placeholderAvatar.ts';
 import { ratingPercent } from '../utils/ratingPercent.ts';
 import { formatCount } from '../utils/formatCount.ts';
@@ -118,6 +118,7 @@ type Member = {
   readonly username: string;
   readonly private?: boolean | null;
   readonly ids: { readonly slug?: string | null; readonly trakt?: number | null };
+  readonly images?: AvatarSource['images'];
 };
 
 /** A private member shows as the placeholder, unless the viewer follows them: a follow on a private profile is approved. */
@@ -130,7 +131,7 @@ function toUser(user: Member, index: number, followed = false): ActivityUser {
     key: slug,
     name: user.username,
     href: `/users/${slug}`,
-    avatar: user.ids.trakt ? userAvatar(user.ids.trakt) : PLACEHOLDER_AVATAR,
+    avatar: avatarOf(user) ?? PLACEHOLDER_AVATAR,
   };
 }
 

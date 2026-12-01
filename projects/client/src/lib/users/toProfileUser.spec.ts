@@ -36,6 +36,13 @@ describe('toProfileUser', () => {
     });
   });
 
+  it("should prefer the API's avatar URL, but not on a locked profile", () => {
+    const images = { avatar: { full: 'https://secure.gravatar.com/avatar/abc' } };
+    expect(toProfileUser({ ...sean, images }).avatarUrl).toBe(images.avatar.full);
+    const locked = { username: 'morbo', private: true, ids: { slug: 'morbo', trakt: 706 }, images };
+    expect(toProfileUser(locked).avatarUrl).toContain('/placeholders/medium/zoidberg.png');
+  });
+
   it('should fall back to the username and OG defaults', () => {
     const user = toProfileUser({
       ...sean,

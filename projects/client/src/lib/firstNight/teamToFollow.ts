@@ -1,5 +1,6 @@
 import { api } from '../api/api.ts';
-import { userAvatar } from '../images/userAvatar.ts';
+import { PLACEHOLDER_AVATAR } from '../users/placeholderAvatar.ts';
+import { avatarOf } from '../images/userAvatar.ts';
 
 /** A Trakt team member a new member can follow from an empty Social Feed. */
 export type TeamMember = {
@@ -25,7 +26,7 @@ export async function fetchTeamToFollow(
       .map(({ user }) => ({
         slug: user.ids.slug ?? user.username,
         name: user.name?.trim() || user.username,
-        avatar: userAvatar(user.ids.trakt),
+        avatar: avatarOf(user) ?? PLACEHOLDER_AVATAR,
         // The city alone, as the about page's roster shows it: "Serrana, Brazil" is Serrana.
         location: user.location?.split(',').at(0)?.trim() || null,
         isPrivate: user.private,

@@ -1,6 +1,6 @@
 import { toVipBadge } from '../users/toVipBadge.ts';
 import type { VipBadge } from '../users/VipBadge.ts';
-import { userAvatar } from '../images/userAvatar.ts';
+import { avatarOf, type AvatarSource } from '../images/userAvatar.ts';
 import { imageUrl } from '../utils/imageUrl.ts';
 import { listMoviesOnly, posterItemType } from './listMoviesOnly.ts';
 import { listPath } from './listPath.ts';
@@ -26,6 +26,7 @@ export type ListRowSource = {
     readonly username: string;
     readonly name?: string | null;
     readonly ids: { readonly trakt?: number | null; readonly slug?: string | null };
+    readonly images?: AvatarSource['images'];
     /** Every list read sends these on its owner, so the row shows their VIP label without asking for it. */
     readonly vip?: boolean | null;
     readonly vip_ep?: boolean | null;
@@ -109,7 +110,7 @@ export function toListRow(list: ListRowSource): ListRow {
       name: list.user.name?.trim() || list.user.username,
       username: list.user.username,
       href: `/users/${ownerSlug}`,
-      avatar: list.user.ids.trakt ? userAvatar(list.user.ids.trakt) : PLACEHOLDER_AVATAR,
+      avatar: avatarOf(list.user) ?? PLACEHOLDER_AVATAR,
       vip: toVipBadge(list.user),
     },
     posters: posters.slice(0, 5).map((path) => ({ image: imageUrl(path, 'thumb') })),

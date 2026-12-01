@@ -28,7 +28,7 @@ import { postComment } from './postComment.ts';
 import { toCommentContentType } from './toCommentContentType.ts';
 import { prefersReducedMotion } from 'svelte/motion';
 import { viewerFetch } from '../../auth/viewerFetch.ts';
-import { userAvatar } from '../../images/userAvatar.ts';
+import { avatarOf } from '../../images/userAvatar.ts';
 import { PLACEHOLDER_AVATAR } from '../../users/placeholderAvatar.ts';
 
 const { item }: { item: CommentItem } = $props();
@@ -94,7 +94,7 @@ async function posted(comment: CommentResponse | null) {
         placeholder="Add a comment as {name}..."
         submit="Post"
         posting="Posting your comment"
-        avatar={user.ids.trakt ? userAvatar(user.ids.trakt) : PLACEHOLDER_AVATAR}
+        avatar={avatarOf(user) ?? PLACEHOLDER_AVATAR}
         rulesId="{id}-rules"
         spoiler={false}
         confirmLeave

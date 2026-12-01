@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { userAvatar } from '../../images/userAvatar.ts';
+import { avatarOf } from '../../images/userAvatar.ts';
 import { rawApiFetch } from '../../api/rawApiFetch.ts';
 const schema = z.array(
   z.object({
@@ -7,6 +7,7 @@ const schema = z.array(
       username: z.string(),
       name: z.string().nullish(),
       ids: z.object({ trakt: z.number().nullish(), slug: z.string().nullish() }),
+      images: z.object({ avatar: z.object({ full: z.string().nullish() }).nullish() }).nullish(),
     }),
   }),
 );
@@ -17,6 +18,6 @@ export async function loadFollowerCandidates(fetch: typeof globalThis.fetch) {
   return schema.parse(await response.json()).map(({ user }) => ({
     slug: user.ids.slug ?? user.username,
     name: user.name ? `${user.name} (@${user.ids.slug ?? user.username})` : `@${user.ids.slug ?? user.username}`,
-    avatar: user.ids.trakt ? userAvatar(user.ids.trakt) : undefined,
+    avatar: avatarOf(user),
   }));
 }

@@ -13,6 +13,7 @@ export const profileResponseSchema = z.object({
   vip_cover_image: z.string().nullish(),
   director: z.boolean().nullish(),
   ids: z.object({ slug: z.string().nullish(), trakt: z.number().nullish() }),
+  images: z.object({ avatar: z.object({ full: z.string().nullish() }).nullish() }).nullish(),
   location: z.string().nullish(),
   gender: z.string().nullish(),
   age: z.number().nullish(),

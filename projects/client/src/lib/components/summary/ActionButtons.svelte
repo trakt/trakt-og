@@ -47,8 +47,8 @@ interface Props {
   history?: boolean;
   historyTarget?: WatchTarget;
   library?: boolean;
-  /** Read-only progress on person credits, counting complete visible items. */
-  progress?: { watched: number; collected: number; visible: number; total: number };
+  /** Read-only progress on person credits, counting complete items out of the `total` the filters leave. */
+  progress?: { watched: number; collected: number; total: number };
   /** Off on person pages: people can't be added to lists. */
   list?: boolean;
   listTarget?: ListTarget;
@@ -115,15 +115,19 @@ const buttons = $derived(
     commentable && { kind: 'comment', icon: comment, label: 'Add comment', color: 'var(--brand-sixth)' },
   ].filter((button) => button !== false),
 );
-const percentOf = (count: number) => `${progress?.visible ? Math.trunc(count / progress.visible * 100) : 0}%`;
+const percentOf = (count: number) => `${progress?.total ? Math.trunc(count / progress.total * 100) : 0}%`;
 </script>
 
 <!-- Cancelling a check-in from the watching button puts focus back on the first button here (Check In). -->
 <div class="action-buttons" data-refocus>
   {#if progress}
     {#each [['watch', check, progress.watched, 'watched', 'var(--brand-tertiary)'], ['collect', collection, progress.collected, 'in library', 'var(--brand-quaternary)']] as const as [kind, icon, count, label, color] (kind)}
-      <SummaryAction readonly {color} {icon} iconShift={kind === 'watch' ? 'var(--quick-icon-trakt-shift)' : undefined} percent={percentOf(count)} text={label} selected={count > 0}
-        detail="{count} / {progress.total} {progress.total === 1 ? 'item' : 'items'}" />
+      <div>
+        <SummaryAction readonly {color} {icon} iconShift={kind === 'watch' ? 'var(--quick-icon-trakt-shift)' : undefined} percent={percentOf(count)} text={label} selected={count > 0}
+          detail="{count} / {progress.total} {progress.total === 1 ? 'item' : 'items'}" />
+        {#if count > 0}<span class="progress" aria-hidden="true" style:--action-color={color}><span
+          style:inline-size={percentOf(count)}></span></span>{/if}
+      </div>
     {/each}
   {/if}
   {#each buttons as { kind, icon, label, color, side } (kind)}
@@ -167,6 +171,22 @@ const percentOf = (count: number) => `${progress?.visible ? Math.trunc(count / p
   display: flex;
   flex-direction: column;
   gap: var(--summary-action-stack-gap);
+}
+
+/* The show summary's bar under its watched and library buttons, filled to the button's percent. */
+.progress {
+  display: block;
+  block-size: var(--watch-progress-height);
+  margin-block-start: var(--watch-progress-gap);
+  overflow: hidden;
+  border-radius: var(--radius-watch-progress);
+  background: var(--color-watch-progress-track);
+
+  & span {
+    display: block;
+    block-size: 100%;
+    background: var(--action-color);
+  }
 }
 
 /* A control that hides itself (the library, with adding off) takes no gap. */

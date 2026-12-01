@@ -62,6 +62,8 @@
   import { toCareerEras } from './toCareerEras.ts';
   import { toCreditsSearch } from './toCreditsSearch.ts';
   import { visibleCredits } from './visibleCredits.ts';
+  import ListStats from '#lib/lists/ListStats.svelte';
+  import { listProgress } from '#lib/lists/listProgress.ts';
   import { prefersReducedMotion } from 'svelte/motion';
 
 type Props = {
@@ -170,17 +172,15 @@ const filtered = $derived(
     });
   });
 
+  // The buttons and the toolbar's percentages count the same credits: the ones the filters and the picked era leave.
+  const stats = $derived({
+    count: shown.length,
+    runtime: 0,
+    items: shown.map(({ type, id, airedEpisodes = 0 }) => type === 'movie' ? { type, id } : { type, id, airedEpisodes }),
+  });
   const progress = $derived.by(() => {
-    const credits = tabs.find(({ id }) => id === tab)?.credits ?? [];
-  const fills = credits.map((credit) =>
-    quickIconFill({ state: overlay.state(credit.type, credit.id), airedEpisodes: credit.airedEpisodes })
-  );
-    return {
-      watched: fills.filter((fill) => fill.watched === 1).length,
-      collected: fills.filter((fill) => fill.collected === 1).length,
-      visible: credits.length,
-    total: person.departments.find(({ id }) => id === tab)?.credits.length ?? 0,
-    };
+    const { watched, collected } = listProgress(stats.items, overlay.state);
+    return { watched: watched.count, collected: collected.count, total: stats.count };
   });
 
   // URL canonicalization runs after the router starts, including when a shared link uses a different param order.
@@ -442,6 +442,7 @@ const isFaded = (credit: PersonCredit, state: ReturnType<typeof overlay.state>) 
         </Dropdown>
       {/if}
       <div class="controls">
+        {#if data.user}<ListStats itemCount={stats.count} {stats} progress progressOnly />{/if}
         <span class="sort">
           <Dropdown joined section="Sort">
             {#snippet trigger()}

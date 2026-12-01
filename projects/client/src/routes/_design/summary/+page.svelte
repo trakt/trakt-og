@@ -282,6 +282,14 @@ const videos: readonly VideoCard[] = [
   </div>
 </Specimen>
 
+<Specimen title="Person credit progress"
+  note="A person's page, signed in: how many of the credits the filters leave are watched and in the library, read-only, each with the show summary's bar under it, filled to its percent. Nothing done, the button stays outlined with no bar.">
+  <div class="watching-demo">
+    <ActionButtons progress={{ watched: 12, collected: 5, total: 45 }} history={false} library={false}
+      list={false} comment={false} />
+  </div>
+</Specimen>
+
 <Specimen title="Watching now"
   note="Check In while you're watching this page's movie or episode, or any episode of this page's show: Check In's red with the live dot in white, the time watched and left ticking under Watching Now, and a white line along the bottom edge. A check-in splits off a ✕ tile like history's +; a scrobble has none. A show's page gives the episode's number and links to it. Once it ends the dot stops, then Check In comes back.">
   <div class="watching-demo">
@@ -455,7 +463,7 @@ const videos: readonly VideoCard[] = [
   inline-size: calc(var(--summary-offset) - var(--gutter));
 }
 
-/* Three across, each about as wide as a summary's action column. */
+/* Three across, each about as wide as a summary's action column; one alone keeps that width. */
 .watching-demo {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

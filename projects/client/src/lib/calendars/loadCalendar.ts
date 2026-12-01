@@ -32,6 +32,8 @@ type LoadCalendarParams = {
   start: string | undefined;
   token: string | null;
   cookies: Pick<Cookies, 'get'>;
+  /** The request's `Accept-Language`, for the locale's first day of the week. */
+  languages?: string | null;
   sidenavHidden: boolean;
   now?: Date;
 };
@@ -39,7 +41,7 @@ type LoadCalendarParams = {
 const NOTHING_HIDDEN: HiddenCalendar = { shows: new Set(), movies: new Set() };
 
 /**
- * Loads one calendar month for SSR, with the viewer's display choices (list or month view, artwork, grouped episodes)
+ * Loads one calendar month for SSR, with the viewer's display choices (list or month view, artwork, grouped episodes, week start)
  * from their cookies. The public calendars go without the user's token: a stale cookie token would get a
  * 401 from the worker for data that doesn't depend on it. The My calendars need one, and send a signed-out viewer (or
  * one whose token stopped working) to sign in. Signed in, both leave out what the viewer hid from the calendar, and
@@ -55,6 +57,7 @@ export async function loadCalendar({
   start,
   token,
   cookies,
+  languages,
   sidenavHidden,
   now = new Date(),
 }: LoadCalendarParams) {
@@ -73,7 +76,7 @@ export async function loadCalendar({
   const today = dayIn(now, timeZone);
   // Both views page by month; the month grid pads its own weeks.
   const window = calendarWindow({ start, today, period: 'month', layout: 'list', startDay: preferences.startDay });
-  const display = calendarDisplay({ cookies });
+  const display = calendarDisplay({ cookies, languages });
   const ranges = calendarRanges(window.request.start_date, window.request.days);
   const filterConfig = calendarFilters({ slug, now });
   const filters = fromFilterDraft(toFilterDraft(parseAdvancedFilters(url.searchParams), filterConfig), filterConfig);

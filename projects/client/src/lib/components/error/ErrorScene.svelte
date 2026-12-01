@@ -2,8 +2,9 @@
   A full-screen error, dressed as a show or movie: the copy on the theme's tint at the left, the still fading in from
   30% across with one animated layer over it (snow, falling code, scanlines...). The big code is decoration; the label
   above it is the heading. Under the quote, the source's tag links to its page, a summary's tag bar with the speaker
-  after the slash. The caller's actions lead the button row, then Trakt's status and support pages, tinted in the
-  theme's accent. `preview` fills its frame instead of the screen, for the design-system demo.
+  after the slash, tinted like the person page's character. The caller's actions lead the button row, then Trakt's
+  status and support pages, tinted in the theme's accent. `preview` fills its frame instead of the screen, for the
+  design-system demo.
     <ErrorScene theme={matrix} code="500" label="Error 500 · Something broke" body="...">
       {#snippet actions()}<LinkButton onclick={retry}>Try again</LinkButton>{/snippet}
     </ErrorScene>
@@ -34,7 +35,7 @@ const headingId = $props.id();
 const word = $derived(!/^\d+$/.test(code));
 const source = $derived([
   { title: theme.source, href: theme.href },
-  ...(theme.speaker ? [{ title: theme.speaker }] : []),
+  ...(theme.speaker ? [{ title: theme.speaker, tint: 'var(--color-error-scene-speaker)' }] : []),
 ]);
 </script>
 

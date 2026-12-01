@@ -6,6 +6,7 @@ export const fadeHideOptions = [
   { id: 'watched', label: 'Watched' },
   { id: 'watching', label: 'Partially Watched', showsOnly: true },
   { id: 'unwatched', label: 'Not Watched' },
+  { id: 'dropped', label: 'Dropped', showsOnly: true },
   { id: 'collected', label: 'In Library' },
   { id: 'collecting', label: 'Partially In Library', showsOnly: true },
   { id: 'uncollected', label: 'Not In Library' },
@@ -48,6 +49,8 @@ export function matchesFadeHide(
       return share(state.watched, fill.watched, 'some');
     case 'unwatched':
       return share(state.watched, fill.watched, 'none');
+    case 'dropped':
+      return state.dropped === true;
     case 'collected':
       return share(state.collected, fill.collected, 'all');
     case 'collecting':

@@ -14,6 +14,7 @@ const SLICE_LABELS = {
   watchlist: 'watchlist',
   listMembership: 'lists',
   ratings: 'ratings',
+  dropped: 'dropped shows',
 } as const satisfies Partial<Record<keyof OverlaySlices, string>>;
 
 const WATCHED = ['watchedMovies', 'watchedShows'] as const;
@@ -24,6 +25,7 @@ const SLICES: Readonly<Record<FadeHideOption, readonly (keyof typeof SLICE_LABEL
   watched: WATCHED,
   watching: WATCHED,
   unwatched: WATCHED,
+  dropped: ['dropped'],
   collected: LIBRARY,
   collecting: LIBRARY,
   uncollected: LIBRARY,

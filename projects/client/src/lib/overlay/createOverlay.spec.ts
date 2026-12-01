@@ -191,6 +191,24 @@ describe('createOverlay', () => {
     });
   });
 
+  it('should count the watch that started a rewatch, kept to the minute while the reset keeps its seconds', async () => {
+    server.use(
+      http.get(`${API}/sync/watched/shows`, () =>
+        HttpResponse.json({
+          '2': { '11|1': { '101': ['2025-12-15T04:53:00.000Z'], '102': ['2025-12-15T04:52:00.000Z'] } },
+        }),
+      ),
+      http.get(`${API}/users/hidden/progress_watched_reset`, () =>
+        HttpResponse.json([{ type: 'show', hidden_at: '2025-12-15T04:53:29.000Z', show: ids(2) }]),
+      ),
+    );
+    const { overlay } = setup();
+    await overlay.start('sean');
+
+    expect(overlay.state('show', 2)).toMatchObject({ rewatchedEpisodes: 1, rewatchedPlays: 1 });
+    expect(overlay.state('season', 11, { show: 2, number: 1 })).toMatchObject({ rewatchedEpisodes: 1 });
+  });
+
   describe('for seasons', () => {
     it('should count one season of its show, specials included', async () => {
       const { overlay } = setup();

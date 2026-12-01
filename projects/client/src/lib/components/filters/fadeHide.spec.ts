@@ -44,8 +44,21 @@ describe('matchesFadeHide', () => {
     expect(matches('unrated', { rating: 8 })).toBe(false);
   });
 
+  it('should match only shows the viewer dropped', () => {
+    expect(matches('dropped', { dropped: true })).toBe(true);
+    expect(matches('dropped', { dropped: false })).toBe(false);
+  });
+
   it('should match nothing while the state is unknown', () => {
-    const options: FadeHideOption[] = ['watched', 'unwatched', 'uncollected', 'unwatchlisted', 'unlisted', 'unrated'];
+    const options: FadeHideOption[] = [
+      'watched',
+      'unwatched',
+      'dropped',
+      'uncollected',
+      'unwatchlisted',
+      'unlisted',
+      'unrated',
+    ];
     expect(options.filter((option) => matches(option, {}, 10))).toEqual([]);
   });
 });

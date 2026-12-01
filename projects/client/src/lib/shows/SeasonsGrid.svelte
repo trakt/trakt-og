@@ -31,6 +31,8 @@ interface Props {
 
 const { showId, seasons, signedIn = false, initialFilters = { fade: [], hide: [] }, datePreferences }: Props = $props();
 
+// Dropping is a whole-show state, so it never tells one season from another.
+const options = fadeHideOptions.filter(({ id }) => id !== 'dropped');
 let filters = $derived(initialFilters);
 const cards = $derived(
   seasons.map((card) => {
@@ -68,7 +70,7 @@ function clearHide() {
 {#if seasons.length > 0}
   <section class="seasons" aria-labelledby="seasons" {@attach trackDrilldowns({ source: 'seasons' })}>
   <SortHeading id="seasons" {count} noun="Season" sorts={SEASON_SORTS} bind:by bind:flipped loading={stats.loading}>
-    {#snippet controls()}{#if signedIn}<FadeHideMenu value={filters} options={fadeHideOptions} cookie="show" onchange={(next) => (filters = next)} />{/if}{/snippet}
+    {#snippet controls()}{#if signedIn}<FadeHideMenu value={filters} {options} cookie="show" onchange={(next) => (filters = next)} />{/if}{/snippet}
   </SortHeading>
   {#if cards.length === 0}
     <EmptyState action={{ text: 'Show hidden seasons', onclick: clearHide }} />

@@ -19,7 +19,7 @@ const list = (overrides: Record<string, unknown> = {}) => ({
     vip: true,
     vip_ep: true,
   },
-  images: { posters: ['media.trakt.tv/images/a/posters/medium/1.jpg.webp', 'b', 'c', 'd', 'e', 'f'] },
+  images: { posters: ['media.trakt.tv/lists/1/medium/poster.webp', 'b', 'c', 'd', 'e', 'f'] },
   ...overrides,
 });
 
@@ -40,7 +40,7 @@ describe('toUserListRow', () => {
         vip: { kind: 'vip', tag: { text: 'EP', title: 'Executive Producer' }, years: null },
       },
       posters: [
-        { image: 'https://media.trakt.tv/images/a/posters/thumb/1.jpg.webp' },
+        { image: 'https://media.trakt.tv/lists/1/thumb/poster.webp' },
         { image: 'https://b' },
         { image: 'https://c' },
         { image: 'https://d' },

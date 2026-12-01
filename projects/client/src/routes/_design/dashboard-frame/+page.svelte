@@ -92,7 +92,7 @@ const greetings = $derived([
   },
   {
     label: 'Not VIP, with a chosen cover',
-    user: { ...newMember, coverUrl: 'https://media.trakt.tv/images/shows/000/099/080/fanarts/full/a049f455c1.jpg.webp' },
+    user: { ...newMember, coverUrl: mediaImage({ type: 'show', id: 99080, slot: 'fanart', size: 'full' }) },
     since: newSince,
     stats: pastTheWall,
     recaps: recapsOf([...quietMonths, pastTheWall.total_plays]),

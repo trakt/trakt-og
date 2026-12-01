@@ -5,7 +5,7 @@ import PosterGrid from '#lib/components/media/PosterGrid.svelte';
 import { quickIconFill } from '#lib/components/media/quickIconFill.ts';
 import RatingLine from '#lib/components/rating/RatingLine.svelte';
 import Specimen from '#lib/design/Specimen.svelte';
-import { imageUrl } from '#lib/utils/imageUrl.ts';
+import { mediaImage } from '#lib/images/mediaImage.ts';
 
 const { data } = $props();
 
@@ -14,7 +14,7 @@ const cards = $derived(
   data.trending.map(({ show }, index) => ({
     href: `/shows/${show.ids.slug}`,
     title: show.title,
-    image: imageUrl(show.images?.poster?.at(0), 'thumb'),
+    image: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'poster', size: 'thumb' }),
     rating: show.rating ?? undefined,
     airedEpisodes: show.aired_episodes ?? undefined,
     ownerRating: 10 - index,

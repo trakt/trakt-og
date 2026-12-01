@@ -8,7 +8,7 @@ import type {
 import { describe, expect, it } from 'vitest';
 import { toPersonSummary } from './toPersonSummary.ts';
 
-const fanart = (slug: string) => ({ fanart: [`media.trakt.tv/images/${slug}/fanarts/medium/a.jpg.webp`] });
+const fanart = (slug: string) => ({ fanart: [`media.trakt.tv/${slug}/medium/fanart.webp`] });
 const movie = (slug: string, trakt: number, extra: Partial<MovieResponse> = {}) =>
   ({ title: slug, year: 2010, ids: { slug, trakt }, ...extra }) as MovieResponse;
 const show = (slug: string, trakt: number, extra: Partial<ShowResponse> = {}) =>

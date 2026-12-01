@@ -20,7 +20,7 @@ const list = (extra: Partial<ListResponse> = {}): ListResponse => ({
   ids: { trakt: 7, slug: 'heist-night' },
   user: { username: 'sean', name: 'Sean', private: false, deleted: false, ids: { slug: 'sean', trakt: 2 } },
   images: {
-    posters: Array.from({ length: 7 }, (_, i) => `media.trakt.tv/images/movies/${i}/posters/medium/p.jpg.webp`),
+    posters: Array.from({ length: 7 }, (_, i) => `media.trakt.tv/movies/${i}/medium/poster.webp`),
   },
   ...extra,
 });
@@ -40,7 +40,7 @@ describe('toSummaryList', () => {
       description: 'Crews and vaults.',
     });
     expect(row.posters).toHaveLength(5);
-    expect(row.posters.at(0)?.image).toBe('https://media.trakt.tv/images/movies/0/posters/thumb/p.jpg.webp');
+    expect(row.posters.at(0)?.image).toBe('https://media.trakt.tv/movies/0/thumb/poster.webp');
   });
 
   it('should send official lists to their page with their pill', () => {

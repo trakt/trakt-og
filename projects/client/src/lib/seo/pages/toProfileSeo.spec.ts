@@ -7,8 +7,8 @@ const profile = {
   slug: 'justin',
   firstName: 'Justin',
   about: 'I watch too much TV.',
-  avatarUrl: 'https://media.trakt.tv/images/users/avatars/a.jpg',
-  coverUrl: 'https://media.trakt.tv/images/movies/fanarts/full/b.jpg.webp',
+  avatarUrl: 'https://media.trakt.tv/users/1/avatar.webp',
+  coverUrl: 'https://media.trakt.tv/movies/1/full/fanart.webp',
 };
 const stats = { episodes: { watched: 12345 }, movies: { watched: 1 } };
 

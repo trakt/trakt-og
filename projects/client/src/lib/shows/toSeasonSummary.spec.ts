@@ -12,8 +12,8 @@ const base: Parameters<typeof toSeasonSummary>[0] = {
     languages: ['en'],
     genres: ['crime'],
     images: {
-      fanart: ['media.trakt.tv/fanarts/medium/a.jpg'],
-      poster: ['media.trakt.tv/posters/medium/b.jpg'],
+      fanart: ['media.trakt.tv/shows/1/medium/fanart.webp'],
+      poster: ['media.trakt.tv/shows/1/medium/poster.webp'],
       logo: [],
       clearart: [],
       banner: [],

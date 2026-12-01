@@ -13,7 +13,7 @@ const sean = {
   location: 'California',
   vip_og: true,
   vip_years: 17,
-  vip_cover_image: 'https://media.trakt.tv/images/shows/000/001/693/fanarts/full/0c025fb6d2.jpg',
+  vip_cover_image: 'https://media.trakt.tv/shows/1693/full/fanart.webp',
   about: '  Huge tv nerd\n',
   joined_at: '2010-09-25T17:49:25.000Z',
 };
@@ -30,7 +30,7 @@ describe('toProfileUser', () => {
       isLocked: false,
       vip: { kind: 'vip', tag: { text: 'OG', title: 'Original VIP Member' }, years: 17 },
       location: 'California',
-      coverUrl: `${sean.vip_cover_image}.webp`,
+      coverUrl: sean.vip_cover_image,
       about: 'Huge tv nerd',
       joinedAt: '2010-09-25T17:49:25.000Z',
     });

@@ -49,7 +49,7 @@ import heartOutline from '#lib/icons/regular/heart.svg?raw';
 import heart from '#lib/icons/solid/heart.svg?raw';
 import { creditHideOptions } from '#lib/people/creditHideOptions.ts';
 import { traktUrls } from '#lib/traktUrls.ts';
-import { imageUrl } from '#lib/utils/imageUrl.ts';
+import { mediaImage } from '#lib/images/mediaImage.ts';
 import { samples } from './fixtures.ts';
 
 const { data } = $props();
@@ -69,7 +69,7 @@ const shows = $derived(
     id: show.ids.trakt,
     href: `/shows/${show.ids.slug}`,
     title: show.title,
-    image: imageUrl(show.images?.poster?.at(0), 'thumb'),
+    image: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'poster', size: 'thumb' }),
     rating: show.rating ?? undefined,
   })),
 );

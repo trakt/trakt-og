@@ -8,7 +8,7 @@ const SINGULAR: Readonly<Record<string, ItemType>> = {
   episodes: 'episode',
 };
 
-/** The type of item a list poster is for, from its folder on media.trakt.tv (`/images/shows/…`). */
+/** The type of item a list poster is for, from its folder on media.trakt.tv (`/shows/1390/…`). */
 export function posterItemType(path: string): ItemType | undefined {
   const folder = path.match(FOLDER)?.[1];
   return folder ? SINGULAR[folder] : undefined;

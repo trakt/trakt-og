@@ -22,6 +22,8 @@ const chart: ApiCachePolicy = { seconds: CHART_SECONDS, signedOutOnly: false };
 const catalog: ApiCachePolicy = { seconds: CATALOG_SECONDS, signedOutOnly: false };
 const reference: ApiCachePolicy = { seconds: REFERENCE_SECONDS, signedOutOnly: false };
 const authored: ApiCachePolicy = { seconds: AUTHORED_SECONDS, signedOutOnly: true };
+// Trakt's own lists: no member edits them, so a signed-in viewer sees the same as everyone.
+const official: ApiCachePolicy = { seconds: AUTHORED_SECONDS, signedOutOnly: false };
 
 const CHARTS = new Set([
   'anticipated',
@@ -44,16 +46,18 @@ const AUTHORED = new Set(['comments', 'lists', 'notes']);
 function catalogPolicy(root: string, second: string | undefined, rest: readonly string[]): ApiCachePolicy | null {
   if (root !== 'people' && second && CHARTS.has(second)) return chart;
   if (rest.includes('watching')) return null;
+  if (rest[0] === 'lists' && rest[1] === 'official') return official;
   if (rest.some((segment) => AUTHORED.has(segment))) return authored;
   return catalog;
 }
 
 /**
  * How long the data center may keep an API read made without a token, by kind of data, or null when it must always
- * go to the API. Only public catalog and community reads have one: anything else (`/sync`, `/recommendations`, every
- * `/v3` route, who is watching right now) is never kept, so a route added later is uncached until it's listed here.
+ * go to the API. `officialList` marks a read of an official list's items by id, which only the caller knows. Only
+ * public catalog and community reads have one: anything else (`/sync`, `/recommendations`, every `/v3` route, who is
+ * watching right now) is never kept, so a route added later is uncached until it's listed here.
  */
-export function apiCachePolicy(pathname: string): ApiCachePolicy | null {
+export function apiCachePolicy(pathname: string, officialList = false): ApiCachePolicy | null {
   const [root = '', second, ...rest] = pathname.split('/').filter(Boolean);
 
   if (CATALOGS.has(root)) return catalogPolicy(root, second, rest);
@@ -62,7 +66,10 @@ export function apiCachePolicy(pathname: string): ApiCachePolicy | null {
   if (root === 'search') return chart;
   if (root === 'calendars' && (second === 'all' || second === 'releases')) return catalog;
   if (root === 'comments') return second === 'trending' ? chart : authored;
-  if (root === 'lists') return second === 'trending' || second === 'popular' ? chart : authored;
+  if (root === 'lists') {
+    if (second === 'trending' || second === 'popular') return chart;
+    return officialList && rest[0] === 'items' ? official : authored;
+  }
   if (root === 'users') return second === 'me' || rest.includes('watching') ? null : authored;
   return null;
 }

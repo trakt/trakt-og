@@ -5,6 +5,7 @@ import { AUTH_COOKIE } from './lib/auth/authCookie.ts';
 import { apiEnvironment } from './lib/api/apiEnvironment.ts';
 import { apiRateLimited } from './lib/api/apiRateLimited.ts';
 import { cachedApiRead } from './lib/api/cachedApiRead.ts';
+import { withoutOfficialMark } from './lib/api/officialList.ts';
 import { isStandardApi } from './lib/api/isStandardApi.ts';
 import { rateLimitPause } from './lib/api/rateLimitPause.ts';
 import { withUserAgent } from './lib/api/withUserAgent.ts';
@@ -83,7 +84,7 @@ async function send(request: Request, fetch: typeof globalThis.fetch, read: bool
   const left = rateLimitPause.remaining();
   if (read && standard && left > 0) apiRateLimited(String(left));
 
-  const response = await fetch(withUserAgent(request));
+  const response = await fetch(withUserAgent(withoutOfficialMark(request)));
   if (response.status === 429 && read) {
     const retryAfter = response.headers.get('retry-after');
     if (standard) rateLimitPause.start(retryAfter);

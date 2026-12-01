@@ -9,6 +9,7 @@ describe('calendarDisplay', () => {
       view: 'month',
       artwork: 'poster',
       episodes: 'grouped',
+      weekStart: 'sunday',
     });
   });
 
@@ -18,17 +19,27 @@ describe('calendarDisplay', () => {
       view: 'list',
       artwork: 'screenshot',
       episodes: 'each',
+      weekStart: 'sunday',
     });
     const junk = cookies({ calendar_view: 'week', calendar_artwork: 'banner', calendar_episodes: 'x' });
     expect(calendarDisplay({ cookies: junk })).toEqual({
       view: 'month',
       artwork: 'poster',
       episodes: 'grouped',
+      weekStart: 'sunday',
     });
   });
 
   it('should take the agenda view from the cookie', () => {
     const picked = cookies({ calendar_view: 'agenda' });
     expect(calendarDisplay({ cookies: picked }).view).toBe('agenda');
+  });
+
+  it("should start the week on the viewer's pick, then where their locale does", () => {
+    const languages = 'de-DE,de;q=0.9';
+    expect(calendarDisplay({ cookies: cookies({ calendar_week_start: 'saturday' }), languages }).weekStart).toBe(
+      'saturday',
+    );
+    expect(calendarDisplay({ cookies: cookies({ calendar_week_start: 'x' }), languages }).weekStart).toBe('monday');
   });
 });

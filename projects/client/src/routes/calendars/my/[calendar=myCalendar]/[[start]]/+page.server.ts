@@ -1,6 +1,6 @@
 import { loadCalendar } from '../../../../../lib/calendars/loadCalendar.ts';
 
-export const load = ({ fetch, parent, params, locals, cookies, url }) =>
+export const load = ({ fetch, parent, params, locals, cookies, url, request }) =>
   loadCalendar({
     fetch,
     parent,
@@ -10,5 +10,6 @@ export const load = ({ fetch, parent, params, locals, cookies, url }) =>
     start: params.start,
     token: locals.token,
     cookies,
+    languages: request.headers.get('accept-language'),
     sidenavHidden: cookies.get('hide_sidenav') !== undefined,
   });

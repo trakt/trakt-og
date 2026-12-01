@@ -50,10 +50,12 @@
   import type { DatePreferences } from '#lib/settings/DatePreferences.ts';
   import { type ComponentProps, onMount, tick, untrack } from 'svelte';
   import { on } from 'svelte/events';
+  import { capitalize } from '#lib/utils/capitalize.ts';
   import type { CalendarItem } from './calendarDays.ts';
   import {
     CALENDAR_ARTWORK,
     CALENDAR_DISPLAY_COOKIES,
+    CALENDAR_WEEKDAYS,
     type CalendarArtwork,
     type CalendarDisplay,
   type CalendarView,
@@ -97,12 +99,10 @@
 
   const { data }: Props = $props();
 
-const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-  const weekStart = $derived(Math.max(0, WEEKDAYS.indexOf(data.preferences.startDay)));
-
   /* ---------- display ---------- */
 
   let display = $derived<CalendarDisplay>(data.display);
+  const weekStart = $derived(CALENDAR_WEEKDAYS.indexOf(display.weekStart));
   function setDisplay(patch: Partial<CalendarDisplay>) {
     const viewChanged = patch.view !== undefined && patch.view !== display.view;
     display = { ...display, ...patch };
@@ -725,6 +725,17 @@ const weeks = $derived(
             <button type="button" aria-current={display.episodes === 'each'}
               onclick={() => setDisplay({ episodes: 'each' })}>Every episode</button>
           </li>
+        </ul>
+      </Dropdown>
+      <Dropdown block section="Week starts">
+        {#snippet trigger()}{capitalize(display.weekStart)}{/snippet}
+        <ul>
+          {#each CALENDAR_WEEKDAYS as day (day)}
+            <li>
+              <button type="button" aria-current={display.weekStart === day} onclick={() => setDisplay({ weekStart: day })}
+              >{capitalize(day)}</button>
+            </li>
+          {/each}
         </ul>
       </Dropdown>
       {#if specialsChoice}

@@ -57,6 +57,7 @@ type Options = {
   slug?: string;
   token?: string | null;
   timeZone?: string;
+  languages?: string;
   hideSpecials?: boolean;
   feedToken?: string;
   cookies?: Record<string, string>;
@@ -72,6 +73,7 @@ const load = ({
   slug = 'shows-movies',
   token = 'fake-token',
   timeZone = 'UTC',
+  languages,
   hideSpecials,
   feedToken,
   cookies = {},
@@ -99,6 +101,7 @@ const load = ({
     start,
     token,
     cookies: { get: (name) => cookies[name] },
+    languages,
     sidenavHidden: false,
     now: NOW,
   });
@@ -172,9 +175,31 @@ describe('loadCalendar', () => {
   });
 
   it("should read the viewer's display choices from their cookies", async () => {
-    expect((await load({})).display).toEqual({ view: 'month', artwork: 'poster', episodes: 'grouped' });
-    const cookies = { calendar_view: 'agenda', calendar_artwork: 'logo', calendar_episodes: 'each' };
-    expect((await load({ cookies })).display).toEqual({ view: 'agenda', artwork: 'logo', episodes: 'each' });
+    expect((await load({})).display).toEqual({
+      view: 'month',
+      artwork: 'poster',
+      episodes: 'grouped',
+      weekStart: 'sunday',
+    });
+    const cookies = {
+      calendar_view: 'agenda',
+      calendar_artwork: 'logo',
+      calendar_episodes: 'each',
+      calendar_week_start: 'saturday',
+    };
+    expect((await load({ cookies })).display).toEqual({
+      view: 'agenda',
+      artwork: 'logo',
+      episodes: 'each',
+      weekStart: 'saturday',
+    });
+  });
+
+  it("should start the week where the viewer's locale does until they pick a day", async () => {
+    expect((await load({ languages: 'en-GB,en;q=0.9' })).display.weekStart).toBe('monday');
+    expect((await load({ languages: 'en-US' })).display.weekStart).toBe('sunday');
+    const cookies = { calendar_week_start: 'saturday' };
+    expect((await load({ languages: 'en-GB', cookies })).display.weekStart).toBe('saturday');
   });
 
   it('should use the token for watch now on a public calendar, falling back after a 401', async () => {

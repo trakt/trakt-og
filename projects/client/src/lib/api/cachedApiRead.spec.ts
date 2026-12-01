@@ -255,6 +255,32 @@ describe('util: cachedApiRead', () => {
     });
   });
 
+  describe('for an official list read by id', () => {
+    const path = '/lists/29/items/movie';
+
+    it('should serve a signed-in viewer from the cache once it is marked official', async () => {
+      const { cache } = memoryCache();
+      const load = loader(() => apiResponse([{ rank: 1 }]));
+      const headers = { 'x-og-official-list': '1' };
+      await read({ cache, load, path, headers, signedIn: true });
+
+      const again = await read({ cache, load, path, headers, signedIn: true });
+
+      expect(load).toHaveBeenCalledOnce();
+      expect(await again.json()).toEqual([{ rank: 1 }]);
+    });
+
+    it('should still send a signed-in viewer to the API when it is not marked', async () => {
+      const { cache } = memoryCache();
+      const load = loader(() => apiResponse([{ rank: 1 }]));
+      await read({ cache, load, path, signedIn: true });
+
+      await read({ cache, load, path, signedIn: true });
+
+      expect(load).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('should hand the write to waitUntil instead of waiting on it', async () => {
     const { cache, kept } = memoryCache();
     const writes: Promise<unknown>[] = [];

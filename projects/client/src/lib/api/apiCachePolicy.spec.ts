@@ -63,6 +63,26 @@ describe('util: apiCachePolicy', () => {
     });
   });
 
+  describe('for official lists', () => {
+    it.each(['/movies/the-dark-knight-2008/lists/official/popular', '/shows/breaking-bad/lists/official/popular'])(
+      'should keep %s for 5 minutes for everyone',
+      (path) => {
+        expect(apiCachePolicy(path)).toEqual(shared(300));
+      },
+    );
+
+    it('should keep the items of a list marked official for everyone', () => {
+      expect(apiCachePolicy('/lists/29/items/movie', true)).toEqual(shared(300));
+    });
+
+    it.each(['/lists/29', '/lists/29/comments', '/users/justin/lists/29/items/movie'])(
+      'should keep %s for visitors without a session only, even marked official',
+      (path) => {
+        expect(apiCachePolicy(path, true)).toEqual(signedOut(300));
+      },
+    );
+  });
+
   describe('for live and personal reads', () => {
     it.each([
       '/movies/the-dark-knight-2008/watching',

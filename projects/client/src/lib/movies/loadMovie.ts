@@ -9,6 +9,7 @@ import type { ViewerSettings } from '../settings/ViewerSettings.ts';
 import { toRelatedSource } from '../summary/toRelatedSource.ts';
 import { toMovieSummary } from './toMovieSummary.ts';
 import { watchNowCountry } from '../settings/watchNowCountry.ts';
+import { officialListFetch } from '../api/officialList.ts';
 import { okBody } from '../api/okBody.ts';
 import { OFFICIAL_LISTS_LIMIT, pickCollectionList } from '../lists/pickCollectionList.ts';
 import { loadPortraitToken } from '../images/loadPortraitToken.ts';
@@ -24,9 +25,10 @@ type LoadMovieParams = {
 
 /**
  * Loads `/movies/:id` for SSR: the summary, the layout data and everything else in parallel, with the 404 and canonical
- * redirect checked before the rest is used. The collection's items wait on the collection itself. Every call but the parental guide
- * is public and goes without the user's token: a stale cookie token would get a 401 for data that doesn't need it. The viewer's
- * private note is read in the browser.
+ * redirect checked before the rest is used. The collection's items wait on the collection itself, and both reads may
+ * come from the data center's cache for a signed-in viewer too: official lists are Trakt's. Every call but the parental
+ * guide is public and goes without the user's token: a stale cookie token would get a 401 for data that doesn't need
+ * it. The viewer's private note is read in the browser.
  */
 export async function loadMovie({ fetch, token, parent, id: requested }: LoadMovieParams) {
   const client = api({ fetch });
@@ -40,7 +42,9 @@ export async function loadMovie({ fetch, token, parent, id: requested }: LoadMov
   ).then(async (lists) => {
     const list = pickCollectionList(lists ?? []);
     if (!list) return null;
-    const items = await okBody(client.lists.items.movie({ params: { id: String(list.ids.trakt) }, query: {} }));
+    const items = await okBody(
+      api({ fetch: officialListFetch(fetch) }).lists.items.movie({ params: { id: String(list.ids.trakt) }, query: {} }),
+    );
     return items ? { list, items } : null;
   });
 

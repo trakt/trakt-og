@@ -1,5 +1,6 @@
 import { positiveInt } from '../utils/positiveInt.ts';
 import { apiCachePolicy } from './apiCachePolicy.ts';
+import { isOfficialListRead } from './officialList.ts';
 import type { ResponseCache } from './ResponseCache.ts';
 
 type CachedApiReadParams = {
@@ -77,7 +78,7 @@ export async function cachedApiRead({
   if (request.method !== 'GET') return load();
   if (request.headers.has('authorization') || request.headers.has('cookie')) return load();
   const url = new URL(request.url);
-  const policy = apiCachePolicy(url.pathname);
+  const policy = apiCachePolicy(url.pathname, isOfficialListRead(request));
   if (!policy) return load();
 
   const key = cacheKey(origin, url);

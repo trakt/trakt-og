@@ -3,13 +3,13 @@ import { listMoviesOnly, posterItemType } from './listMoviesOnly.ts';
 
 describe('posterItemType', () => {
   it('should read the type from the poster folder', () => {
-    expect(posterItemType('media.trakt.tv/images/shows/000/001/388/posters/medium/a.jpg.webp')).toBe('show');
-    expect(posterItemType('media.trakt.tv/images/movies/000/000/120/posters/medium/b.jpg.webp')).toBe('movie');
-    expect(posterItemType('media.trakt.tv/images/seasons/000/003/001/posters/medium/c.jpg.webp')).toBe('season');
+    expect(posterItemType('media.trakt.tv/shows/1388/medium/poster.webp')).toBe('show');
+    expect(posterItemType('media.trakt.tv/movies/120/medium/poster.webp')).toBe('movie');
+    expect(posterItemType('media.trakt.tv/seasons/3001/medium/poster.webp')).toBe('season');
   });
 
   it('should leave an unknown path untyped', () => {
-    expect(posterItemType('media.trakt.tv/images/a/posters/medium/1.jpg.webp')).toBeUndefined();
+    expect(posterItemType('media.trakt.tv/lists/1/medium/poster.webp')).toBeUndefined();
   });
 });
 

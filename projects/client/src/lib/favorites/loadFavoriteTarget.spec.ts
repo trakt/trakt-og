@@ -20,7 +20,7 @@ describe('loadFavoriteTarget', () => {
           title: 'Title',
           year: 1999,
           ids: { trakt: 1, slug: 'title' },
-          images: { fanart: ['https://media.trakt.tv/images/fanart/full/a.jpg'] },
+          images: { fanart: ['https://media.trakt.tv/movies/1/full/fanart.webp'] },
         });
       }),
     );

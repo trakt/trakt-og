@@ -11,7 +11,7 @@ const list = {
   item_count: 250,
   comment_count: 6,
   likes: 6061,
-  images: { posters: ['media.trakt.tv/a/posters/medium/p.jpg', 'media.trakt.tv/a/posters/medium/p.jpg'] },
+  images: { posters: ['media.trakt.tv/movies/1/medium/poster.webp', 'media.trakt.tv/movies/1/medium/poster.webp'] },
   user: { username: 'justin' },
 };
 
@@ -25,7 +25,7 @@ describe('toEssentialList', () => {
       description: 'Top 250 movies, as rated by IMDB voters.',
       ownerSlug: 'justin',
       counts: { items: 250, likes: 6061, comments: 6 },
-      posters: ['https://media.trakt.tv/a/posters/thumb/p.jpg'],
+      posters: ['https://media.trakt.tv/movies/1/thumb/poster.webp'],
     });
   });
 

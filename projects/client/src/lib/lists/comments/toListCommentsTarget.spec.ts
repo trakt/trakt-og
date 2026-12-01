@@ -8,7 +8,7 @@ const list = {
   allow_comments: true,
   ids: { trakt: 7, slug: 'best-of-2026' },
   images: {
-    posters: [1, 2, 3, 4, 5].map((n) => `media.trakt.tv/images/movies/000/000/00${n}/posters/medium/a.jpg.webp`),
+    posters: [1, 2, 3, 4, 5].map((n) => `media.trakt.tv/movies/${n}/medium/poster.webp`),
   },
   user: { username: 'Sean', ids: { slug: 'sean' } },
 };
@@ -27,7 +27,7 @@ describe('toListCommentsTarget', () => {
   it('should quarter the first four posters at thumb size', () => {
     const { posters } = toListCommentsTarget(list);
     expect(posters).toHaveLength(4);
-    expect(posters.at(0)?.image).toBe('https://media.trakt.tv/images/movies/000/000/001/posters/thumb/a.jpg.webp');
+    expect(posters.at(0)?.image).toBe('https://media.trakt.tv/movies/1/thumb/poster.webp');
   });
   it('should link an official list to its official page and leave out a blank description', () => {
     const official = { ...list, type: 'official' as const, description: ' ', allow_comments: false, images: undefined };

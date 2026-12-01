@@ -9,7 +9,7 @@ const HOST = 'media.trakt.tv';
 /** og's own route for media.trakt.tv logos (`proxiedLogoUrl`), on whatever host og runs on. */
 const LOGO_PROXY = '/api/logo/';
 
-// Each kind as a folder (`/images/movies/…/fanarts/thumb/…`) or a file name (`/movies/1/thumb/fanart.webp`).
+// Each kind as the file name of its art (`/movies/1/thumb/fanart.webp`).
 const ART: readonly (readonly [string, string | null])[] = [
   ['poster', poster],
   ['fanart', fanart],
@@ -20,11 +20,10 @@ const ART: readonly (readonly [string, string | null])[] = [
   // Words drawn over art: with none, the art alone reads better than a placeholder.
   ['logo', null],
   ['clearart', null],
-  // Last, so a size folder (`/thumb/poster.webp`) never reads as this slot.
   ['thumb', fanart],
 ];
 
-const isKind = (path: string, kind: string) => new RegExp(`/${kind}s?[/.]`).test(path);
+const isKind = (path: string, kind: string) => new RegExp(`/${kind}\\.`).test(path);
 
 /**
  * What an image the image host couldn't serve (the API names art it doesn't have) shows instead: OG's placeholder for

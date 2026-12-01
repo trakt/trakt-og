@@ -31,10 +31,10 @@ describe('seo: toSeoTags', () => {
     expect(toSeoTags({ description: 'https://only.a/link' }).description).toMatch(/^Trakt OG Redux/);
   });
 
-  it('should rewrite .webp art and describe it with the title by default', () => {
-    const tags = toSeoTags({ title: 'Inception (2010)', image: 'https://media.trakt.tv/a/full/x.jpg.webp' });
+  it('should describe the art with the title by default', () => {
+    const tags = toSeoTags({ title: 'Inception (2010)', image: 'https://media.trakt.tv/movies/1/full/fanart.webp' });
 
-    expect(tags.image).toEqual({ url: 'https://media.trakt.tv/a/full/x.jpg', alt: 'Inception (2010)' });
+    expect(tags.image).toEqual({ url: 'https://media.trakt.tv/movies/1/full/fanart.webp', alt: 'Inception (2010)' });
     expect(toSeoTags({ image: 'https://a/x.jpg', imageAlt: 'Poster' }).image?.alt).toBe('Poster');
   });
 

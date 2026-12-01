@@ -5,7 +5,6 @@ import { toSeoDescription } from './toSeoDescription.ts';
 import { toCanonicalUrl } from './toCanonicalUrl.ts';
 import { toRobots } from './toRobots.ts';
 import { toSeoTitle } from './toSeoTitle.ts';
-import { toShareImageUrl } from './toShareImageUrl.ts';
 import type { ReadonlyURL } from '$app/state';
 
 /** Where the head renders: SvelteKit's `page.url`, `page.route.id` and `page.status`. */
@@ -24,6 +23,6 @@ export function toSeoTags(meta: SeoMeta, page: PageContext) {
     /** An error page has no URL of its own to point at. */
     canonical: page.status < 400 ? canonical : null,
     og: { title, description, type: meta.type ?? 'website', url: canonical },
-    image: meta.image ? { url: toShareImageUrl(meta.image), alt: meta.imageAlt ?? title } : SEO_DEFAULTS.image,
+    image: meta.image ? { url: meta.image, alt: meta.imageAlt ?? title } : SEO_DEFAULTS.image,
   };
 }

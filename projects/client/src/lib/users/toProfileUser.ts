@@ -1,6 +1,5 @@
 import type { ProfileUser } from './ProfileUser.ts';
 import { avatarOf, type AvatarSource } from '../images/userAvatar.ts';
-import { webpImageUrl } from '../utils/imageUrl.ts';
 import { toVipBadge } from './toVipBadge.ts';
 import { PLACEHOLDER_AVATAR } from './placeholderAvatar.ts';
 
@@ -42,6 +41,6 @@ export function toProfileUser(profile: ProfileResponse): ProfileUser {
     location: profile.location?.trim() || DEFAULT_LOCATION,
     about: profile.about?.trim() || null,
     joinedAt: profile.joined_at ?? null,
-    coverUrl: profile.vip_cover_image ? webpImageUrl(profile.vip_cover_image) : null,
+    coverUrl: profile.vip_cover_image ?? null,
   };
 }

@@ -24,7 +24,7 @@ const summary = (privacy: string) => ({
   comment_count: 2,
   likes: 3,
   ids: { trakt: 44, slug: 'heist-night' },
-  images: { posters: ['media.trakt.tv/images/movies/000/000/001/posters/medium/a.jpg.webp'] },
+  images: { posters: ['media.trakt.tv/movies/1/medium/poster.webp'] },
   user: { username: 'sean', private: false, ids: { slug: 'sean' } },
 });
 const comment = (id: number, slug: string) => ({
@@ -99,7 +99,7 @@ describe('loadPersonalListComments', () => {
       page: { type: 'paginated', current: 1, total: 1 },
       list: { title: 'Heist Night', href: '/users/sean/lists/heist-night', id: 44, allowComments: true },
     });
-    expect(data.list.posters.at(0)?.image).toContain('/posters/thumb/');
+    expect(data.list.posters.at(0)?.image).toContain('/movies/1/thumb/poster.webp');
     expect(comments().at(0)?.url).toContain('/comments/newest?page=2&limit=100');
     expect(seen.every((request) => !request.headers.has('authorization'))).toBe(true);
   });

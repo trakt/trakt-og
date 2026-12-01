@@ -5,7 +5,7 @@ const params = {
   comment: { comment: 'A dream within a dream, and it works.', spoiler: false },
   author: 'Justin',
   title: 'Inception (2010)',
-  poster: 'https://media.trakt.tv/images/movies/posters/medium/a.jpg.webp',
+  poster: 'https://media.trakt.tv/movies/1/medium/poster.webp',
 };
 
 describe('seo: toCommentSeo', () => {

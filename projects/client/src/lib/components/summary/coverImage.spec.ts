@@ -8,7 +8,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const cover = 'https://walter-r2.trakt.tv/images/shows/000/170/297/fanarts/medium/2e1a4bd9a7.jpg.webp';
+const cover = 'https://media.trakt.tv/shows/170297/medium/fanart.webp';
 
 describe('isCoverOf', () => {
   it('should match the item a cover URL belongs to', () => {

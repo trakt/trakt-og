@@ -8,7 +8,7 @@ const profile = {
   vip: true,
   vip_og: true,
   vip_years: 17,
-  vip_cover_image: 'https://media.trakt.tv/images/shows/000/001/693/fanarts/full/0c025fb6d2.jpg',
+  vip_cover_image: 'https://media.trakt.tv/shows/1693/full/fanart.webp',
   ids: { slug: 'neilcb' },
 };
 
@@ -32,7 +32,7 @@ describe('fetchNetworkProfile', () => {
   it('should map the cover and the full VIP label', async () => {
     const user = await fetchNetworkProfile({ get: answer(200, profile), slug: 'neilcb' });
 
-    expect(user?.coverUrl).toContain('0c025fb6d2');
+    expect(user?.coverUrl).toContain('/shows/1693/full/fanart.webp');
     expect(user?.vip).toEqual({ kind: 'vip', tag: { text: 'OG', title: 'Original VIP Member' }, years: 17 });
   });
 

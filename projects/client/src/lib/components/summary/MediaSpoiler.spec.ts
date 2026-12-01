@@ -69,11 +69,19 @@ describe('MediaSpoiler', () => {
         },
       }).body;
     expect(
-      card('https://media.trakt.tv/screenshots/pilot.jpg', 'https://media.trakt.tv/fanarts/show.jpg'),
-    ).not.toContain('src="https://media.trakt.tv/screenshots/pilot.jpg"');
-    expect(card('https://media.trakt.tv/screenshots/pilot.jpg', 'https://media.trakt.tv/fanarts/show.jpg')).toContain(
-      'src="https://media.trakt.tv/fanarts/show.jpg"',
+      card(
+        'https://media.trakt.tv/episodes/1/medium/screenshot.webp',
+        'https://media.trakt.tv/shows/1/medium/fanart.webp',
+      ),
+    ).not.toContain('src="https://media.trakt.tv/episodes/1/medium/screenshot.webp"');
+    expect(
+      card(
+        'https://media.trakt.tv/episodes/1/medium/screenshot.webp',
+        'https://media.trakt.tv/shows/1/medium/fanart.webp',
+      ),
+    ).toContain('src="https://media.trakt.tv/shows/1/medium/fanart.webp"');
+    expect(card('https://media.trakt.tv/shows/1/medium/poster.webp')).toContain(
+      'src="https://media.trakt.tv/shows/1/medium/poster.webp"',
     );
-    expect(card('https://media.trakt.tv/posters/show.jpg')).toContain('src="https://media.trakt.tv/posters/show.jpg"');
   });
 });

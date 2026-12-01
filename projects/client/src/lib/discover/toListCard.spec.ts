@@ -11,13 +11,13 @@ const list = {
   comment_count: 2,
   likes: 1138,
   images: {
-    posters: Array.from({ length: 8 }, (_, index) => `media.trakt.tv/images/${index}/posters/medium/a.jpg.webp`),
+    posters: Array.from({ length: 8 }, (_, index) => `media.trakt.tv/movies/${index}/medium/poster.webp`),
   },
   user: {
     username: 'lish408',
     name: 'LISH ',
     ids: { slug: 'lish408' },
-    images: { avatar: { full: 'https://media.trakt.tv/images/users/1/avatars/medium/a.jpg' } },
+    images: { avatar: { full: 'https://media.trakt.tv/users/1/medium/avatar.webp' } },
     vip: true,
     vip_years: 3,
   },
@@ -33,14 +33,14 @@ describe('toListCard', () => {
         slug: 'lish408',
         name: 'LISH',
         href: '/users/lish408',
-        avatar: 'https://media.trakt.tv/images/users/1/avatars/medium/a.jpg',
+        avatar: 'https://media.trakt.tv/users/1/medium/avatar.webp',
         vip: { kind: 'vip', tag: null, years: 3 },
       },
       description: 'UPDATED 2024-01-19 See IMDB',
       items: 501,
       likes: 1138,
       comments: 2,
-      posters: [0, 1, 2, 3, 4, 5].map((index) => `https://media.trakt.tv/images/${index}/posters/thumb/a.jpg.webp`),
+      posters: [0, 1, 2, 3, 4, 5].map((index) => `https://media.trakt.tv/movies/${index}/thumb/poster.webp`),
     });
   });
 
@@ -55,12 +55,12 @@ describe('toListCard', () => {
   it('should keep each poster once', () => {
     const repeated = {
       ...list,
-      images: { posters: ['a', 'a', 'b', 'a'].map((name) => `media.trakt.tv/${name}/posters/medium/p.jpg`) },
+      images: { posters: ['a', 'a', 'b', 'a'].map((name) => `media.trakt.tv/movies/${name}/medium/poster.webp`) },
     };
 
     expect(toListCard(repeated).posters).toEqual([
-      'https://media.trakt.tv/a/posters/thumb/p.jpg',
-      'https://media.trakt.tv/b/posters/thumb/p.jpg',
+      'https://media.trakt.tv/movies/a/thumb/poster.webp',
+      'https://media.trakt.tv/movies/b/thumb/poster.webp',
     ]);
   });
 

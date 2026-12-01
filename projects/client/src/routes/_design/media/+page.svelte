@@ -18,7 +18,7 @@ import SummaryTitle from '#lib/components/summary/SummaryTitle.svelte';
 import type { OverlayState } from '#lib/overlay/createOverlay.svelte.ts';
 import { overlay } from '#lib/overlay/overlay.ts';
 import { countLabel } from '#lib/utils/countLabel.ts';
-import { imageUrl } from '#lib/utils/imageUrl.ts';
+import { mediaImage } from '#lib/images/mediaImage.ts';
 import { breakingBad, seasonOneEpisodes } from '../summary/fixtures.ts';
 import { recommendationsFixture } from '#lib/dashboard/recommendationsFixture.ts';
 
@@ -45,9 +45,9 @@ const shows = $derived(
     votes: show.votes ?? 0,
     airedEpisodes: show.aired_episodes ?? undefined,
     runtime: show.runtime ?? undefined,
-    poster: imageUrl(show.images?.poster?.at(0), 'thumb'),
-    fanart: imageUrl(show.images?.fanart?.at(0), 'thumb'),
-    fanartFull: imageUrl(show.images?.fanart?.at(0), 'full'),
+    poster: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'poster', size: 'thumb' }),
+    fanart: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'fanart', size: 'thumb' }),
+    fanartFull: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'fanart', size: 'full' }),
     watchers,
   })),
 );

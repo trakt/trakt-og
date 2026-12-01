@@ -6,7 +6,7 @@ import { toSearchListRow } from './toSearchListRow.ts';
 const all = { typeTag: true, now: new Date('2026-09-29T12:00:00Z'), order: 'mdy' } as const;
 const oneType = { ...all, typeTag: false };
 
-const poster = ['media.trakt.tv/images/shows/000/001/390/posters/medium/abc.jpg.webp'];
+const poster = ['media.trakt.tv/shows/1390/medium/poster.webp'];
 const sized = (slot: string, size: string) => `https://media.trakt.tv/shows/1388/${size}/${slot}.webp`;
 
 const hit = (fields: object) => searchRowsSchema.parse([fields]).at(0) ?? { type: 'show' };
@@ -193,7 +193,7 @@ describe('toSearchListRow', () => {
       posters: [
         {
           title: 'Based on a Book',
-          image: 'https://media.trakt.tv/images/shows/000/001/390/posters/thumb/abc.jpg.webp',
+          image: 'https://media.trakt.tv/shows/1390/thumb/poster.webp',
         },
       ],
       itemCount: 610,

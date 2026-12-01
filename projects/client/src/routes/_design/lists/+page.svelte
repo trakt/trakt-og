@@ -68,6 +68,7 @@ const card = (key: number, title: string, slug: string, extra: Partial<ListItemC
     id: key,
     href,
     title,
+    sortFacts: { title, listedAt: '2026-11-01T00:00:00.000Z' },
     rank: key,
     listRuntime: 120,
     rating: 8.1,

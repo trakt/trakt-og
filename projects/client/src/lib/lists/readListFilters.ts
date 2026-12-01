@@ -5,6 +5,10 @@ const parse = (value: string | undefined | null, allowed: readonly { id: Option 
   ...new Set((value ?? '').split(',').filter((id): id is Option => allowed.some((option) => option.id === id))),
 ];
 
+/** The sort dividers show unless the viewer hid them. Every kind of list shares the one choice. */
+export const readListDividers = (cookies?: { get: (name: string) => string | undefined }) =>
+  cookies?.get('filter-hide-list-dividers') !== '1';
+
 /** An explicit URL (even empty) overrides the browser's preference for this kind of list. */
 export function readListFilters({
   search,

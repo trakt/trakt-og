@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { signInOrNotFound } from '../auth/signInOrNotFound.ts';
-import { readListFilters } from './readListFilters.ts';
+import { readListDividers, readListFilters } from './readListFilters.ts';
 import { loadListFilterSources } from './loadListFilterSources.ts';
 import type { ViewerSettings } from '../settings/ViewerSettings.ts';
 import { api } from '../api/api.ts';
@@ -58,7 +58,7 @@ export async function loadList({ fetch, locals, params, url, parent, cookies }: 
     isSelf: user?.slug === profile.slug,
   });
   const query = { ...initialQuery, hide: fadeHide.hide };
-  const shell = { kind: 'personal' as const, query, fadeHide, datePreferences };
+  const shell = { kind: 'personal' as const, query, fadeHide, dividers: readListDividers(cookies), datePreferences };
   if (profile.isLocked) return { ...shell, list: null };
 
   // A stale token keeps the anonymous answer: the server never refreshes, the browser does.

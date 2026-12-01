@@ -15,6 +15,7 @@ import NoResults from '#lib/components/empty/NoResults.svelte';
 import AdvancedFiltersToggle from '#lib/components/filters/AdvancedFiltersToggle.svelte';
 import { type AdvancedFilters, emptyFilters } from '#lib/components/filters/advancedFilters.ts';
 import FadeHideItems from '#lib/components/filters/FadeHideItems.svelte';
+import DividersToggle from '#lib/components/filters/DividersToggle.svelte';
 import FadeHideMenu from '#lib/components/filters/FadeHideMenu.svelte';
 import { type FadeHide, type FadeHideOption, fadeHideOptions, matchesFadeHide } from '#lib/components/filters/fadeHide.ts';
 import { filterChips } from '#lib/components/filters/filterChips.ts';
@@ -112,6 +113,7 @@ let chipFilters = $state<AdvancedFilters>({
 
 // The toolbar over a grid: terms and the eye fade or hide cards by the viewer's state.
 let terms = $state('');
+let dividersShown = $state(true);
 let fadeHide = $state<FadeHide>({ fade: ['watched'], hide: [] });
 let tooLong = $state(false);
 let libraryFailed = $state(false);
@@ -287,6 +289,13 @@ function showOverlay() {
 <Specimen title="Terms filter" note="Opens a small panel; Apply or Enter filters to the term, and T opens it from anywhere.">
   <div class="toolbar">
     <TermsFilter bind:terms={soloTerms} />
+  </div>
+</Specimen>
+
+<Specimen title="Toggle dividers"
+  note="Shows or hides a page's dividers, red and slashed through while they're hidden, and remembers it in a cookie. History, Library and Ratings share the day dividers' cookie; list pages keep their own for the sort dividers, and show the icon only on a sort that divides.">
+  <div class="toolbar">
+    <DividersToggle bind:shown={dividersShown} cookie="design-dividers" label="Sort dividers" />
   </div>
 </Specimen>
 

@@ -552,6 +552,8 @@
   --size-heading-hot: 20px; /* Hot in Your Network's flame in place of the watermark */
   --space-heading-hot: 32px; /* that flame's left edge, out past the title's start */
   --color-heading-hot: var(--brand-seventh); /* OG's orange */
+  --size-heading-lead: 20px; /* a list sort divider's rating heart in place of the watermark */
+  --space-heading-lead: 12px; /* from that lead's right edge to the title */
   --heading-hot-flicker: 2.4s;
   --heading-hot-glow: 6px;
   --space-heading-mark-inline: -56px;
@@ -1309,6 +1311,8 @@
   --color-control-set-bg: rgb(237 28 36 / 0.14); /* a filter that's on */
   --color-control-set-border: rgb(237 28 36 / 0.6);
   --tool-size: 36px; /* a toolbar icon button's square */
+  --tool-slash-width: 2px; /* the slash through a toggle icon while what it toggles is hidden */
+  --tool-slash-overhang: -2px; /* how far that slash reaches past the icon, top and bottom */
   --font-size-tool: 18px;
   --font-size-tool-icon-small: 15px; /* inside a 34px control: the sort direction, view switches */
   --space-tool-inline: 8px; /* inside a tool that has a caret */

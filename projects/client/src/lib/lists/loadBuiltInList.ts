@@ -1,5 +1,5 @@
 import type { Collaborator } from '../users/lists/Collaborator.ts';
-import { readListFilters } from './readListFilters.ts';
+import { readListDividers, readListFilters } from './readListFilters.ts';
 import { loadListFilterSources } from './loadListFilterSources.ts';
 import type { ViewerSettings } from '../settings/ViewerSettings.ts';
 import { api } from '../api/api.ts';
@@ -87,7 +87,7 @@ export async function loadBuiltInList({ fetch, locals, params, url, parent, cook
     isSelf: user?.slug === profile.slug,
   });
   const query = { ...initialQuery, hide: fadeHide.hide };
-  const shell = { kind, query, fadeHide, datePreferences };
+  const shell = { kind, query, fadeHide, dividers: readListDividers(cookies), datePreferences };
   if (profile.isLocked) return { ...shell, list: null };
 
   // A private profile's lists answer the token only, and the owner's own reads skip the worker's cache, so a note,

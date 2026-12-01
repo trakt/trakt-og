@@ -4,19 +4,29 @@
   Put it first inside the heading, and give the heading `position: relative` and `isolation: isolate` so the mark
   sits behind the text but in front of the panel's background. `live` draws the pulsing live dot instead, in full
   color, centered on the title's line just before it (Watching Now), and `hot` a flame there instead, slowly
-  flickering (Hot in Your Network). Both hold still for reduced motion.
+  flickering (Hot in Your Network). Both hold still for reduced motion. `text` draws a letter instead of an icon (a
+  list's Title dividers), and `lead` puts its own content there in full color, ending just before the title (a list's
+  rating heart).
     <h2 class="heading"><HeadingMark svg={forward} />Up Next</h2>
+    <h2 class="heading"><HeadingMark text="A" />A</h2>
 -->
 <script lang="ts">
 import Icon from '#lib/icons/Icon.svelte';
 import StatusDot from '#lib/components/status/StatusDot.svelte';
 import fire from '#lib/icons/solid/fire.svg?raw';
+import type { Snippet } from 'svelte';
 
-const { svg, live = false, hot = false }: { svg?: string; live?: boolean; hot?: boolean } = $props();
+const {
+  svg,
+  text,
+  live = false,
+  hot = false,
+  lead,
+}: { svg?: string; text?: string; live?: boolean; hot?: boolean; lead?: Snippet } = $props();
 </script>
 
-<span class={['mark', { live, hot }]} aria-hidden="true">
-  {#if live}<StatusDot kind="live" />{:else if hot}<span class="flame"><Icon svg={fire} /></span>{:else if svg}<Icon
+<span class={['mark', { live, hot, lead }]} aria-hidden="true">
+  {#if lead}{@render lead()}{:else if live}<StatusDot kind="live" />{:else if hot}<span class="flame"><Icon svg={fire} /></span>{:else if text}<span class="text">{text}</span>{:else if svg}<Icon
       {svg} />{/if}
 </span>
 
@@ -50,6 +60,22 @@ const { svg, live = false, hot = false }: { svg?: string; live?: boolean; hot?: 
     translate: 0 -50%;
     mask-image: none;
   }
+
+  &.lead {
+    inset-block-start: 50%;
+    inset-inline: auto calc(100% + var(--space-heading-lead));
+    display: flex;
+    color: inherit;
+    font-size: var(--size-heading-lead);
+    translate: 0 -50%;
+    mask-image: none;
+  }
+}
+
+.text {
+  display: block;
+  font-family: var(--font-headings);
+  font-weight: var(--font-weight-headings-heavy);
 }
 
 /* A slow flicker from the flame's base: a little taller and brighter, then settling. */

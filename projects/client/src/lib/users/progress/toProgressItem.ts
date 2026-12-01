@@ -1,4 +1,5 @@
 import type { CollectedItem } from '../../overlay/CollectedItem.ts';
+import { watchedSince } from '../../progress/watchedSince.ts';
 import type { CachedShow } from '../../shows/cache/CachedShow.ts';
 import type { CatalogEpisode, ShowCatalog } from '../../shows/cache/ShowCatalog.ts';
 import { hasEpisodeAired } from '../../shows/hasEpisodeAired.ts';
@@ -44,7 +45,8 @@ function fromSummary(params: ToProgressItemParams): ProgressItem {
 
   const watches = visible.filter(([number]) => number > 0).flatMap(([, episodes]) => [...episodes.values()]);
   const plays = sum(watches.map((dates) => dates.length));
-  const done = watches.filter((dates) => dates.some((date) => !resetAt || date >= resetAt)).length;
+  const since = watchedSince(resetAt);
+  const done = watches.filter((dates) => dates.some(since)).length;
   const completed = Math.min(done, aired);
   const lastAt = latest(
     visible
@@ -75,6 +77,7 @@ type Episode = ProgressEpisodeData & { readonly episode: CatalogEpisode };
 function fromCatalog(params: ToProgressItemParams, catalog: ShowCatalog): ProgressItem {
   const { show, watched, collected, resetAt, droppedAt, hiddenSeasons, includeSpecials, useLastActivity, now } = params;
   const aired = (episode: CatalogEpisode) => hasEpisodeAired(episode.releasedAt ?? episode.firstAired, now);
+  const since = watchedSince(resetAt);
 
   const counted = catalog.seasons
     .filter(({ number }) => number > 0 || includeSpecials)
@@ -91,7 +94,7 @@ function fromCatalog(params: ToProgressItemParams, catalog: ShowCatalog): Progre
           id: episode.id,
           number: episode.number,
           title: episode.title,
-          done: dates.some((date) => !resetAt || date >= resetAt),
+          done: dates.some(since),
           collected: added !== undefined,
           plays: dates.length,
           minutesWatched: dates.length * runtime,

@@ -75,6 +75,12 @@ describe('toProgressItem', () => {
       expect(item).toMatchObject({ completed: 1, plays: 3, resetAt: '2026-02-02T12:00:00Z' });
     });
 
+    it('should count the watch that started a rewatch, kept to the minute while the reset keeps its seconds', () => {
+      const item = toProgressItem({ ...base, watched, resetAt: '2026-02-02T00:00:29.000Z' });
+
+      expect(item.completed).toBe(2);
+    });
+
     it('should estimate from the total runtime for a show without a runtime', () => {
       const item = toProgressItem({ ...base, show: { ...show, runtime: 0, totalRuntime: 51, airedEpisodes: 6 } });
 
@@ -182,6 +188,13 @@ describe('toProgressItem', () => {
         [false, true],
         [true, false],
       ]);
+    });
+
+    it('should mark the episode that started a rewatch done, kept to the minute while the reset keeps its seconds', () => {
+      const item = toProgressItem({ ...base, watched, catalog, resetAt: '2026-02-02T00:00:29.000Z' });
+      const episodes = item.detail?.seasons.at(0)?.episodes ?? [];
+
+      expect(episodes.map(({ done }) => done)).toEqual([true, false, true]);
     });
 
     it('should fall back to the show runtime for an episode without one', () => {

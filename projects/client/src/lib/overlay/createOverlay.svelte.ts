@@ -3,6 +3,7 @@ import type { CollectedItem } from './CollectedItem.ts';
 import { collectedDetails } from './collectedDetails.ts';
 import type { CollectionMetadata } from '../components/collection/CollectionMetadata.ts';
 import type { FavoriteNote } from '../favorites/FavoriteNote.ts';
+import { watchedSince } from '../progress/watchedSince.ts';
 import { collectedCounts } from './collectedCounts.ts';
 import { collectedSources } from './collectedSources.ts';
 import type { LibrarySource } from '../components/collection/LibrarySource.ts';
@@ -180,7 +181,7 @@ function stateOf(slices: Partial<OverlaySlices>, type: MediaType, id: number, se
     const resetAt = slices.rewatching instanceof Map ? slices.rewatching.get(season.show) : undefined;
     const rewatched = resetAt
       ? [...(slices.watchedShows?.get(season.show)?.get(season.number)?.values() ?? [])].map((dates) =>
-          dates.filter((date) => date >= resetAt),
+          dates.filter(watchedSince(resetAt)),
         )
       : undefined;
     return {
@@ -227,7 +228,7 @@ function stateOf(slices: Partial<OverlaySlices>, type: MediaType, id: number, se
   const rewatched = resetAt
     ? [...(slices.watchedShows?.get(id) ?? [])]
         .filter(([number]) => number > 0)
-        .flatMap(([, episodes]) => [...episodes.values()].map((dates) => dates.filter((date) => date >= resetAt)))
+        .flatMap(([, episodes]) => [...episodes.values()].map((dates) => dates.filter(watchedSince(resetAt))))
     : undefined;
   return {
     ...common,

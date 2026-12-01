@@ -1,6 +1,7 @@
 <!--
   The dashboard's customize popup, in the header link picker's look: an art header with how many sections show, then
-  every movable panel and pinned list as one tile per row. A tile turns its section on or off (bold and washed red with a
+  the greeting's stats and the recap ribbon, which always come first so they have no grip, then every movable panel and
+  pinned list, one tile per row. A tile turns its section on or off (bold and washed red with a
   red check when on). A pinned list's tile cuts its name short with an ellipsis and sets its owner and tags (Smart,
   Official List, and the owner's avatar and username on someone else's) on the right, or says it's no longer available; its orange tack after the tile
   unpins it, and while any list is pinned every tile leaves that room, so they all end in line. Drag a row's grip, or focus it and use the
@@ -16,8 +17,8 @@ import ListTag from '#lib/components/lists/ListTag.svelte';
 import Tooltip from '#lib/components/tooltip/Tooltip.svelte';
 import {
   type DashboardLayout,
-  type DashboardPanel,
   type DashboardSection,
+  type DashboardToggle,
   dashboardPrefs,
 } from '#lib/dashboard/dashboardPrefs.ts';
 import { isPinKey, type ListPin, type PinKey, pinKey } from '#lib/dashboard/listPins.ts';
@@ -43,7 +44,9 @@ const order = $derived(layout.order);
 const id = $props.id();
 
 const TITLE = 'Customize your dashboard';
-const TITLES: Record<DashboardPanel, string> = {
+const TITLES: Record<DashboardToggle, string> = {
+  stats: 'Stats',
+  recaps: 'Monthly Recaps',
   upNext: 'Up Next',
   schedule: 'Upcoming Schedule',
   watchlist: 'Watchlist',
@@ -56,7 +59,8 @@ const TITLES: Record<DashboardPanel, string> = {
 };
 
 const art = $derived(open ? titleFanart('shows', 'mr-robot') : Promise.resolve(undefined));
-const shown = $derived(order.filter((section) => dashboardPrefs.isShown(layout, section)).length);
+const parts = $derived([...dashboardPrefs.FIXED, ...order]);
+const shown = $derived(parts.filter((part) => dashboardPrefs.isShown(layout, part)).length);
 const pinOf = (key: PinKey) => layout.pins.find((pin) => pinKey(pin) === key);
 const titleOf = (section: DashboardSection) => (isPinKey(section) ? (pinOf(section)?.name ?? '') : TITLES[section]);
 
@@ -72,7 +76,7 @@ const gripOf = (panel: DashboardSection) =>
     .find((row) => row.dataset.panel === panel)
     ?.querySelector<HTMLElement>('.grip');
 
-function toggle(section: DashboardSection) {
+function toggle(section: DashboardToggle | DashboardSection) {
   if (!isPinKey(section)) {
     onchange({ ...layout, hidden: { ...layout.hidden, [section]: !layout.hidden[section] } });
     return;
@@ -156,7 +160,7 @@ function done() {
 }
 </script>
 
-{#snippet tile(section: DashboardSection)}
+{#snippet tile(section: DashboardToggle | DashboardSection)}
   {#if isPinKey(section)}
     {@const pin = pinOf(section)}
     <span class="title pinned">{pin?.name}</span>
@@ -189,7 +193,7 @@ function done() {
 
 <Dialog bind:open title={TITLE} size="notes" variant="art" lightDismiss contained {onclose}>
   {#snippet header(headerId)}
-    {@const tags = [{ text: `${shown} of ${order.length} sections` }]}
+    {@const tags = [{ text: `${shown} of ${parts.length} sections` }]}
     {#await art}
       <DialogArtHeader id={headerId} title={TITLE} {tags} loading />
     {:then fanart}
@@ -201,6 +205,18 @@ function done() {
   <div class="body" tabindex="-1" autofocus bind:this={body}>
     <p id="{id}-hint" class="visually-hidden">Arrow keys move it.</p>
     <p class="visually-hidden" aria-live="polite">{announcement}</p>
+    <ul class="rows fixed" aria-label="Always at the top">
+      {#each dashboardPrefs.FIXED as part (part)}
+        <li class="row">
+          <span class="grip-room"></span>
+          <button type="button" class="choice" aria-pressed={dashboardPrefs.isShown(layout, part)}
+            onclick={() => toggle(part)}>
+            {@render tile(part)}
+          </button>
+          {#if layout.pins.length > 0}<span class="unpin-room"></span>{/if}
+        </li>
+      {/each}
+    </ul>
     <ol class="rows" aria-label="Dashboard sections" bind:this={list}>
       {#each order as panel (panel)}
         <li class={['row', { dragging: dragging === panel }]} data-panel={panel}>
@@ -250,6 +266,10 @@ function done() {
   margin: 0;
   padding: 0;
   list-style: none;
+
+  &.fixed {
+    margin-block-end: var(--dashboard-customizer-row-gap);
+  }
 }
 
 .row {
@@ -273,6 +293,12 @@ function done() {
       box-shadow: var(--shadow-dashboard-customizer-lifted);
     }
   }
+}
+
+/* The sections that can't move keep the grip's room, so every tile starts in line. */
+.grip-room {
+  flex: none;
+  inline-size: var(--dashboard-customizer-grip-inline);
 }
 
 .grip {

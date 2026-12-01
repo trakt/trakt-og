@@ -93,15 +93,15 @@ export function startDashboardPanels({
     });
 
   return {
-    recaps: welcome
-      ? null
-      : cached(
-          'recaps',
-          'recaps',
-          MAX_AGE_MS,
-          (latest) => dailyKey(latest, datePreferences, now),
-          () => fetchRecapRibbon({ client, slug, timeZone: datePreferences.timeZone, now }),
-        ),
+    recaps: unless(welcome || hidden.recaps, () =>
+      cached(
+        'recaps',
+        'recaps',
+        MAX_AGE_MS,
+        (latest) => dailyKey(latest, datePreferences, now),
+        () => fetchRecapRibbon({ client, slug, timeZone: datePreferences.timeZone, now }),
+      ),
+    ),
     upNext: unless(hidden.upNext, () =>
       cached(
         'upNext',
@@ -167,7 +167,7 @@ export const pendingDashboardPanels = ({
   dashboard: { hidden, pins },
   welcome,
 }: Pick<Params, 'dashboard' | 'welcome'>): DashboardPanels => ({
-  recaps: welcome ? null : PENDING,
+  recaps: unless(welcome || hidden.recaps, () => PENDING),
   upNext: unless(hidden.upNext, () => PENDING),
   schedule: unless(hidden.schedule, () => PENDING),
   watchlist: unless(hidden.watchlist, () => PENDING),

@@ -31,6 +31,8 @@ describe('toDashboardSettings', () => {
         'recommendations',
       ],
       hidden: {
+        stats: false,
+        recaps: false,
         upNext: false,
         schedule: false,
         watchlist: false,

@@ -34,12 +34,16 @@ export async function loadDashboard({ fetch, panelFetch = fetch, locals, cookies
   const { token } = locals;
   if (!token) redirect(302, '/');
   const client = api({ fetch, token });
-  const [profile, stats, watching, requests, layout] = await Promise.all([
+  const readCounts = () => fetchStatsCounts({ fetch, token, id: 'me' }).catch(() => null);
+  const [profile, stats, watching, requests, { layout, counted }] = await Promise.all([
     client.users.profile({ params: { id: 'me' }, query: { extended: 'full,vip' } }),
     client.users.stats({ params: { id: 'me' } }),
     client.users.watching({ params: { id: 'me' }, query: { extended: 'full' } }),
     client.users.requests.follow({ query: { extended: 'full' } }),
-    parent(),
+    parent().then(async (layout) => ({
+      layout,
+      counted: layout.user?.isVip === false ? await readCounts() : undefined,
+    })),
   ]);
   // A stale cookie renders logged-out. The browser owns renewal; no isolate refreshes the token.
   if ([profile, stats, watching, requests].some(({ status }) => status === 401) || !layout.user) redirect(302, '/');
@@ -55,8 +59,10 @@ export async function loadDashboard({ fetch, panelFetch = fetch, locals, cookies
   const dashboard = toDashboardSettings({ settings: layout.settings, prefs });
   const known = apiUserStats(stats);
   // Without the API's stats only the counts are read here, quick reads the welcome wall waits on. The browser counts
-  // the rest from your whole watched lists, so the Worker never pages through them.
-  const counts = known ? null : await fetchStatsCounts({ fetch, token, id: 'me' }).catch(() => null);
+  // the rest from your whole watched lists, so the Worker never pages through them. Members who aren't VIP never have
+  // the API's stats, so their counts start as soon as the layout says so, beside the stats call. A VIP whose stats are
+  // empty reads them after.
+  const counts = known ? null : counted === undefined ? await readCounts() : counted;
   const watched = known
     ? known.movies.watched + known.shows.watched
     : counts && counts.watched.movies + counts.watched.shows;

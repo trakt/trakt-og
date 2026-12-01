@@ -2543,6 +2543,17 @@
   ); /* its quick-icon panel: the bar's own in the light theme, a step lighter in the dark one */
   --color-fanart-card-frame-line: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
   --radius-summary-poster-outer: calc(var(--radius-summary-poster) + var(--summary-poster-border-width));
+  /* A person's poster switching between their portrait in character and their headshot: the other side peeks out
+     from behind the top-left corner like a second card, and clicking it shuffles the two. */
+  --headshot-peek-width: 62%;
+  --headshot-peek-top: 14px;
+  --headshot-peek-offset: -28px; /* past the poster's edge */
+  --headshot-peek-offset-hover: -38px;
+  --headshot-peek-tilt: 8deg;
+  --headshot-peek-tilt-hover: 11deg;
+  --transition-headshot-peek: 0.2s ease-out;
+  --duration-headshot-shuffle: 0.28s;
+  --easing-headshot-shuffle: cubic-bezier(0.3, 0, 0.2, 1);
   /* Cast cards on a summary's actors row and the cast & crew page: name first, then the role, then episodes. */
   --color-actor-name: light-dark(#333, #fff);
   --color-actor-character: light-dark(#777, #a3a3a3);

@@ -194,6 +194,27 @@ describe('toPersonSummary', () => {
     expect(summary.defaultDepartment).toBe('acting');
   });
 
+  it('should head the page with the cast list they came from, captioned by the role they played', () => {
+    const summary = toPersonSummary({ ...base, portrait: { media: 'show', id: 20, season: 2 } });
+    const [image, fallback] = summary.fanart?.image?.split('#fallback=') ?? [];
+
+    expect(image).toBe('https://media.trakt.tv/shows/20/full/fanart.webp');
+    expect(decodeURIComponent(fallback ?? '')).toContain('/movies/10/full/fanart.webp');
+    expect(summary.fanart?.caption).toEqual({
+      characters: 'Walter White',
+      role: 'Acting',
+      title: 'breaking-bad',
+      year: 2008,
+      href: '/shows/breaking-bad',
+    });
+  });
+
+  it("should keep the usual fanart when they have no credit on the cast list's title", () => {
+    const summary = toPersonSummary({ ...base, portrait: { media: 'movie', id: 99 } });
+
+    expect(summary.fanart?.caption?.title).toBe('drive-2011');
+  });
+
   it('should have no fanart without credits', () => {
     expect(toPersonSummary({ ...base, movies: null, shows: null }).fanart).toBeUndefined();
   });

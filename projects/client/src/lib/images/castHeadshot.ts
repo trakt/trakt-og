@@ -11,8 +11,22 @@ export type PortraitOf = {
   readonly token: string;
 };
 
-const portrait = (id: PortraitId, token: string, fallback: string) =>
-  withFallback(`${mediaImage({ type: 'portrait', id, slot: 'portrait', size: 'thumb' })}?verify=${token}`, fallback);
+/** An actor's portraits in one title, best first: the season's, then the show's or movie's. */
+export function portraitCandidates(personId: number, portraitOf: PortraitOf, size: 'thumb' | 'medium'): string[] {
+  const { media, id, season, token } = portraitOf;
+  const ids: PortraitId[] = [
+    ...(season === undefined ? [] : [`${media}-${id}-s${season}-${personId}` as const]),
+    `${media}-${id}-${personId}`,
+  ];
+  return ids.map(
+    (portrait) => `${mediaImage({ type: 'portrait', id: portrait, slot: 'portrait', size })}?verify=${token}`,
+  );
+}
+
+/** One URL that tries each of `images` in turn, then `last`. */
+export function fallbackChain(images: readonly string[], last: string): string {
+  return images.reduceRight((fallback, image) => withFallback(image, fallback), last);
+}
 
 /**
  * A cast card's thumb. With `portraitOf`, it's the actor in character: the season's portrait, then the show's, then
@@ -20,8 +34,5 @@ const portrait = (id: PortraitId, token: string, fallback: string) =>
  */
 export function castHeadshot(personId: number, portraitOf?: PortraitOf): string {
   const headshot = mediaImage({ type: 'person', id: personId, slot: 'headshot', size: 'thumb' });
-  if (!portraitOf) return headshot;
-  const { media, id, season, token } = portraitOf;
-  const title = portrait(`${media}-${id}-${personId}`, token, headshot);
-  return season === undefined ? title : portrait(`${media}-${id}-s${season}-${personId}`, token, title);
+  return portraitOf ? fallbackChain(portraitCandidates(personId, portraitOf, 'thumb'), headshot) : headshot;
 }

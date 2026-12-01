@@ -1,4 +1,5 @@
 import type { FadeHideOption } from '../components/filters/fadeHide.ts';
+import type { PortraitTitle } from '../images/portraitTitleParams.ts';
 import type { creditHideOptions } from './creditHideOptions.ts';
 import type { CreditSortId } from './creditSorts.ts';
 
@@ -13,4 +14,6 @@ export type CreditsQuery = {
   readonly terms: string;
   readonly movies: boolean;
   readonly shows: boolean;
+  /** The cast list the viewer came from, whose portrait of them the headshot opens on. */
+  readonly portrait: PortraitTitle | null;
 };

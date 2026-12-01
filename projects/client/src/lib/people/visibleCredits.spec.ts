@@ -41,6 +41,7 @@ const query: CreditsQuery = {
   terms: '',
   movies: true,
   shows: true,
+  portrait: null,
 };
 const titles = (list: readonly PersonCredit[]) => list.map(({ title }) => title);
 

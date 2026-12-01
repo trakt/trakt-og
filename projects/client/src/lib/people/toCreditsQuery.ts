@@ -1,4 +1,5 @@
 import { parseFadeHide } from '../components/filters/fadeHide.ts';
+import { readPortraitTitle } from '../images/portraitTitleParams.ts';
 import { creditHideOptions } from './creditHideOptions.ts';
 import { creditSorts } from './creditSorts.ts';
 import type { CreditsQuery } from './CreditsQuery.ts';
@@ -21,5 +22,6 @@ export function toCreditsQuery(search: URLSearchParams): CreditsQuery {
     terms: search.get('terms') ?? '',
     movies: !display || display.includes('movie'),
     shows: !display || display.includes('show'),
+    portrait: readPortraitTitle(search),
   };
 }

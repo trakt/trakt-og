@@ -61,6 +61,18 @@ describe('toCredits', () => {
     expect(crew[0]?.people[0]?.image).toBe('https://media.trakt.tv/people/2/thumb/headshot.webp');
   });
 
+  it("should link actors in character to their page on the same portrait, and the crew's plainly", () => {
+    const { actors, crew } = toCredits({
+      actors: [{ label: 'Season Regulars', members: [walter] }],
+      crew: { directing: [crewMember(2, 'Vince Gilligan', ['Director'])] },
+      episodeCounts: true,
+      portraitOf: { media: 'show', id: 1388, season: 2, token: '1794787200-mac' },
+    });
+
+    expect(actors[0]?.people[0]?.href).toMatch(/^\/people\/[^?]+\?show=1388&season=2$/);
+    expect(crew[0]?.people[0]?.href).not.toContain('?');
+  });
+
   it('should leave the episode count out for movies and episodes', () => {
     const { actors } = toCredits({ actors: [{ label: 'Cast', members: [walter] }], crew: {}, episodeCounts: false });
 

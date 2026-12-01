@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { castHeadshot } from './castHeadshot.ts';
+import { castHeadshot, fallbackChain, portraitCandidates } from './castHeadshot.ts';
 import { fallbackArt } from './fallbackArt.ts';
 
 const headshot = 'https://media.trakt.tv/people/17419/thumb/headshot.webp';
@@ -42,5 +42,19 @@ describe('util: castHeadshot', () => {
 
   it('should use the headshot without portraits', () => {
     expect(castHeadshot(17419)).toBe(headshot);
+  });
+
+  it("should list a season's portrait before the show's, at the size asked for", () => {
+    expect(portraitCandidates(17419, { media: 'show', id: 1388, season: 2, token }, 'medium')).toEqual([
+      'https://media.trakt.tv/portraits/show-1388-s2-17419/medium/portrait.webp?verify=1794787200-mac',
+      'https://media.trakt.tv/portraits/show-1388-17419/medium/portrait.webp?verify=1794787200-mac',
+    ]);
+  });
+
+  it('should chain images to the last one, and be the last one alone without any', () => {
+    expect(
+      fallbackArt(fallbackArt(fallbackChain(['https://a.test/1.webp', 'https://a.test/2.webp'], headshot)) ?? ''),
+    ).toBe(headshot);
+    expect(fallbackChain([], headshot)).toBe(headshot);
   });
 });

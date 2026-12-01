@@ -7,6 +7,7 @@ import type {
 } from '@trakt/api';
 import { titleize } from '../components/summary/names.ts';
 import { mediaImage } from '../images/mediaImage.ts';
+import type { PortraitTitle } from '../images/portraitTitleParams.ts';
 import { previewArt } from '../images/previewArt.ts';
 import type { KnownForItem } from './knownForSchema.ts';
 import type { PersonCredit } from './PersonCredit.ts';
@@ -28,6 +29,8 @@ interface PersonSummaryParams {
   now: Date;
   /** Heights in feet and inches, not meters. */
   imperial?: boolean;
+  /** The cast list they came from, for viewers who see them in character there: the header shows that title. */
+  portrait?: PortraitTitle | null;
 }
 
 type Media = { type: 'movie'; item: MovieResponse } | { type: 'show'; item: ShowResponse };
@@ -162,15 +165,30 @@ function fanart(credits: readonly RawCredit[], { person, random, known }: Fanart
     undefined,
   );
 
+  return { image, caption: caption(pick) };
+}
+
+const caption = (credit: RawCredit) => ({
+  characters: [...new Set(credit.names.filter(Boolean))].join(', '),
+  role: titleize(credit.role),
+  title: credit.item.title,
+  year: credit.item.year ?? undefined,
+  href: `/${credit.type}s/${credit.item.ids.slug}`,
+});
+
+/**
+ * The header for the cast list they came from: that title's fanart, captioned by their credit on it, the role they
+ * played first. Without fanart it falls back to the usual header's art; without a credit on it, there's none.
+ */
+function titleFanart(credits: readonly RawCredit[], title: PortraitTitle, fallback: string | undefined) {
+  const credit = credits
+    .filter(({ type, item }) => type === title.media && item.ids.trakt === title.id)
+    .toSorted((a, b) => Number(b.role === 'acting') - Number(a.role === 'acting'))
+    .at(0);
+  if (!credit) return undefined;
   return {
-    image,
-    caption: {
-      characters: [...new Set(pick.names.filter(Boolean))].join(', '),
-      role: titleize(pick.role),
-      title: pick.item.title,
-      year: pick.item.year ?? undefined,
-      href: `/${pick.type}s/${pick.item.ids.slug}`,
-    },
+    image: mediaImage({ type: credit.type, id: title.id, slot: 'fanart', size: 'full', fallback }),
+    caption: caption(credit),
   };
 }
 
@@ -212,6 +230,8 @@ export function toPersonSummary(params: PersonSummaryParams) {
     limit: KNOWN_FOR_LIMIT,
   });
 
+  const header = fanart(credits, { ...params, known: new Set(knownFor.map(({ type, id }) => `${type}-${id}`)) });
+
   return {
     updatedAt: person.updated_at ?? null,
     id: person.ids.trakt,
@@ -222,7 +242,7 @@ export function toPersonSummary(params: PersonSummaryParams) {
     preview: previewArt({ type: 'person', id: person.ids.trakt, slot: 'headshot' }),
     /** The API's gender, for the silhouette when there's no headshot. */
     genderId: person.gender ?? undefined,
-    fanart: fanart(credits, { ...params, known: new Set(knownFor.map(({ type, id }) => `${type}-${id}`)) }),
+    fanart: (params.portrait && titleFanart(credits, params.portrait, header?.image)) || header,
     listCount: params.listCount,
     facts: {
       age: person.birthday ? age(person.birthday, person.death, now) : undefined,

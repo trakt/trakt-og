@@ -12,6 +12,7 @@ import LoadFailed from '#lib/components/empty/LoadFailed.svelte';
 import Shimmer from '#lib/components/loading/Shimmer.svelte';
 import { peopleGroupHref } from '#lib/credits/peopleGroupHref.ts';
 import { castHeadshot, type PortraitOf } from '#lib/images/castHeadshot.ts';
+import { castPersonHref } from '#lib/images/portraitTitleParams.ts';
 import { countLabel } from '#lib/utils/countLabel.ts';
 import CastCard from './CastCard.svelte';
 import type { CastMember } from './CastMember.ts';
@@ -72,7 +73,7 @@ const loaded = (key: string, load: () => Promise<Cast | null>) => {
   <ul class="cast">
     {#each cast as member (member.slug)}
       <li>
-        <CastCard name={member.name} href="/people/{member.slug}" image={castHeadshot(member.id, portraitOf)}
+        <CastCard name={member.name} href={castPersonHref(member.slug, portraitOf)} image={castHeadshot(member.id, portraitOf)}
           gender={member.gender} role={member.characters}
           episodes={member.episodes ? countLabel(member.episodes, 'episode') : undefined} />
       </li>

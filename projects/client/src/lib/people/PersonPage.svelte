@@ -32,7 +32,7 @@
   import RatingsStrip from '#lib/components/summary/RatingsStrip.svelte';
   import SectionNav from '#lib/components/summary/SectionNav.svelte';
   import SummaryFrame from '#lib/components/summary/SummaryFrame.svelte';
-  import SummaryPoster from '#lib/components/summary/SummaryPoster.svelte';
+  import HeadshotFlip from '#lib/components/summary/HeadshotFlip.svelte';
   import { personPlaceholder } from '#lib/components/summary/personPlaceholder.ts';
   import SummaryTitle from '#lib/components/summary/SummaryTitle.svelte';
   import TitleTags from '#lib/components/summary/TitleTags.svelte';
@@ -336,8 +336,10 @@ const isFaded = (credit: PersonCredit, state: ReturnType<typeof overlay.state>) 
 
   {#snippet sidebar()}
     <div bind:this={headshot}>
-      <SummaryPoster image={person.headshot ?? personPlaceholder(person.genderId)}
-        placeholder={personPlaceholder(person.genderId)} alt={person.name} />
+      {#key person.id}
+        <HeadshotFlip headshot={person.headshot} portraits={data.portraits}
+          placeholder={personPlaceholder(person.genderId)} alt={person.name} />
+      {/key}
     </div>
     <SectionNav
       sections={[

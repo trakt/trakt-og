@@ -12,6 +12,9 @@ import RatingsStrip from '#lib/components/summary/RatingsStrip.svelte';
 import SubpageTitle from '#lib/components/summary/SubpageTitle.svelte';
 import SummaryFrame from '#lib/components/summary/SummaryFrame.svelte';
 import SummaryPoster from '#lib/components/summary/SummaryPoster.svelte';
+import HeadshotFlip from '#lib/components/summary/HeadshotFlip.svelte';
+import { personPlaceholder } from '#lib/components/summary/personPlaceholder.ts';
+import { mediaImage } from '#lib/images/mediaImage.ts';
 import SummaryTitle from '#lib/components/summary/SummaryTitle.svelte';
 import ActivityTabs from '#lib/components/summary/ActivityTabs.svelte';
 import Specimen from '#lib/design/Specimen.svelte';
@@ -42,6 +45,8 @@ import { breakingBad, noWayHome, pilot } from './fixtures.ts';
 // Shows the Add comment buttons, as for a signed-in viewer; they open the comments preview's form.
 $effect(() => newComment.mount());
 let view = $state<'grid' | 'list'>('grid');
+const demoHeadshot = mediaImage({ type: 'person', id: 17419, slot: 'headshot', size: 'medium' });
+const demoPortrait = mediaImage({ type: 'movie', id: noWayHome.id, slot: 'poster', size: 'medium' });
 // Made-up people with no headshots, so each Futurama silhouette shows: Leela, Fry, then Zoidberg.
 const person = (name: string, characters: string, gender?: string, episodes = 0) => ({
   name,
@@ -304,6 +309,23 @@ const videos: readonly VideoCard[] = [
   </div>
 </Specimen>
 
+<Specimen title="Person poster"
+  note="A person's page, reached from a cast list that showed them in character, opens on that portrait. Their headshot peeks out from behind the top-left corner; click it (or tab to it) and the two cards shuffle, the headshot to the front and the portrait behind. A movie poster stands in for the portrait here, since real portraits need the week's token. Without a portrait that loads, nothing peeks out.">
+  <div class="flip-demo">
+    <Variant label="From a cast list">
+      <div class="poster-demo">
+        <HeadshotFlip headshot={demoHeadshot} portraits={[demoPortrait]}
+          placeholder={personPlaceholder('male')} alt="A person" />
+      </div>
+    </Variant>
+    <Variant label="No portrait">
+      <div class="poster-demo">
+        <HeadshotFlip headshot={demoHeadshot} placeholder={personPlaceholder('male')} alt="A person" />
+      </div>
+    </Variant>
+  </div>
+</Specimen>
+
 <Specimen title="People"
   note="One dropdown of the actor and crew groups, eight cards across that scroll sideways, and All People linking to the picked group. Guest Stars loads when picked, with shimmers meanwhile; Failed Guests shows its Try again. People without a headshot get a silhouette by gender, which also shows while a headshot loads. Local OG: /shows/breaking-bad.">
   <ActorsStrip groups={[
@@ -418,6 +440,17 @@ const videos: readonly VideoCard[] = [
 }
 
 /* The summary sidebar's width, which the action stack matches. */
+/* The page's poster width, set on the row: a percentage width inside a flex item shrinks to the image. */
+.flip-demo {
+  display: grid;
+  grid-template-columns: repeat(2, calc(var(--summary-offset) - var(--gutter)));
+  gap: calc(2 * var(--gutter));
+  padding-inline-start: var(--gutter);
+
+  & .poster-demo {
+    inline-size: auto;
+  }
+}
 .poster-demo {
   inline-size: calc(var(--summary-offset) - var(--gutter));
 }

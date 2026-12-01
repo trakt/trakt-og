@@ -2,6 +2,7 @@ import type { z } from 'zod/v4';
 import type { seasonPeopleSchema } from '../shows/seasonPeopleSchema.ts';
 import { countLabel } from '../utils/countLabel.ts';
 import { castHeadshot, type PortraitOf } from '../images/castHeadshot.ts';
+import { castPersonHref } from '../images/portraitTitleParams.ts';
 import { crewDepartments } from './crewDepartments.ts';
 import { parameterize } from '../utils/parameterize.ts';
 
@@ -56,7 +57,7 @@ function group(
     people: members.map((member) => ({
       id: member.person.ids.trakt,
       name: member.person.name,
-      href: `/people/${member.person.ids.slug}`,
+      href: castPersonHref(member.person.ids.slug, portraitOf),
       image: castHeadshot(member.person.ids.trakt, portraitOf),
       gender: member.person.gender ?? undefined,
       // `credits_characters`: "A / B" becomes "A, B".

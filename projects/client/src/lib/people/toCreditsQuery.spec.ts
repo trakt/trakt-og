@@ -14,6 +14,7 @@ describe('toCreditsQuery', () => {
       terms: '',
       movies: true,
       shows: true,
+      portrait: null,
     });
   });
 
@@ -50,6 +51,12 @@ describe('toCreditsSearch', () => {
     const search = '?fade=watching,rated&hide=unreleased,self';
     expect(toCreditsSearch(parse(search))).toBe(search);
     expect(parse('?fade=bogus&hide=bogus,unrated').hide).toEqual(['unrated']);
+  });
+
+  it("should keep the cast list's portrait behind the filters, and drop a malformed one", () => {
+    const search = '?terms=walter&show=1388&season=2';
+    expect(toCreditsSearch(parse(search))).toBe(search);
+    expect(toCreditsSearch(parse('?show=1388&season=x'))).toBe('');
   });
 
   it('should keep an empty display when both types are off', () => {

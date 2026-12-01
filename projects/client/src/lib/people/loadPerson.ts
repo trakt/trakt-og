@@ -3,6 +3,8 @@ import { api } from '../api/api.ts';
 import { assertOk } from '../api/assertOk.ts';
 import { rawApiFetch } from '../api/rawApiFetch.ts';
 import type { HeaderUser } from '../components/header/HeaderUser.ts';
+import { portraitCandidates } from '../images/castHeadshot.ts';
+import { loadPortraitToken } from '../images/loadPortraitToken.ts';
 import { loadPrivateNote } from '../notes/loadPrivateNote.ts';
 import type { DatePreferences } from '../settings/DatePreferences.ts';
 import type { ViewerSettings } from '../settings/ViewerSettings.ts';
@@ -37,12 +39,13 @@ async function knownFor(fetcher: typeof fetch, id: string): Promise<KnownForItem
 
 /**
  * Loads `/people/:id` for SSR: the person, the layout data, the movie and show credits, the known-for picks, the list
- * count and the private note in parallel, with the 404 and canonical redirect checked before the rest is used. Only the note sends the user's token.
+ * count, the private note and, when a cast list's `?show=` or `?movie=` came along, the portrait token in parallel, with the 404 and canonical redirect checked before the rest is used. Only the note sends the user's token.
  */
 export async function loadPerson({ fetch, token, parent, id: requested, search, languages }: LoadPersonParams) {
   const client = api({ fetch });
   const summaryRead = client.people.summary({ params: { id: requested }, query: { extended: 'full,markdown' } });
   const layout = parent();
+  const query = toCreditsQuery(search);
   // The extras go by the requested id alongside the summary, not after it; a non-canonical id redirects before they're
   // used. Each resolves to null on failure, and the catch only stops a failed summary leaving them unhandled.
   const id = requested;
@@ -60,6 +63,7 @@ export async function loadPerson({ fetch, token, parent, id: requested, search, 
           })
         : null,
     ),
+    query.portrait ? layout.then(({ user }) => loadPortraitToken({ fetch, user })) : null,
   ]);
   extras.catch(() => {});
 
@@ -72,9 +76,14 @@ export async function loadPerson({ fetch, token, parent, id: requested, search, 
   }
   const notable = { type: 'person', id: person.ids.trakt, slug: person.ids.slug } as const;
 
-  const [movies, shows, picks, lists, note] = await extras;
+  const [movies, shows, picks, lists, note, portraitToken] = await extras;
 
   const now = new Date();
+  // The portraits of them in the cast list they came from, which the headshot opens on.
+  const portraits =
+    query.portrait && portraitToken
+      ? portraitCandidates(person.ids.trakt, { ...query.portrait, token: portraitToken }, 'medium')
+      : [];
   const view = toPersonSummary({
     person,
     movies,
@@ -84,6 +93,7 @@ export async function loadPerson({ fetch, token, parent, id: requested, search, 
     random: Math.random(),
     now,
     imperial: usesImperial(languages),
+    portrait: portraits.length > 0 ? query.portrait : null,
   });
 
   return {
@@ -94,7 +104,8 @@ export async function loadPerson({ fetch, token, parent, id: requested, search, 
       death: person.death,
       today: dayIn(now, datePreferences.timeZone),
     }),
-    query: toCreditsQuery(search),
+    query,
+    portraits,
     // OG's `display_actor_episode_counts`.
     hideEpisodeCounts: settings?.browsing?.spoilers?.actors === 'hide',
     privateNotes: {

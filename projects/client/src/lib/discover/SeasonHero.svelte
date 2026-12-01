@@ -57,7 +57,8 @@ let sliding = $state(false);
 // A slide's fanart loads the first time it's shown.
 const shown = new SvelteSet([0]);
 
-// A pick whose fanart doesn't load is left out of the rotation: a placeholder would be the whole hero.
+// A pick whose fanart doesn't load is left out of the rotation: a placeholder would be the whole hero. Each backdrop is
+// drawn only once its fanart has loaded, so the first never flashes a placeholder before it's dropped.
 const failed = new SvelteSet<string>();
 const loaded = new SvelteSet<string>();
 const withArt = $derived(picks.filter((pick) => !failed.has(pick.key)));
@@ -184,7 +185,7 @@ const controls: Attachment<HTMLElement> = (node) => {
   {@attach trackDrilldowns({ source: 'season-picks' })}
 >
     {#each slides as slide, slot (slide.key)}
-      {#if shown.has(slot)}
+      {#if shown.has(slot) && loaded.has(slide.key)}
         <img class={['backdrop', { current: slot === index }]} src={slide.fanart} alt="" decoding="async" />
       {/if}
     {/each}
@@ -694,6 +695,10 @@ const controls: Attachment<HTMLElement> = (node) => {
 
   .backdrop {
     transition: opacity var(--transition-season-hero);
+
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   .posters button {

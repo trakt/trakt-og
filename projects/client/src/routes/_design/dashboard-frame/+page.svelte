@@ -146,7 +146,7 @@ let layout = $state<DashboardLayout>(
   dashboardPrefs.arrange({
     order: ['recommendations', ...dashboardPrefs.defaults.order.filter((panel) => panel !== 'recommendations')],
     hidden: Object.fromEntries(
-      dashboardPrefs.PANELS.map((panel) => [panel, panel === 'lastThirtyDays']),
+      dashboardPrefs.TOGGLES.map((part) => [part, part === 'lastThirtyDays']),
     ) as DashboardLayout['hidden'],
     pins,
   }),
@@ -171,7 +171,7 @@ const gone = new Set([pinKey(pins[2] as DashboardLayout['pins'][number])]);
 </Specimen>
 
 <Specimen title="Customize your dashboard"
-  note="Opened from the greeting's pencil. Drag a grip, or focus it and use the up and down arrows, to move a section; click a section to show or hide it. A pinned list keeps to one line: its name, cut short when long, then its tags and owner (or No longer available) on the right, and the orange tack in the grip's place unpins it. On the dashboard each change shows behind the popup and saves to the browser; Reset puts back OG's order with everything on.">
+  note="Opened from the greeting's pencil. Stats and Monthly Recaps sit on top with no grip: they always come first, so they only show or hide. Drag a grip, or focus it and use the up and down arrows, to move a section; click a section to show or hide it. A pinned list keeps to one line: its name, cut short when long, then its tags and owner (or No longer available) on the right, and the orange tack in the grip's place unpins it. On the dashboard each change shows behind the popup and saves to the browser; Reset puts back OG's order with everything on.">
   <DemoButton onclick={() => (customizing = true)}>Open</DemoButton>
   <DashboardCustomizer bind:open={customizing} {layout} {gone} onchange={(next) => (layout = next)} />
 </Specimen>

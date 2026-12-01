@@ -23,6 +23,8 @@ describe('dashboardPrefs', () => {
       hide_watching_now: false,
       hide_hot_in_network: false,
       hide_recommendations: false,
+      hide_greeting_stats: false,
+      hide_recaps: false,
       order: [
         'upNext',
         'schedule',
@@ -92,10 +94,7 @@ describe('dashboardPrefs', () => {
 
   it("should write the layout's order and hide switches, and only what moved from OG's", () => {
     const { order } = dashboardPrefs.defaults;
-    const hidden = { ...Object.fromEntries(order.map((panel) => [panel, false])), watchlist: true } as Record<
-      (typeof order)[number],
-      boolean
-    >;
+    const hidden = { ...dashboardPrefs.layoutOf(dashboardPrefs.defaults).hidden, watchlist: true };
     const moved = dashboardPrefs.withLayout(dashboardPrefs.defaults, {
       order: ['recommendations', ...order],
       hidden,
@@ -107,6 +106,22 @@ describe('dashboardPrefs', () => {
     });
     const back = dashboardPrefs.withLayout(moved, { order, hidden: { ...hidden, watchlist: false }, pins: [] });
     expect(dashboardPrefs.write(undefined, 'sean', back)).toBe('{}');
+  });
+
+  it("should write the stats' and recaps' switches without touching the order", () => {
+    const layout = dashboardPrefs.layoutOf(dashboardPrefs.defaults);
+    const hidden = dashboardPrefs.withLayout(dashboardPrefs.defaults, {
+      ...layout,
+      hidden: { ...layout.hidden, stats: true, recaps: true },
+    });
+
+    expect(JSON.parse(dashboardPrefs.write(undefined, 'sean', hidden))).toEqual({
+      sean: { hide_greeting_stats: true, hide_recaps: true },
+    });
+    expect(
+      dashboardPrefs.layoutOf(dashboardPrefs.read(dashboardPrefs.write(undefined, 'sean', hidden), 'sean')).hidden,
+    ).toMatchObject({ stats: true, recaps: true, upNext: false });
+    expect(dashboardPrefs.isShown(dashboardPrefs.layoutOf(hidden), 'stats')).toBe(false);
   });
 
   describe('pinned lists', () => {

@@ -1,4 +1,4 @@
-import type { DashboardPanel, DashboardPrefs, DashboardSection } from './dashboardPrefs.ts';
+import type { DashboardPrefs, DashboardSection, DashboardToggle } from './dashboardPrefs.ts';
 import type { ListPin } from './listPins.ts';
 import type { UpNextSortBy } from './upNextSorts.ts';
 
@@ -39,8 +39,8 @@ export type DashboardSettings = {
   };
   /** The movable panels and pinned lists, in the viewer's order. */
   readonly order: readonly DashboardSection[];
-  /** The panels the viewer hid. Suggested People is cut, so it has no switch here. */
-  readonly hidden: Readonly<Record<DashboardPanel, boolean>>;
+  /** The parts the viewer hid. Suggested People is cut, so it has no switch here. */
+  readonly hidden: Readonly<Record<DashboardToggle, boolean>>;
   /** The lists pinned to the dashboard, each with its own hide switch. */
   readonly pins: readonly ListPin[];
 };

@@ -31,11 +31,23 @@ const PANELS = [
 
 export type DashboardPanel = (typeof PANELS)[number];
 
+/** The greeting's stats and the recap ribbon: they always come first, so they only show or hide. */
+const FIXED = ['stats', 'recaps'] as const;
+
+export type DashboardFixed = (typeof FIXED)[number];
+
+/** A part of the dashboard with a hide switch. */
+export type DashboardToggle = DashboardFixed | DashboardPanel;
+
 /** A place in the dashboard's order: a built-in panel or a pinned list. */
 export type DashboardSection = DashboardPanel | PinKey;
 
-/** Each panel's hide switch: OG's `dashboard_hide_*` column, or og's own for the panels split out of the feed. */
+const TOGGLES: readonly DashboardToggle[] = [...FIXED, ...PANELS];
+
+/** Each hide switch: OG's `dashboard_hide_*` column, or og's own for the parts OG never hid or split out of the feed. */
 const HIDE_KEYS = {
+  stats: 'hide_greeting_stats',
+  recaps: 'hide_recaps',
   upNext: 'hide_on_deck',
   schedule: 'hide_upcoming',
   watchlist: 'hide_list',
@@ -45,7 +57,7 @@ const HIDE_KEYS = {
   hotInNetwork: 'hide_hot_in_network',
   socialFeed: 'hide_network',
   recommendations: 'hide_recommendations',
-} as const satisfies Record<DashboardPanel, string>;
+} as const satisfies Record<DashboardToggle, string>;
 
 const isPanel = (name: string): name is DashboardPanel => (PANELS as readonly string[]).includes(name);
 
@@ -92,6 +104,9 @@ const prefsSchema = z
     hide_watching_now: z.boolean().catch(false),
     hide_hot_in_network: z.boolean().catch(false),
     hide_recommendations: z.boolean().catch(false),
+    /** og's own: the greeting's stats and the recap ribbon. */
+    hide_greeting_stats: z.boolean().catch(false),
+    hide_recaps: z.boolean().catch(false),
     /** og's own: the panels and pinned lists in the viewer's order. */
     order: z.array(z.string()).catch([]),
     /** og's own: the sort picked on the Watchlist panel. Null, the watchlist's own. */
@@ -142,16 +157,16 @@ function changed(prefs: DashboardPrefs): Partial<DashboardPrefs> {
   );
 }
 
-/** The sections' order, the panels' hide switches and the pinned lists, which carry their own. */
+/** The sections' order, the hide switches and the pinned lists, which carry their own. */
 export type DashboardLayout = {
   order: readonly DashboardSection[];
-  hidden: Readonly<Record<DashboardPanel, boolean>>;
+  hidden: Readonly<Record<DashboardToggle, boolean>>;
   pins: readonly ListPin[];
 };
 
 /** The prefs with the layout replaced. */
 function withLayout(prefs: DashboardPrefs, { order, hidden, pins }: DashboardLayout): DashboardPrefs {
-  const switches = Object.fromEntries(PANELS.map((panel) => [HIDE_KEYS[panel], hidden[panel]]));
+  const switches = Object.fromEntries(TOGGLES.map((part) => [HIDE_KEYS[part], hidden[part]]));
   return { ...prefs, ...switches, pins: [...pins], order: toOrder(order, pins) };
 }
 
@@ -161,8 +176,11 @@ const arrange = (layout: DashboardLayout): DashboardLayout => ({
   order: toOrder(layout.order, layout.pins),
 });
 
-/** Whether the section shows: a panel's switch, or a pin's own. */
-function isShown({ hidden, pins }: Pick<DashboardLayout, 'hidden' | 'pins'>, section: DashboardSection): boolean {
+/** Whether the part shows: its switch, or a pin's own. */
+function isShown(
+  { hidden, pins }: Pick<DashboardLayout, 'hidden' | 'pins'>,
+  section: DashboardToggle | DashboardSection,
+): boolean {
   if (!isPinKey(section)) return !hidden[section];
   const pin = pins.find((entry) => pinKey(entry) === section);
   return Boolean(pin && !pin.hidden);
@@ -190,7 +208,7 @@ function unpin(layout: DashboardLayout, key: PinKey): DashboardLayout {
 const layoutOf = ({ order, pins, ...prefs }: DashboardPrefs): DashboardLayout => ({
   order,
   pins,
-  hidden: Object.fromEntries(PANELS.map((panel) => [panel, prefs[HIDE_KEYS[panel]]])) as DashboardLayout['hidden'],
+  hidden: Object.fromEntries(TOGGLES.map((part) => [part, prefs[HIDE_KEYS[part]]])) as DashboardLayout['hidden'],
 });
 
 function write(value: string | undefined, slug: string, prefs: DashboardPrefs): string {
@@ -212,7 +230,8 @@ function browserCookie(): string | undefined {
 export const dashboardPrefs = {
   COOKIE,
   START_DAYS,
-  PANELS,
+  FIXED,
+  TOGGLES,
   HIDE_KEYS,
   defaults: read(undefined, ''),
   /** The member's prefs from the cookie's (decoded) value, with OG's defaults for anything unset. */

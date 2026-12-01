@@ -129,10 +129,11 @@ $effect(() => {
 });
 
 // Without the API's stats, the browser counts them from your whole watched lists, starting from the loader's counts,
-// and keeps them until your activity moves. Saved stats show at once and give way to a recount if it moved.
+// and keeps them until your activity moves. Saved stats show at once and give way to a recount if it moved. Hidden
+// stats aren't counted.
 let countedStats = $state<Promise<UserStats> | null>(null);
 $effect(() => {
-  const counts = data.countedStats;
+  const counts = statsShown ? data.countedStats : null;
   const fetch = viewerFetch();
   countedStats = counts
     ? cachedComputedStats({
@@ -175,6 +176,8 @@ let layout = $derived<DashboardLayout>({
   pins: data.dashboard.pins,
 });
 const shownPanels = $derived(layout.order.filter((section) => dashboardPrefs.isShown(layout, section)));
+const statsShown = $derived(dashboardPrefs.isShown(layout, 'stats'));
+const recapsShown = $derived(dashboardPrefs.isShown(layout, 'recaps'));
 const pinOf = (key: PinKey) => layout.pins.find((pin) => pinKey(pin) === key);
 
 function changeLayout(next: DashboardLayout) {
@@ -270,7 +273,7 @@ const readOf = (section: DashboardSection) => {
 // A section hidden when the page loaded may never have read; once the popup closes with it on, load the dashboard again.
 function loadShown() {
   const unread = (section: DashboardSection) => dashboardPrefs.isShown(layout, section) && !readOf(section);
-  if (layout.order.some(unread)) void invalidateAll();
+  if (layout.order.some(unread) || (recapsShown && !panels.recaps)) void invalidateAll();
 }
 
 let customizing = $state(false);
@@ -291,7 +294,7 @@ let customizing = $state(false);
 {:else}
   <DashboardGreeting user={data.profile} memberSince={data.memberSince} watching={viewerWatching.latest(data.viewerWatching)}
     oncustomize={() => (customizing = true)}>
-  {#if stats}
+  {#if stats && statsShown}
     <!-- The API's stats render at once; og's own count loads in the browser. -->
     {#await stats}
       <StatsPanel panel={null} slug={username} />
@@ -302,7 +305,7 @@ let customizing = $state(false);
     {/await}
   {/if}
 </DashboardGreeting>
-  {#if panels.recaps}<RecapRibbon recaps={panels.recaps} split={loadRecapSplit} />{/if}
+  {#if panels.recaps && recapsShown}<RecapRibbon recaps={panels.recaps} split={loadRecapSplit} />{/if}
 {/if}
 <DashboardInbox requests={data.requests} />
 <!-- In the viewer's order. A panel hidden when the page loaded comes back null. Two of one color side by side are set

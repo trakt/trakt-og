@@ -1,4 +1,5 @@
 <script lang="ts">
+import { watchLock } from './watchLock.ts';
 import { requireSignIn } from '#lib/auth/requireSignIn.ts';
 import { episodeBatchState } from '#lib/components/history/episodeBatchState.ts';
 import { page } from '$app/state';
@@ -120,8 +121,7 @@ const showActions = $derived(
   target.type === 'show' && (viewerState.watchedEpisodes ?? 0) > 0 && Boolean(page.data.user),
 );
 const dropped = $derived(target.type === 'show' && Boolean(viewerState.dropped));
-// Nothing unreleased can be watched. Plays already there stay removable.
-const locked = $derived(target.released === false && !hasHistory ? 'Not released yet' : undefined);
+const locked = $derived(watchLock(target, hasHistory));
 const request = (path: string, body?: unknown) =>
   rawApiFetch({
     fetch: path.startsWith('/search/') ? globalThis.fetch : viewerFetch(),

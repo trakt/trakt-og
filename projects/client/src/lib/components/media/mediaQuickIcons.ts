@@ -7,7 +7,7 @@ type MediaQuickIconsItem = {
   readonly type: RatingTarget['type'];
   readonly id: number;
   readonly title: string;
-  /** Out by now. Unreleased items get no rating or watch-now icon. */
+  /** Out by now. Unreleased items get no rating or watch-now icon, and their history icon is locked. */
   readonly released: boolean;
   readonly rating?: number;
   readonly airedEpisodes?: number;
@@ -28,6 +28,8 @@ type MediaQuickIcons = {
   ratingTarget: RatingTarget;
   watchTarget: WatchTarget;
   rating?: number;
+  /** False locks the history icon, as the card's quick icons read it. */
+  released: boolean;
   watchNow?: 'play';
 };
 
@@ -38,6 +40,7 @@ export function mediaQuickIcons({ item, state, datePreferences }: MediaQuickIcon
     fill: quickIconFill({ state, airedEpisodes, runtime, datePreferences }),
     ratingTarget: { type, id, title },
     watchTarget: { type, id, title, airedEpisodes, runtime, season },
+    released: item.released,
     rating: item.released ? item.rating : undefined,
     // ponytail: OG showed watch now only with sources in the user's country. Until #60 brings sources, an item that
     // isn't out yet is taken to have none.

@@ -85,6 +85,7 @@ const siteTarget = $derived.by((): ExternalRatingsTarget | undefined => {
       ratingTarget: { type: item.type, id: item.id, title: item.title },
       watchTarget: { type: item.type, id: item.id, title: item.title, airedEpisodes: item.airedEpisodes,
         runtime: item.runtime, season: item.seasonOf },
+      released: item.released,
       watchNow: 'play',
       listLabel: item.type === 'movie' || item.type === 'show' ? 'Add to watchlist' : 'Add to list',
     }}

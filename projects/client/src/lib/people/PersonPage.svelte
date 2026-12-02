@@ -14,6 +14,7 @@
   import FanartHeader from '#lib/components/media/FanartHeader.svelte';
   import PosterCard from '#lib/components/media/PosterCard.svelte';
   import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import { mediaQuickIcons } from '#lib/components/media/mediaQuickIcons.ts';
   import { quickIconFill } from '#lib/components/media/quickIconFill.ts';
   import FadeHideItems from '#lib/components/filters/FadeHideItems.svelte';
   import { fadeHideOptions } from '#lib/components/filters/fadeHide.ts';
@@ -199,28 +200,8 @@ const filtered = $derived(
 const episodesLabel = (credit: PersonCredit) =>
   credit.episodeCount > 0 && !data.hideEpisodeCounts ? countLabel(credit.episodeCount, 'episode') : undefined;
 
-function cardIcons(credit: PersonCredit, state: ReturnType<typeof overlay.state>) {
-    return {
-      fill: quickIconFill({
-        state,
-        airedEpisodes: credit.airedEpisodes,
-        runtime: credit.runtime,
-      datePreferences: data.datePreferences,
-      }),
-      ratingTarget: { type: credit.type, id: credit.id, title: credit.title },
-      watchTarget: {
-        type: credit.type,
-        id: credit.id,
-        title: credit.title,
-        airedEpisodes: credit.airedEpisodes,
-      runtime: credit.runtime,
-      },
-      rating: credit.rating,
-      // ponytail: OG showed watch now only with sources in the viewer's country. Until #60 brings
-      // sources, anything not out yet is taken to have none, like the chart pages.
-      watchNow: credit.released ? 'play' as const : undefined
-    };
-  }
+const cardIcons = (credit: PersonCredit, state: ReturnType<typeof overlay.state>) =>
+  mediaQuickIcons({ item: credit, state, datePreferences: data.datePreferences });
 
   // A picked era swaps the list under the chart, so bring the list's top into view, once the new list is drawn: aimed at
   // the old one, a smooth scroll from far down the page would stop short as the page shrinks under it.

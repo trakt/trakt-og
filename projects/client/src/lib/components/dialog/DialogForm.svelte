@@ -2,7 +2,8 @@
   An art dialog's form: its fields in a column, then a footer bar with the save shortcut hint, Cancel and the red
   Save. With no fields (check in), it's the footer bar alone. Cmd or Ctrl+Enter anywhere in it saves. `onsubmit` only runs when it isn't busy or disabled. `verb` names
   the shortcut's action ("to send"), and `hint` takes the shortcut's place to say why Save is off. `start` leads the
-  footer, like the notes dialog's delete icon.
+  footer, like the notes dialog's delete icon. `confirm` pulls the buttons in to 14px from the right, for a dialog
+  that only asks to go ahead (check in, a cover image).
     <DialogForm save="Save Note" {busy} onsubmit={() => onsave(draft)} oncancel={() => (open = false)}>...</DialogForm>
 -->
 <script lang="ts">
@@ -23,11 +24,23 @@ interface Props {
   onsubmit: () => void;
   oncancel: () => void;
   start?: Snippet;
+  /** A confirm with no fields (check in, a cover image): the buttons as far from the right as the top and bottom. */
+  confirm?: boolean;
   children?: Snippet;
 }
 
-const { save, busy = false, disabled = false, verb = 'save', hint, onsubmit, oncancel, start, children }: Props =
-  $props();
+const {
+  save,
+  busy = false,
+  disabled = false,
+  verb = 'save',
+  hint,
+  onsubmit,
+  oncancel,
+  start,
+  confirm = false,
+  children,
+}: Props = $props();
 const id = $props.id();
 // The server can't tell the platform, so the hint starts as Ctrl and the browser corrects it.
 const showModifier = (kbd: HTMLElement) => {
@@ -45,7 +58,7 @@ const showModifier = (kbd: HTMLElement) => {
   }}
 >
   {#if children}<div class="fields">{@render children()}</div>{/if}
-  <footer>
+  <footer class={{ confirm }}>
     {@render start?.()}
     {#if hint}
       <span id="{id}-hint" class="hint">{hint}</span>
@@ -72,6 +85,10 @@ footer {
   padding: var(--dialog-art-footer-padding);
   border-block-start: 1px solid var(--color-dialog-art-border);
   background-color: var(--color-dialog-art-footer-bg);
+
+  &.confirm {
+    padding-inline-end: var(--dialog-art-confirm-footer-end);
+  }
 }
 
 .fields + footer {

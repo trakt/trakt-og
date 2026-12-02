@@ -77,7 +77,7 @@ function reload(slugs: readonly string[]) {
 
 {#if !isStandardApi()}
 <FilterPopover svg={play} label="Filter by streaming services" active={applied.length > 0} {placeholder}
-  tooltip={placeholder ? 'Choose a type to filter by streaming services' : 'Filter by Streaming Services'}
+  tooltip={placeholder ? 'Choose a type to filter by streaming services' : 'Filter by streaming services'}
   title="Available to watch on" help="Only display items available to watch on these streaming services."
   note={picked.length > 0 ? `${picked.length} picked` : undefined} clearable={applied.length > 0 || picked.length > 0}
   onopen={() => void prepare()} onapply={() => reload(picked)} onclear={() => reload([])}>

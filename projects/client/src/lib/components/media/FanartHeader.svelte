@@ -11,7 +11,7 @@ import { headerArt } from '#lib/components/header/headerArt.ts';
 
 interface Props {
   image?: string;
-  /** Episodes use a sufficiently large screenshot, falling back to show fanart on failure. */
+  /** An episode's screenshot, faded in over the show's fanart once it loads, if it's large enough. */
   screenshot?: string;
   /** Subpages ("Comments") use the short header. */
   slim?: boolean;
@@ -69,11 +69,13 @@ const backdrop = $derived(loadedScreenshot ?? image);
   class={['fanart-header', { slim, dropped, 'with-stats': stats }]}
   style:--stats-height={statsHeight}
   style:--color-strip-divider={subnav ? 'var(--color-toolbar-bg)' : undefined}
-  style:background-image={backdrop ? `url("${backdrop}")` : undefined}
+  style:background-image={image ? `url("${image}")` : undefined}
   style:background-position={position}
   {@attach loadScreenshot}
   {@attach headerArt(backdrop)}
 >
+  <!-- The screenshot fades in over the show's fanart once it's loaded and big enough. -->
+  {#if loadedScreenshot}<span class="screenshot" style:background-image={`url("${loadedScreenshot}")`}></span>{/if}
   {#if dropped}<span class="dropped-layer"></span>{/if}
   <div class="shadow-base">
   </div>
@@ -117,6 +119,21 @@ const backdrop = $derived(loadedScreenshot ?? image);
   }
 }
 
+.screenshot {
+  position: absolute;
+  inset: 0;
+  background-position: inherit;
+  background-size: cover;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--transition-fanart-screenshot);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
 .dropped-layer {
   position: absolute;
   inset: 0;
@@ -136,10 +153,11 @@ const backdrop = $derived(loadedScreenshot ?? image);
 }
 
 /* OG's #fanart-info, hidden on phones. */
-/* At the bottom right of the title block, so it lines up with the content column's right edge. */
+/* At the bottom right of the title block, so it lines up with the content column's right edge, lifted off the foot
+   of the name's line so it sits level with the letters. */
 .caption {
   position: absolute;
-  inset-block-end: 0;
+  inset-block-end: var(--fanart-caption-lift);
   inset-inline-end: calc(var(--gutter) / 2);
   max-inline-size: var(--fanart-caption-max-width);
 

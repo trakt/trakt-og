@@ -15,6 +15,8 @@ export type CardTag = {
   segments?: readonly string[];
   /** A streaming tag's broadcast, as its tooltip, and the tag takes keyboard focus to show it. */
   airs?: AirsTip;
+  /** A plain tooltip naming what the tag shows: the check-in dialog's "Release date". */
+  tooltip?: string;
   /** OG's h4 classes over a fanart. `primary` is the brand red; the `series-premiere` to `trailer` kinds are
    * OG's `episode-type-*` colors. */
   kind?:

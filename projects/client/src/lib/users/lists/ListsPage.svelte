@@ -408,6 +408,7 @@ const withPosters = (row: UserListRow): UserListRow =>
     name={list.name}
     owner={list.owner}
     posters={smartPreview(list)?.posters ?? list.posters}
+    id={list.kind === 'smart' ? undefined : (list.id ?? undefined)}
     postersLoading={postersLoading(list) || list.kind === 'smart' && !smartPreview(list)}
     itemCount={list.kind === 'smart' ? smartPreview(list)?.itemCount : list.itemCount}
     likeCount={list.likeCount}

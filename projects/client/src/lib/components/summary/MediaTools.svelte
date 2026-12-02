@@ -9,7 +9,7 @@ import gear from '#lib/icons/regular/gear.svg?raw';
 import image from '#lib/icons/regular/image.svg?raw';
 import { traktUrls } from '#lib/traktUrls.ts';
 import CoverDialog from './CoverDialog.svelte';
-import { type CoverType, isCoverOf } from './coverImage.ts';
+import { type CoverEpisode, type CoverType, isCoverOf } from './coverImage.ts';
 
 interface Props {
   target: {
@@ -18,6 +18,8 @@ interface Props {
     readonly title: string;
     readonly year?: number | null;
     readonly fanart?: string;
+    /** An episode's show and its own line, so the cover dialog heads it like check in. */
+    readonly episode?: CoverEpisode;
   };
 }
 const { target }: Props = $props();
@@ -28,7 +30,14 @@ const COVER_TYPES: readonly string[] = ['movie', 'show', 'episode'] satisfies Co
 const settings = $derived(page.data.settings?.user);
 const cover = $derived(
   COVER_TYPES.includes(target.type)
-    ? { type: target.type as CoverType, id: target.id, title: target.title, year: target.year, fanart: target.fanart }
+    ? {
+      type: target.type as CoverType,
+      id: target.id,
+      title: target.title,
+      year: target.year,
+      fanart: target.fanart,
+      episode: target.episode,
+    }
     : undefined,
 );
 const isCover = $derived(

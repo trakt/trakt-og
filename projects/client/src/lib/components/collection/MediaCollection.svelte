@@ -126,7 +126,7 @@ async function open(force: boolean): Promise<'date' | 'remove' | 'partial' | nul
     <CollectionMetadataFields value={draft ?? {}} {saving} onsave={(value) => { draft = value; done(); if (saving) void collect(undefined); }} />
   {/snippet}
 </WatchPopover>
-{#snippet logos()}{#if badges}<CollectionLogoRow {badges} align="start" />{/if}{/snippet}
+{#snippet logos()}{#if badges}<CollectionLogoRow {badges} />{/if}{/snippet}
 {#snippet libraryTip()}{#if fill.tips.collected}<LibraryTip tip={fill.tips.collected} />{/if}{/snippet}
 {#if variant === 'summary' && plural && fill.collected > 0 && target.airedEpisodes}
   <a class="collection-progress" href={libraryHref} aria-label={fill.titles.collected}>

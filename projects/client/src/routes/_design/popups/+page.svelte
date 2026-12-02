@@ -1,11 +1,13 @@
 <script lang="ts">
 import Container from '#lib/components/container/Container.svelte';
+import DialogArtEpisode from '#lib/components/dialog/DialogArtEpisode.svelte';
 import DialogArtHeader from '#lib/components/dialog/DialogArtHeader.svelte';
 import Dropdown from '#lib/components/dropdown/Dropdown.svelte';
 import SortLabel from '#lib/components/sort/SortLabel.svelte';
 import SortMenu from '#lib/components/sort/SortMenu.svelte';
 import { withTraktSorts } from '#lib/components/sort/sortMenu.ts';
 import FilterMenu from '#lib/components/filters/FilterMenu.svelte';
+import CoverDialog from '#lib/components/summary/CoverDialog.svelte';
 import ReportDialog from '#lib/components/summary/ReportDialog.svelte';
 import { toast } from '#lib/components/toast/toast.svelte.ts';
 import undo from '#lib/icons/regular/arrow-rotate-left.svg?raw';
@@ -54,6 +56,7 @@ let calendar = $state({ group: 'my', name: 'Shows & Movies' });
 let movies = $state(true);
 let shows = $state(true);
 let commentReportOpen = $state(false);
+let coverOpen = $state(false);
 let userReportOpen = $state(false);
 let watchOpen = $state(false);
 const tasteTags = [{ text: '7 services' }, { text: '3 of 5 genres' }];
@@ -156,12 +159,15 @@ const limitToast = (limit: Parameters<typeof listItemLimitFailure>[0]) => {
 </Specimen>
 
 <Specimen title="Dialog" row
-  note="The art dialogs: the item's fanart under glass, with the form below. Reporting is only for comments and profiles, and a comment's header has no art; Watch Now loads Fight Club's real offers, with shimmering tiles until they land, and lists favorites from Britain and Canada too, each badged with its country.">
+  note="The art dialogs: the item's fanart under glass, with the form below. Reporting is only for comments and profiles, and a comment's header has no art; Watch Now loads Fight Club's real offers, with shimmering tiles until they land, and lists favorites from Britain and Canada too, each badged with its country. Set as cover image opens holding focus itself (`focusSelf`), so no ring lands on Cancel, and as a confirm (`confirm`) its buttons sit 14px from the right; setting it changes your real cover.">
   <Variant label="md: Report a comment">
     <DemoButton onclick={() => (commentReportOpen = true)}>Report a comment</DemoButton>
   </Variant>
   <Variant label="md: Report a profile">
     <DemoButton onclick={() => (userReportOpen = true)}>Report a profile</DemoButton>
+  </Variant>
+  <Variant label="md, opens holding focus: Set as cover image">
+    <DemoButton onclick={() => (coverOpen = true)}>Set Fight Club as cover</DemoButton>
   </Variant>
   <Variant label="xl, click outside closes: Watch Now">
     <DemoButton onclick={() => (watchOpen = true)}>Watch Fight Club now</DemoButton>
@@ -169,7 +175,7 @@ const limitToast = (limit: Parameters<typeof listItemLimitFailure>[0]) => {
 </Specimen>
 
 <Specimen title="Art header" row
-  note="Tune your picks' header at the art dialogs' width. While its art loads, the title and tags already show.">
+  note="Tune your picks' header at the art dialogs' width. While its art loads, the title and tags already show. An episode heads with its show, then its number and title on a second line (DialogArtEpisode), as check in and the cover dialog do; the title blurs when spoilers hide it.">
   <Variant label="Loaded">
     <div class="art-header">
       <DialogArtHeader id="art-header-loaded" title="Tune your picks" fanart={data.fanart} tags={tasteTags} />
@@ -178,6 +184,13 @@ const limitToast = (limit: Parameters<typeof listItemLimitFailure>[0]) => {
   <Variant label="Loading">
     <div class="art-header">
       <DialogArtHeader id="art-header-loading" title="Tune your picks" tags={tasteTags} loading />
+    </div>
+  </Variant>
+  <Variant label="An episode">
+    <div class="art-header">
+      <DialogArtHeader id="art-header-episode" title="Breaking Bad" year={2008} fanart={data.fanart}>
+        <DialogArtEpisode id={73482} number="1x01" title="Pilot" />
+      </DialogArtHeader>
     </div>
   </Variant>
 </Specimen>
@@ -348,6 +361,8 @@ const limitToast = (limit: Parameters<typeof listItemLimitFailure>[0]) => {
 
 <ReportDialog bind:open={commentReportOpen} target={commentReportTarget} />
 <ReportDialog bind:open={userReportOpen} target={userReport} />
+<CoverDialog bind:open={coverOpen} item={{ type: 'movie', id: 432, title: fightClub.title, year: fightClub.year,
+  fanart: data.fanart }} onset={() => {}} />
 <WatchNowDialog bind:open={watchOpen} button={watchNow} title={fightClub.title} year={fightClub.year}
   fanart={data.fanart} />
 

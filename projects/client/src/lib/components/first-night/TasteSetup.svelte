@@ -125,7 +125,7 @@ async function save() {
         </h3>
         <label class="filter">
           <span class="glass" aria-hidden="true"><Icon svg={magnifyingGlass} /></span>
-          <input class="search" type="search" bind:value={query} placeholder="Filter Services"
+          <input class="search" type="search" bind:value={query} placeholder="Filter services"
             aria-label="Filter streaming services" />
         </label>
       </div>

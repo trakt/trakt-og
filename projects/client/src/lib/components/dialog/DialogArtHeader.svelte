@@ -140,6 +140,7 @@ h2 {
 .year {
   margin-inline-start: var(--dialog-art-year-gap);
   color: var(--color-dialog-art-year);
+  font-size: var(--font-size-dialog-art-year);
   font-weight: var(--font-weight-headings-light);
 }
 </style>

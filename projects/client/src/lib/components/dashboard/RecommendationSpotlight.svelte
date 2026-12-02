@@ -124,7 +124,8 @@ async function openWatchNow() {
           svg={chevronRight}
         /></button>
     {/if}
-    <VisibilityControl {target} action="hide" section="recommendations" variant="badge" label="Not interested"><span
+    <VisibilityControl {target} action="hide" section="recommendations" variant="badge" label="Not interested"
+      placement="top"><span
         class="round"><Icon svg={ban} /></span></VisibilityControl>
   </div>
   {#key item.id}

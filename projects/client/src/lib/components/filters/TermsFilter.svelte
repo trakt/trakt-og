@@ -46,7 +46,7 @@ function onkeydown(event: KeyboardEvent) {
 
 <svelte:window {onkeydown} />
 
-<FilterPopover bind:this={popover} svg={search} label="Filter by title" tooltip="Filter by Title" title="Search terms"
+<FilterPopover bind:this={popover} svg={search} label="Filter by title" tooltip="Filter by title" title="Search terms"
   {help} active={Boolean(terms)}
   clearable={Boolean(terms)} onopen={() => (draft = terms)} onapply={apply} onclear={clear}>
   <label class="panel-field">

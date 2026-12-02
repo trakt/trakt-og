@@ -16,7 +16,7 @@ interface Props {
 const { onclick }: Props = $props();
 </script>
 
-<Tooltip text="Clear All" placement="right">
+<Tooltip text="Clear all" placement="right">
   {#snippet trigger(tooltip)}
     <button type="button" class="recent-clear-all" aria-label="Clear all recent searches" {...tooltip} {onclick}
       ><Icon svg={xmark} /></button>

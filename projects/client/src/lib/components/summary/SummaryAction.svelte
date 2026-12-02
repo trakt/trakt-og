@@ -9,8 +9,9 @@
     </SummaryAction>
   `href` makes it a link, `readonly` a plain box (a person's credit progress). `busy` is the spinner's label while
   something saves. `footer` hangs under the button, joined to it, in the darker shade its tiles take (the library's
-  format and audio), and `tooltip` shows right under it, the button's full width with its tiles, or off its left edge
-  with `tooltipPlacement` `left` or `right`. `clippedTooltip` only shows while the detail line is cut off: the whole of it.
+  format and audio): lined up with the text, or centered when it's too long for that. `tooltip` shows right under it,
+  the button's full width with its tiles, or off its left or right edge, tiles included, with `tooltipPlacement`.
+  `clippedTooltip` only shows while the detail line is cut off: the whole of it.
   `trailing` is an icon in the tile column, centered where other buttons' + sits, outlined or split off.
   The other props land on the button itself.
 -->
@@ -39,7 +40,7 @@ interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title'>, Pick<HTMLAnc
   href?: string;
   readonly?: boolean;
   disabled?: boolean;
-  /** Not allowed yet (unwatched, unreleased): faded, no hover fill. Pair it with `tooltip` saying why. */
+  /** Not allowed yet (unwatched, unreleased): faded, though it still fills on hover. Pair with `tooltip` saying why. */
   locked?: boolean;
   element?: HTMLElement;
   tiles?: Snippet;
@@ -86,12 +87,32 @@ const measure: Attachment<HTMLElement> = (node) => {
   observer.observe(node);
   return () => observer.disconnect();
 };
+
+let centered = $state(false);
+// A footer lines up with the text while it leaves at least as much room on its right as the indent on its left;
+// a longer one centers instead, so it never sits lopsided.
+const fitFooter: Attachment<HTMLElement> = (node) => {
+  const check = () => {
+    const row = node.firstElementChild;
+    if (!row) return;
+    const items = [...row.children];
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const width = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) + gap * (items.length - 1);
+    const indent = parseFloat(getComputedStyle(node).getPropertyValue('--action-icon-width'));
+    centered = width > node.clientWidth - 2 * indent;
+  };
+  check();
+  const observer = new ResizeObserver(check);
+  observer.observe(node);
+  return () => observer.disconnect();
+};
 </script>
 
 <div class={['summary-action', { selected, locked }]} style:--action-color={color}
   style:anchor-name="--summary-action-{id}">
   <Tooltip content={tooltip ?? (clipped ? clippedTooltip : undefined)} placement={tooltipPlacement}
-    under={tooltipPlacement === 'bottom' ? `--summary-action-${id}` : undefined}>
+    under={tooltipPlacement === 'bottom' ? `--summary-action-${id}` : undefined}
+    at={tooltipPlacement === 'bottom' ? undefined : `--summary-action-${id}`}>
     {#snippet trigger(tip)}
       <svelte:element this={tag} bind:this={element} class="main" {href} type={tag === 'button' ? 'button' : undefined}
         disabled={tag === 'button' ? disabled : undefined} {...rest} {...tip}>
@@ -107,7 +128,7 @@ const measure: Attachment<HTMLElement> = (node) => {
   {#if tiles}<div class="tiles">{@render tiles()}</div>{/if}
   {#if busy}<span class="busy"><Spinner label={busy} /></span>{/if}
 </div>
-{#if footer}<div class="footer" style:--action-color={color}>{@render footer()}</div>{/if}
+{#if footer}<div class={['footer', { centered }]} style:--action-color={color} {@attach fitFooter}>{@render footer()}</div>{/if}
 
 <style>
 .summary-action {
@@ -129,7 +150,7 @@ const measure: Attachment<HTMLElement> = (node) => {
   transition: gap var(--transition-summary-action), background-color var(--transition-summary-action),
     color var(--transition-summary-action);
 
-  &:not(.selected, .locked):has(> .main:is(:hover, :focus-visible):not(div)) {
+  &:not(.selected):has(> .main:is(:hover, :focus-visible):not(div)) {
     background: var(--action-color);
     box-shadow: none;
     color: var(--color-text-inverse);
@@ -202,9 +223,10 @@ const measure: Attachment<HTMLElement> = (node) => {
   font-size: var(--summary-action-icon-size);
 }
 
-/* Under the button, edge to edge, its text lined up with the button's. It runs up behind the button's rounded bottom
-   corners, so they sit on the footer's shade instead of the page. */
+/* Under the button, edge to edge, its content lined up with the text, or centered when it's too long to. It runs up
+   behind the button's rounded bottom corners, so they sit on the footer's shade instead of the page. */
 .footer {
+  display: flex;
   margin-block-start: calc(-1 * var(--radius-summary-action));
   padding-block: calc(var(--space-summary-action-footer-block) + var(--radius-summary-action))
     var(--space-summary-action-footer-block);
@@ -213,6 +235,11 @@ const measure: Attachment<HTMLElement> = (node) => {
   border-end-end-radius: var(--radius-summary-action);
   background: color-mix(in srgb, var(--action-color) var(--summary-action-tile-shade), var(--color-summary-action-tile-shade));
   color: var(--color-text-inverse);
+
+  &.centered {
+    justify-content: center;
+    padding-inline: var(--space-summary-action-footer-end);
+  }
 }
 
 .trailing {

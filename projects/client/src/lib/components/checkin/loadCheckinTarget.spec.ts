@@ -19,7 +19,7 @@ describe('loadCheckinTarget', () => {
         expect(new URL(request.url).searchParams.get('type')).toBe('movie');
         return HttpResponse.json([
           {
-            movie: { ids: { trakt: 432 }, title: 'Fight Club', year: 1999 },
+            movie: { ids: { trakt: 432 }, title: 'Fight Club', year: 1999, released: '1999-10-15', runtime: 139 },
           },
         ]);
       }),
@@ -30,6 +30,9 @@ describe('loadCheckinTarget', () => {
       id: 432,
       fullTitle: 'Fight Club (1999)',
       topTitle: 'Fight Club',
+      year: 1999,
+      released: '1999-10-15',
+      runtime: 139,
       fanart: 'https://media.trakt.tv/movies/432/full/fanart.webp',
     });
   });
@@ -39,7 +42,7 @@ describe('loadCheckinTarget', () => {
       http.get(`${API}/search/trakt/73482`, () =>
         HttpResponse.json([
           {
-            show: { ids: { trakt: 1388 }, title: 'Breaking Bad', year: 2008 },
+            show: { ids: { trakt: 1388 }, title: 'Breaking Bad', year: 2008, runtime: 47 },
             episode: {
               season: 1,
               number: 1,
@@ -55,12 +58,15 @@ describe('loadCheckinTarget', () => {
       type: 'episode',
       id: 73482,
       fullTitle: 'Breaking Bad 1x01 "Pilot"',
+      runtime: 47,
       topTitle: 'Breaking Bad',
+      year: 2008,
       fanart: 'https://media.trakt.tv/shows/1388/full/fanart.webp',
       episode: {
         number: '1x01',
         title: 'Pilot',
         firstAired: '2008-01-21T02:00:00.000Z',
+        type: { text: 'Series Premiere', kind: 'series-premiere' },
         screenshot: 'https://media.trakt.tv/episodes/73482/full/screenshot.webp',
       },
     });

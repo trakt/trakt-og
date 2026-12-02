@@ -317,6 +317,7 @@
   --font-size-list-row-meta: 13px;
   --font-size-header-year: 25px;
   --transition-card: 0.5s;
+  --transition-fanart-screenshot: 0.3s ease-out; /* an episode's screenshot fading in over its show's fanart */
 
   /* Profile grid removal: users.js/global.js fade, then collapse. */
   --card-remove-fade-duration: 1000ms;
@@ -337,6 +338,7 @@
   --color-list-card-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.07));
   --color-list-card-border-hover: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.16));
   --transition-list-card: 0.2s;
+  --list-row-tip-shimmer-width: 120px; /* a list poster's tooltip while its title is looked up */
   /* The fan: the first poster whole, the next four as slivers; pointing at one opens it. */
   --list-card-poster-width: 120px;
   --list-card-poster-height: 180px;
@@ -848,10 +850,8 @@
   --color-social-circle-face-ring: rgb(0 0 0 / 0.4);
   --space-social-circle-below: 10px; /* from a story card to the line under it */
   --color-social-circle-plays: var(--color-progress-tip-watched); /* the watched purple, lifted for the dark banner */
-  --space-social-circle-person: 12px 14px; /* a card for each person on the featured title */
   --color-social-together: var(--brand-secondary); /* a reason tag: several people on one title */
   --color-social-binge: var(--brand-tertiary); /* a reason tag: three or more episodes, the watched purple */
-  --color-social-circle-person-bg: light-dark(#fff, rgb(255 255 255 / 0.04));
   /* A poster's details in the Social Feed: the Why this? panel, washed in the watched purple. */
   --color-social-details-mark: light-dark(var(--brand-tertiary), #c59be0);
   --gradient-social-details-header: linear-gradient(to bottom, rgb(142 68 173 / 0.14), transparent);
@@ -921,6 +921,17 @@
   --why-panel-width: 380px;
   --why-panel-padding: 14px 16px;
   --why-list-padding: 8px;
+  --mask-why-list-fade: linear-gradient(
+    to bottom,
+    #000 calc(100% - 34px),
+    transparent
+  ); /* the rows past five, fading */
+  --space-why-more-pill: 12px; /* the "N more" pill, up from the list's bottom over the faded rows */
+  --space-why-more-pill-slide: 10px; /* how far it drops as it hides, and rises from as it shows */
+  --why-more-pill-hidden-scale: 0.85;
+  --transition-why-more-pill: 0.28s cubic-bezier(0.3, 0, 0.2, 1);
+  --why-more-pill-padding: 6px 12px;
+  --shadow-why-more-pill: 0 4px 14px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.5));
   --why-row-padding: 6px 8px;
   --why-foot-padding: 10px 16px;
   --why-likes-padding: 10px 16px 18px; /* You like and its pills, apart from the rows above and the footer */
@@ -1203,6 +1214,7 @@
   --dialog-art-tags-gap: 5px;
   --font-size-dialog-art-title: 24px;
   --dialog-art-year-gap: 0.3em; /* the year after the title */
+  --font-size-dialog-art-year: 0.75em; /* the title's lowercase height, as the cards' 14px year beside their 18px title */
   --line-height-dialog-art-title: 1.15;
   --color-dialog-art-year: rgb(255 255 255 / 0.55);
   --dialog-art-close-size: 34px;
@@ -1213,7 +1225,8 @@
   --dialog-art-gap: 18px; /* between fields */
   --dialog-art-columns-gap: 16px;
   --dialog-art-footer-padding: 14px 22px;
-  --dialog-art-footer-gap: 10px;
+  --dialog-art-footer-gap: 14px; /* as wide as the footer's top and bottom padding */
+  --dialog-art-confirm-footer-end: 14px; /* a confirm's buttons, as far from the right as from the top and bottom */
   --color-dialog-art-footer-bg: light-dark(#ececef, #181818);
   --dialog-art-label-gap: 7px;
   --font-size-dialog-art-label: 11.5px;
@@ -1280,8 +1293,8 @@
   --lightbox-close-overhang: 6px; /* how far past the video's right edge the button reaches */
 
   /* Check-in modal */
-  --font-size-checkin-episode: 16px; /* an episode's number and title, under its show in the art header */
-  --checkin-episode-gap: 0px; /* from the show's title, in place of the header's own gap */
+  --font-size-dialog-art-episode: 16px; /* an episode's number and title, under its show in the art header */
+  --dialog-art-episode-gap: 0px; /* from the show's title, in place of the header's own gap */
 
   /* Dropdowns */
   --dropdown-min-width: 160px;
@@ -2403,6 +2416,7 @@
   --chart-hero-logo-height-narrow: 80px;
   --font-size-chart-hero-title-narrow: 38px;
   --color-chart-hero-accent: var(--brand-primary); /* Watch now, and every button's hover */
+  --transition-hero-button: 0.25s ease; /* the Discover and chart heroes' buttons easing into their hover colors */
   --chart-pair-gap: var(--gutter);
   --chart-rank-gap: 7px;
   --chart-rank-inset: 12px; /* from a framed card's top left corner */
@@ -2490,6 +2504,7 @@
 
   /* Summary pages: the movie, show, season, episode and person frame */
   --color-person-fanart-character: var(--brand-primary); /* the character in the person fanart's tag bar */
+  --fanart-caption-lift: 5px; /* the tag bar's middle on the middle of the name's lowercase letters */
   --fanart-caption-max-width: 50%; /* the person page's fanart tag bar, at the title block's bottom right */
   --color-metascore-high: #6c3;
   --color-metascore-medium: #fc3;
@@ -2665,7 +2680,10 @@
   --season-links-pill-padding: 10px; /* wider than a pill tab, so a lone digit isn't a sliver */
   --font-size-season-links-label: 12px;
   --letter-spacing-season-links-label: 0.08em;
-  --summary-poster-overlap-subnav: 245px; /* the sidebar rises past the subnav too */
+  --summary-poster-overlap-subnav: calc(
+    var(--summary-poster-overlap) +
+    var(--season-links-height)
+  ); /* past the subnav too, so the poster lands where it does without one */
   --episode-titles-gap: 4px; /* the title and its pills */
   --episode-meta-gap: 2px; /* a little more air above the pills */
   --item-stats-gap: 8px; /* between an episode's number-only count buttons */

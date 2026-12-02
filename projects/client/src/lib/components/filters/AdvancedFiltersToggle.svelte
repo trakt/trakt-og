@@ -40,13 +40,13 @@ function onkeydown(event: KeyboardEvent) {
 
 <svelte:window {onkeydown} />
 
-<Tooltip text="Advanced Filters">
+<Tooltip text="Advanced filters">
   {#snippet trigger(tooltip)}
     <button
       bind:this={button}
       type="button"
       class={['toggle', { active, open }]}
-      aria-label={count > 0 ? `Advanced Filters (${count} on)` : 'Advanced Filters'}
+      aria-label={count > 0 ? `Advanced filters (${count} on)` : 'Advanced filters'}
       aria-expanded={open}
       aria-controls={controls}
       onclick={toggle}

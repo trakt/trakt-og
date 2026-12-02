@@ -244,7 +244,8 @@ const press = longPress({
 </script>
 
 {#snippet tiles()}
-  {#if adding}
+  <!-- Nothing to add while it's locked (not out yet), so the + goes. -->
+  {#if adding && !locked}
     <SummaryActionTile bind:element={side} icon={plus} label={addLabel} aria-controls="watch-{id}"
   aria-haspopup="dialog" aria-expanded={expanded} aria-disabled={busy || Boolean(locked)} onclick={() => open(true)} />
   {/if}
@@ -254,12 +255,12 @@ const press = longPress({
   <div class="watch-control summary" style:anchor-name="--watch-{id}" aria-busy={busy}>
   <SummaryAction bind:element={button} color={collection ? 'var(--brand-quaternary)' : 'var(--brand-tertiary)'}
     icon={summary.icon} iconShift={summary.iconShift} text={summary.text} percent={summary.percent} detail={summary.detail} footer={summary.footer}
-    tooltip={locked ?? summary.tooltip} locked={Boolean(locked)}
+    tooltip={locked ?? summary.tooltip} tooltipPlacement={locked ? 'right' : undefined} locked={Boolean(locked)}
     {selected}
     busy={busy ? collection ? 'Saving collection' : 'Saving watched history' : undefined}
     aria-label={label} aria-controls="watch-{id}" aria-haspopup="dialog" aria-expanded={expanded}
     aria-disabled={busy || Boolean(locked)} onclick={press.click} onpointerdown={press.down} onpointerup={press.release}
-    onpointercancel={press.release} onpointerleave={press.release} tiles={adding || more ? tiles : undefined} />
+    onpointercancel={press.release} onpointerleave={press.release} tiles={(adding && !locked) || more ? tiles : undefined} />
 </div>
 {:else}
 <div class={['watch-control', variant, { small, collection, selected, locked }]} style:--watch-fill={fill}

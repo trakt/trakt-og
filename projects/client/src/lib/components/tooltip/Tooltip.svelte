@@ -9,6 +9,8 @@
   It shows while the mouse is over the trigger (or the tooltip) and while the trigger has keyboard focus, and Esc,
   blur or the mouse leaving hides it. It never opens on touch, unless it `toggles`: a chart mark's tooltip also opens
   and shuts on a click or tap. Without room on its side, off the screen or over its trigger, it flips to the other side.
+  Above or below, one that runs past either edge of the page (or under its scrollbar) slides back along it, its arrow
+  still pointing at the trigger.
   Two bodies, one of them per tooltip:
   - `text`: centered and balanced, breaking lines at `\n`.
   - `children`: anything else, like the library card or a chart's `ChartTip`. It's centered unless it aligns itself.
@@ -31,6 +33,7 @@ import { anchorNames } from './anchorNames.ts';
 import { repeatsName } from './repeatsName.ts';
 import type { TooltipContent } from './TooltipContent.ts';
 import { tooltipFlip } from './tooltipFlip.ts';
+import { type TooltipNudge, tooltipNudge } from './tooltipNudge.ts';
 import { tryShowPopover } from './tryShowPopover.ts';
 import type { TooltipPlacement } from './TooltipPlacement.ts';
 import TooltipBox from './TooltipBox.svelte';
@@ -64,6 +67,7 @@ let status = $state<TooltipState>({ hovered: false, focused: false, pinned: fals
 let anchor = $state<HTMLElement>();
 let tip = $state<HTMLElement>();
 let side = $state<TooltipPlacement>();
+let nudge = $state<TooltipNudge>();
 let repeats = $state(false);
 const shown = $derived(side ?? placement);
 /** Turned over to the other side above or below: its sections mirror. Left and right keep their order. */
@@ -172,8 +176,9 @@ $effect(() => {
   if (!hasTip) status = { hovered: false, focused: false, pinned: false, dismissed: false, open: false };
 });
 
-// It opens on its preferred side, then flips once if it runs off the screen there. Shut, it goes back. Focused as a
-// popover it opened closes, it waits a frame for that to finish.
+// It opens on its preferred side, then flips once if it runs off the screen there, and above or below, slides back
+// inside the page's edges. Shut, it goes back. Focused as a popover it opened closes, it waits a frame for that to
+// finish.
 $effect(() => {
   void retry;
   if (!tip || !anchor) return;
@@ -181,19 +186,23 @@ $effect(() => {
   if (!status.open) {
     tip.hidePopover();
     side = undefined;
+    nudge = undefined;
     return;
   }
   if (!tryShowPopover(tip, anchor)) {
     requestAnimationFrame(() => retry++);
     return;
   }
-  const turned = tooltipFlip({
-    placement,
-    box: tip.getBoundingClientRect(),
-    anchor: under || at ? undefined : anchor.getBoundingClientRect(),
-    viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
-  });
+  const trigger = under || at ? undefined : anchor.getBoundingClientRect();
+  const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight };
+  const turned = tooltipFlip({ placement, box: tip.getBoundingClientRect(), anchor: trigger, viewport });
   if (turned !== placement) side = turned;
+
+  const box = tip.firstElementChild;
+  if (placement === 'left' || placement === 'right' || !box) return;
+  const { shift, arrow } = tooltipNudge({ box: box.getBoundingClientRect(), anchor: trigger, viewport });
+  // The arrow sits inside the box's border.
+  nudge = { shift, arrow: arrow === undefined ? undefined : arrow - box.clientLeft };
 });
 
 // `hint` popovers close on Esc by themselves. Browsers without `hint` treat it as `manual`, so listen too.
@@ -229,6 +238,8 @@ const leaveTip = (event: PointerEvent) => {
   popover="hint"
   role="tooltip"
   style:position-anchor={under ?? at ?? `--tooltip-${id}`}
+  style:translate={nudge?.shift ? `${nudge.shift}px 0` : undefined}
+  style:--tooltip-arrow-at={nudge?.arrow === undefined ? undefined : `${nudge.arrow}px`}
   ontoggle={closed}
   onpointerenter={stay}
   onpointerleave={leaveTip}

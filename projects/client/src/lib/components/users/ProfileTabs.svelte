@@ -1,13 +1,15 @@
 <!--
   The profile's section tabs: a twin of the site header, in the same tinted glass with the same loose link pills, the
-  current one solid red, lined up with the page column. It sits in the flow at the foot of the profile cover.
+  current one solid red, lined up with the page column. It sits in the flow at the foot of the profile cover. `end`
+  sits at the row's far right, past the tabs: the profile cover's title.
 -->
 <script lang="ts">
 import Container from '#lib/components/container/Container.svelte';
 import HeaderTint from '#lib/components/header/HeaderTint.svelte';
 import type { ProfileTab } from '#lib/users/profileTabs.ts';
+import type { Snippet } from 'svelte';
 
-const { tabs }: { tabs: readonly ProfileTab[] } = $props();
+const { tabs, end }: { tabs: readonly ProfileTab[]; end?: Snippet } = $props();
 </script>
 
 <!-- Tabs point at profile subpages other issues build, and resolve() only takes routes that exist. -->
@@ -15,10 +17,13 @@ const { tabs }: { tabs: readonly ProfileTab[] } = $props();
 <nav class="profile-tabs" aria-label="Profile">
   <HeaderTint />
   <Container>
-    <div class="links">
-      {#each tabs as tab (tab.href)}
-        <a href={tab.href} aria-current={tab.current ? 'page' : undefined}>{tab.label}</a>
-      {/each}
+    <div class="row">
+      <div class="links">
+        {#each tabs as tab (tab.href)}
+          <a href={tab.href} aria-current={tab.current ? 'page' : undefined}>{tab.label}</a>
+        {/each}
+      </div>
+      {#if end}<div class="end">{@render end()}</div>{/if}
     </div>
   </Container>
 </nav>
@@ -38,8 +43,21 @@ const { tabs }: { tabs: readonly ProfileTab[] } = $props();
   font-weight: var(--font-weight-headings);
 }
 
+/* The tabs take what's left beside `end`, scrolling when they run out of room. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-header-links);
+}
+
+.end {
+  flex: none;
+}
+
 /* The current pill's glow needs room above and below, so the row is as tall as the bar. */
 .links {
+  flex: 1;
+  min-inline-size: 0;
   display: flex;
   align-items: center;
   gap: var(--gap-header-links);

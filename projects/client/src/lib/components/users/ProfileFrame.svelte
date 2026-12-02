@@ -5,9 +5,9 @@
   watching-now player and the section tabs. The name block is one left-aligned row: centered on the slim cover, and
   low on the tall one so the art shows. The profile page gets the tall cover when there's art to show (the owner's
   cover or what they're watching); every subpage, and a profile without art, gets the slim one on OG's damask. The
-  owner's own cover is named at the bottom right, as the person page names its fanart: the title and year, or the show
-  and an episode's number. A
-  private profile the viewer can't see gets a full-height sky instead, with the avatar as a hologram and no tabs.
+  owner's own cover is named at the tab bar's far right, as the person page names its fanart: the title and year, or
+  the show and an episode's number. A private profile the viewer can't see gets a full-height sky instead, with the
+  avatar as a hologram and no tabs.
 -->
 <script lang="ts">
 import { getContext, setContext } from 'svelte';
@@ -136,6 +136,8 @@ const change = (viewer: ViewerRelation, action: 'unfollow' | 'block' | 'unblock'
   });
 </script>
 
+{#snippet coverTag()}{#if coverSource}<span class="cover-source"><TitleTags links={coverSource} /></span>{/if}{/snippet}
+
 <!-- Counts and the owner's name link to profile pages other issues build; resolve() only takes routes that exist. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 <section
@@ -223,10 +225,6 @@ const change = (viewer: ViewerRelation, action: 'unfollow' | 'block' | 'unblock'
           </div>
         {/if}
 
-        {#if coverSource}
-          <div class="cover-source"><TitleTags links={coverSource} /></div>
-        {/if}
-
         {#if showOthersControls && relation}
           {#await relation}
             <div class="buttons" aria-busy="true"><FollowButtonShimmer /></div>
@@ -250,7 +248,7 @@ const change = (viewer: ViewerRelation, action: 'unfollow' | 'block' | 'unblock'
           <WatchingNowBar {watching} owner={isSelf ? 'self' : { firstName: user.firstName, href }} />
         </div>
       {/if}
-      <ProfileTabs {tabs} />
+      <ProfileTabs {tabs} end={coverSource ? coverTag : undefined} />
     </div>
   {/if}
 </section>
@@ -428,9 +426,9 @@ h1 {
   gap: var(--space-sm-inline);
 }
 
-/* What the owner's cover is from, the person page's fanart tag bar, at the bottom right before any buttons. */
+/* What the owner's cover is from, the person page's fanart tag bar, at the tab bar's far right under the art. */
 .cover-source {
-  margin-inline-start: auto;
+  display: block;
 
   & :global(.title-tags) {
     margin: 0;
@@ -446,10 +444,6 @@ h1 {
   justify-content: end;
   gap: var(--profile-button-gap);
   margin-inline-start: auto;
-
-  .cover-source + & {
-    margin-inline-start: 0;
-  }
 
   .locked & {
     justify-content: center;

@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { isCoverOf, setCoverImage } from './coverImage.ts';
+import { coverOf, isCoverOf, setCoverImage } from './coverImage.ts';
 
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
@@ -9,6 +9,21 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 const cover = 'https://media.trakt.tv/shows/170297/medium/fanart.webp';
+
+describe('coverOf', () => {
+  it('should read the item from a cover URL', () => {
+    expect(coverOf(cover)).toEqual({ type: 'show', id: 170297 });
+    expect(coverOf('https://media.trakt.tv/episodes/73482/medium/screenshot.webp')).toEqual({
+      type: 'episode',
+      id: 73482,
+    });
+  });
+
+  it('should give nothing for a cover that is not item art', () => {
+    expect(coverOf(null)).toBeUndefined();
+    expect(coverOf('https://example.com/cover.jpg')).toBeUndefined();
+  });
+});
 
 describe('isCoverOf', () => {
   it('should match the item a cover URL belongs to', () => {

@@ -20,7 +20,7 @@ const { active, count = 0, children }: Props = $props();
 </script>
 
 <span class={['filter-menu', { active }]}>
-  <Dropdown variant="icon" label={count > 0 ? `Filters (${count} on)` : 'Filters'}>
+  <Dropdown variant="icon" label={count > 0 ? `Filters (${count} on)` : 'Filters'} tooltip="Filters">
     {#snippet trigger()}<span class="eye"><Icon svg={eye} />{#if count > 0}<span
           class="badge"
           aria-hidden="true"

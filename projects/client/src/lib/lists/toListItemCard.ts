@@ -31,6 +31,8 @@ export interface ListItemCard {
   readonly rank: number;
   /** The Trakt rating, 0 to 10. */
   readonly rating?: number;
+  /** Out by now: false locks adding it to history. Left out without a date. */
+  readonly released?: boolean;
   readonly airedEpisodes?: number;
   /** A movie's or episode's minutes, so the watched tooltip can total the plays. */
   readonly runtime?: number;
@@ -126,6 +128,8 @@ function lines({
 export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now = new Date() }: Options): ListItemCard {
   // Nothing unreleased shows a rating, on the card or in the votes line.
   const out = (date: string | null | undefined) => !!date && new Date(date) <= now;
+  // Out or not, left unknown without a date, so an undated item stays watchable.
+  const known = (date: string | null | undefined) => (date ? out(date) : undefined);
   const rated = (rating: number | null | undefined, date: string | null | undefined) =>
     out(date) ? (rating ?? undefined) : undefined;
   const base = {
@@ -158,6 +162,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         title: movie.title,
         image: mediaImage({ type: 'movie', id: movie.ids.trakt, slot: 'poster', size: 'thumb' }),
         rating: rated(movie.rating, movie.released),
+        released: known(movie.released),
         runtime: movie.runtime ?? undefined,
         release: { at: movie.released ?? null, status: movie.status ?? null },
         noteTitle: { title: movie.title, year: movie.year ?? undefined, fanart: fanart('movie', movie.ids.trakt) },
@@ -182,6 +187,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         title: show.title,
         image: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'poster', size: 'thumb' }),
         rating: rated(show.rating, show.first_aired),
+        released: known(show.first_aired),
         airedEpisodes: show.aired_episodes ?? undefined,
         release: { at: show.first_aired ?? null, status: show.status ?? null },
         noteTitle: { title: show.title, year: show.year ?? undefined, fanart: fanart('show', show.ids.trakt) },
@@ -221,6 +227,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
           fallback: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'poster', size: 'thumb' }),
         }),
         rating: rated(season.rating, season.first_aired),
+        released: known(season.first_aired),
         airedEpisodes: season.aired_episodes ?? undefined,
         seasonOf: { show: show.ids.trakt, number: season.number },
         noteTitle: { title: `${show.title}: ${name}`, fanart: fanart('show', show.ids.trakt) },
@@ -253,6 +260,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         showTitle: show.title,
         image: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'poster', size: 'thumb' }),
         rating: rated(episode.rating, episode.first_aired),
+        released: known(episode.first_aired),
         runtime: episode.runtime ?? show.runtime ?? undefined,
         seasonOf: { show: show.ids.trakt, number: episode.season, episode: episode.number },
         noteTitle: {

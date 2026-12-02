@@ -10,6 +10,7 @@
   on the backdrop, like the Watch Now modal's country picker.
   The whole panel scrolls when it's taller than the window. With `contained`, the header stays put and the content
   fills the rest as a column, so it picks what scrolls (the dashboard's customize popup scrolls its rows).
+  `focusSelf` opens it holding focus itself, so no ring lands on Cancel in a confirm; Tab still reaches the buttons.
 -->
 <script lang="ts">
 import Icon from '#lib/icons/Icon.svelte';
@@ -40,6 +41,8 @@ interface Props {
   header?: Snippet<[string]>;
   /** The header stays put and the content scrolls itself, instead of the whole panel scrolling. */
   contained?: boolean;
+  /** Opens holding focus itself, not on its first control: a confirm with only Cancel and its action. */
+  focusSelf?: boolean;
   footer?: Snippet;
   children: Snippet;
 }
@@ -57,6 +60,7 @@ let {
   onclose,
   variant,
   contained = false,
+  focusSelf = false,
 }: Props = $props();
 const id = $props.id();
 let dialog = $state<HTMLDialogElement>();
@@ -86,7 +90,7 @@ const syncOpen = (node: HTMLDialogElement) => {
   if (open && !node.open) {
     node.showModal();
     unpin ??= pinPage();
-    if (document.activeElement === close) node.focus();
+    if (focusSelf || document.activeElement === close) node.focus();
   }
   if (!open && node.open) untrack(() => void dismiss());
   return release;

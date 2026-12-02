@@ -18,7 +18,8 @@
   is the advanced filters' gray tag at the row's end ("216"), and after the value on the trigger when the picked row
   has one.
   `variant="circle"` is the round translucent icon button with no caret that OG put after a profile name.
-  `variant="icon"` is a toolbar icon tool with a caret, like the filter eye: a square that fills on hover.
+  `variant="icon"` is a toolbar icon tool with a caret, like the filter eye: a square that fills on hover. Give it a
+  `tooltip` too, as OG titled its icon tools.
   `variant="title"` is a page title that picks the page, like the calendar's: pass an `.eyebrow` ("My") and a `.name`
   ("Shows & Movies") as the trigger, and the caret sits right after the name. `block` stretches the trigger to its
   container, with the caret at the far end.
@@ -26,6 +27,7 @@
   menu there once the page has scrolled.
 -->
 <script lang="ts">
+import Tooltip from '#lib/components/tooltip/Tooltip.svelte';
 import checkThick from '#lib/icons/trakt/check-thick.svg?url';
 import type { Snippet } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
@@ -37,6 +39,8 @@ interface Props {
   children: Snippet;
   /** Names the trigger when its content doesn't (an icon-only button). */
   label?: string;
+  /** A tooltip over the trigger, like OG's `title` on the filter eye. */
+  tooltip?: string;
   /** The header the picked row sits under, named before the trigger's text. */
   section?: string;
   /** A joined SortDirection follows: square off the end corners. */
@@ -48,8 +52,17 @@ interface Props {
   variant?: 'default' | 'circle' | 'icon' | 'title';
 }
 
-const { trigger, children, label, section, joined = false, block = false, multiple = false, variant = 'default' }:
-  Props = $props();
+const {
+  trigger: triggerContent,
+  children,
+  label,
+  tooltip,
+  section,
+  joined = false,
+  block = false,
+  multiple = false,
+  variant = 'default',
+}: Props = $props();
 const id = $props.id();
 let pinned = $state<{ top: number; left: number; maxHeight?: number }>();
 
@@ -64,7 +77,7 @@ const focusFirstItem = (event: ToggleEvent & { currentTarget: HTMLElement }) => 
 const pinInDialog: Attachment<HTMLElement> = (dropdown) => {
   const dialog = dropdown.closest('dialog');
   const button = dropdown.querySelector<HTMLElement>(':scope > button');
-  const menu = dropdown.querySelector<HTMLElement>(':scope > [popover]');
+  const menu = dropdown.querySelector<HTMLElement>(':scope > [popover="auto"]');
   if (!dialog || !button || !menu) return;
   const place = (event: Event) => {
     const opening = event instanceof ToggleEvent ? event.newState === 'open' : menu.matches(':popover-open');
@@ -101,16 +114,20 @@ const closeOnPick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
 </script>
 
 <div class={['dropdown', { block }]} style:anchor-name="--dropdown-{id}" {@attach pinInDialog}>
-  <button type="button" class={['trigger', variant, { joined, block }]} popovertarget="dropdown-{id}"
-    aria-label={label}>
-    {#if block}
-      <span class="value">{#if section}<span class="section">{section}:</span>{/if}{@render trigger()}</span>
-    {:else}
-      {#if section}<span class="section">{section}:</span>{/if}
-      {@render trigger()}
-    {/if}
-    {#if variant !== 'circle'}<Caret />{/if}
-  </button>
+  <Tooltip text={tooltip}>
+    {#snippet trigger(tooltipProps)}
+      <button type="button" class={['trigger', variant, { joined, block }]} popovertarget="dropdown-{id}"
+        aria-label={label} {...tooltipProps}>
+        {#if block}
+          <span class="value">{#if section}<span class="section">{section}:</span>{/if}{@render triggerContent()}</span>
+        {:else}
+          {#if section}<span class="section">{section}:</span>{/if}
+          {@render triggerContent()}
+        {/if}
+        {#if variant !== 'circle'}<Caret />{/if}
+      </button>
+    {/snippet}
+  </Tooltip>
   <div
     id="dropdown-{id}"
     class={['menu', { pinned: Boolean(pinned) }]}

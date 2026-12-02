@@ -61,7 +61,7 @@ function apply() {
 }
 </script>
 
-<FilterPopover svg={calendar} label="Date range" tooltip="Date Range" title={label}
+<FilterPopover svg={calendar} label="Date range" tooltip="Date range" title={label}
   help="Only display items from this date range." align="start" active={Boolean(start)} clearable={Boolean(start)}
   onopen={prepare} onapply={apply} onclear={() => reload(null)}>
   <div class="dates">

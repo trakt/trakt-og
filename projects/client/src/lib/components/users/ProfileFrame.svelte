@@ -4,7 +4,9 @@
   follow request gets its own bar across the top of the cover), a line of glass pills for private status, location, the year they joined and the viewer's taste match, the
   watching-now player and the section tabs. The name block is one left-aligned row: centered on the slim cover, and
   low on the tall one so the art shows. The profile page gets the tall cover when there's art to show (the owner's
-  cover or what they're watching); every subpage, and a profile without art, gets the slim one on OG's damask. A
+  cover or what they're watching); every subpage, and a profile without art, gets the slim one on OG's damask. The
+  owner's own cover is named at the bottom right, as the person page names its fanart: the title and year, or the show
+  and an episode's number. A
   private profile the viewer can't see gets a full-height sky instead, with the avatar as a hologram and no tabs.
 -->
 <script lang="ts">
@@ -17,7 +19,9 @@ import Container from '#lib/components/container/Container.svelte';
 import { headerArt } from '#lib/components/header/headerArt.ts';
 import Dropdown from '#lib/components/dropdown/Dropdown.svelte';
 import FollowButtonShimmer from '#lib/components/loading/FollowButtonShimmer.svelte';
+import { coverOf } from '#lib/components/summary/coverImage.ts';
 import ReportDialog from '#lib/components/summary/ReportDialog.svelte';
+import TitleTags from '#lib/components/summary/TitleTags.svelte';
 import { toast } from '#lib/components/toast/toast.svelte.ts';
 import VipLabel from '#lib/components/labels/VipLabel.svelte';
 import Icon from '#lib/icons/Icon.svelte';
@@ -33,6 +37,8 @@ import type { ProfileUser } from '#lib/users/ProfileUser.ts';
 import type { ViewerRelation } from '#lib/users/ViewerRelation.ts';
 import type { WatchingNow } from '#lib/users/WatchingNow.ts';
 import { savedName } from '#lib/firstNight/savedName.svelte.ts';
+import { rawApiFetch } from '#lib/api/rawApiFetch.ts';
+import { type CoverSource, loadCoverSource } from '#lib/users/loadCoverSource.ts';
 import FollowButtons from './FollowButtons.svelte';
 import FollowRequest from './FollowRequest.svelte';
 import HologramAvatar from './HologramAvatar.svelte';
@@ -93,6 +99,25 @@ const requested = $derived(viewer ? relationships.state(user.slug, viewer).relat
 const href = $derived(`/users/${user.slug}`);
 const cover = $derived(user.isLocked ? undefined : (watching?.fanartUrl ?? coverUrl ?? user.coverUrl));
 const slim = $derived(!user.isLocked && (!large || !cover));
+// The owner's own cover on the tall profile names what it's from, as the person page's fanart does. Looked up after
+// the page shows, so it never holds the page up.
+const ownCover = $derived(large && !user.isLocked && !watching && !coverUrl ? coverOf(user.coverUrl) : undefined);
+let coverSource = $state<CoverSource | null>(null);
+$effect(() => {
+  const item = ownCover;
+  coverSource = null;
+  if (!item) return;
+  let current = true;
+  loadCoverSource({ ...item, fetch: (path) => rawApiFetch({ path }) }).then(
+    (source) => {
+      if (current) coverSource = source;
+    },
+    () => undefined,
+  );
+  return () => {
+    current = false;
+  };
+});
 // The tall cover is shaded at the top for the header, and from the bottom left for the name. The slim one is shaded
 // from the left, except the slim damask, which needs none. A private profile has no cover, only its sky.
 const overlay = $derived(slim || user.isLocked ? (cover ? 'shadow' : null) : 'shade');
@@ -196,6 +221,10 @@ const change = (viewer: ViewerRelation, action: 'unfollow' | 'block' | 'unblock'
               <p>Follow {user.firstName} and you'll be able to see their profile if they accept your request.</p>
             </div>
           </div>
+        {/if}
+
+        {#if coverSource}
+          <div class="cover-source"><TitleTags links={coverSource} /></div>
         {/if}
 
         {#if showOthersControls && relation}
@@ -399,11 +428,28 @@ h1 {
   gap: var(--space-sm-inline);
 }
 
+/* What the owner's cover is from, the person page's fanart tag bar, at the bottom right before any buttons. */
+.cover-source {
+  margin-inline-start: auto;
+
+  & :global(.title-tags) {
+    margin: 0;
+  }
+
+  @media (width < 768px) {
+    display: none;
+  }
+}
+
 .buttons {
   display: flex;
   justify-content: end;
   gap: var(--profile-button-gap);
   margin-inline-start: auto;
+
+  .cover-source + & {
+    margin-inline-start: 0;
+  }
 
   .locked & {
     justify-content: center;

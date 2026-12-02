@@ -141,7 +141,7 @@ const results = $derived(
       </span>
       <span class="tools">
         <ViewToggle bind:view />
-        <FilterPopover svg={search} label="Filter by name" tooltip="Filter by Name or Role" title="Search terms"
+        <FilterPopover svg={search} label="Filter by name" tooltip="Filter by name or role" title="Search terms"
           help="Search every group for a name, character or job." active={Boolean(terms)} clearable={Boolean(terms)}
           note={terms ? `${matches.toLocaleString('en-US')} shown` : undefined} onapply={() => {}}
           onclear={() => setTerms('')}>

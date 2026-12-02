@@ -21,7 +21,7 @@ function toggle() {
 }
 </script>
 
-<Tooltip text="Toggle Dividers">
+<Tooltip text="Toggle dividers">
   {#snippet trigger(tooltip)}
     <button type="button" class={['toggle', { selected: !shown }]} aria-label={label} aria-pressed={shown}
       onclick={toggle} {...tooltip}>

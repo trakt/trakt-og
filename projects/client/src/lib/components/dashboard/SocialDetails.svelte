@@ -1,6 +1,6 @@
 <!--
   A Social Feed poster's or Hot in Your Network story card's details, in the "Why this?" panel's frame with a watched-purple wash: the title's poster and
-  name, then each person the viewer follows who was on it, latest first, with how long ago and the comment tags for
+  name, then each person the viewer follows who was on it, latest first (five, then it scrolls, an "N more" pill over the fade scrolling it down), with how long ago and the comment tags for
   what they did. A person's card (with `member`) leads with their face instead, and lists their titles. Put it in the
   poster's overlay: it opens while the mouse rests on the poster, or while the card has
   keyboard focus, and stays open while the mouse is on it. It opens above the poster, its arrow pointing back, or below
@@ -8,8 +8,10 @@
     <PosterCard …>{#snippet posterOverlay()}<SocialDetails card={card} now={now} />{/snippet}</PosterCard>
 -->
 <script lang="ts">
+import { scrollsBelow } from '#lib/components/lists/scrollsBelow.ts';
 import type { SocialCard } from '#lib/dashboard/toSocialBoard.ts';
 import Icon from '#lib/icons/Icon.svelte';
+import chevronDown from '#lib/icons/regular/chevron-down.svg?raw';
 import userGroup from '#lib/icons/regular/user-group.svg?raw';
 import user from '#lib/icons/regular/user.svg?raw';
 import { tick } from 'svelte';
@@ -49,9 +51,52 @@ function hide() {
   }, CLOSE_DELAY);
 }
 
+/** Rows shown before the list scrolls. */
+const ROWS = 5;
+let list = $state<HTMLUListElement>();
+let cap = $state<number>();
+let fades = $state(false);
+/** Rows still below the list's bottom edge. */
+let unseen = $state(0);
+
+/** Ends the list at the bottom of its last shown row. */
+function capRows() {
+  const last = list?.children[ROWS - 1];
+  if (!list || !last || list.children.length <= ROWS) {
+    cap = undefined;
+    unseen = 0;
+    return;
+  }
+  cap = last.getBoundingClientRect().bottom - list.getBoundingClientRect().top +
+    parseFloat(getComputedStyle(list).paddingBlockEnd);
+  unseen = list.children.length - ROWS;
+}
+
+/** Most of a list's height down, so the last row seen stays in view. */
+function scrollMore() {
+  const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  list?.scrollBy({ top: list.clientHeight * 0.8, behavior: smooth ? 'smooth' : 'instant' });
+}
+
+const fade: Attachment<HTMLElement> = (node) => {
+  const measure = () => {
+    fades = scrollsBelow(node);
+    const bottom = node.getBoundingClientRect().bottom;
+    unseen = fades ? [...node.children].filter((row) => row.getBoundingClientRect().bottom > bottom + 1).length : 0;
+  };
+  const observer = new ResizeObserver(measure);
+  observer.observe(node);
+  node.addEventListener('scroll', measure, { passive: true });
+  return () => {
+    observer.disconnect();
+    node.removeEventListener('scroll', measure);
+  };
+};
+
 // Without room above, the browser keeps the panel on screen over its poster, so it goes below instead.
 async function toggled(event: ToggleEvent) {
   if (event.newState !== 'open') return;
+  capRows();
   await tick();
   const box = panel?.getBoundingClientRect();
   const poster = anchor?.getBoundingClientRect();
@@ -109,11 +154,16 @@ const hover: Attachment<HTMLElement> = (element) => {
       <h4 id="social-{id}-title"><a href={card.href}>{card.number ? `${card.number} ${card.title}` : card.title}</a></h4>
     </div>
   </header>
-  <ul>
+  <ul bind:this={list} class={{ fades }} style:max-block-size={cap && `${cap}px`} {@attach fade}>
     {#each card.details ?? [] as detail (detail.title?.href ?? detail.member.key)}
       <li><SocialPerson {detail} {now} /></li>
     {/each}
   </ul>
+  <!-- A mouse shortcut: screen readers get the whole list, and tabbing through its links scrolls it. -->
+  {#if cap}
+    <button type="button" class={['more', { gone: unseen === 0 }]} tabindex="-1" aria-hidden="true"
+      onclick={scrollMore}><Icon svg={chevronDown} />{unseen.toLocaleString('en-US')} more</button>
+  {/if}
 </div>
 
 <style>
@@ -238,11 +288,72 @@ h4 {
   }
 }
 
+/* Five rows, then it scrolls, the rows past them fading out until the end, as a list's notes do. */
 ul {
   display: grid;
   margin: 0;
   padding: var(--why-list-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   list-style: none;
+
+  &.fades {
+    mask-image: var(--mask-why-list-fade);
+  }
+}
+
+/* How many rows are still below, a pill over the faded ones that slides away at the end. */
+.more {
+  position: absolute;
+  inset-block-end: var(--space-why-more-pill);
+  inset-inline-start: 50%;
+  display: inline-flex;
+  gap: var(--why-chips-gap);
+  align-items: center;
+  padding: var(--why-more-pill-padding);
+  border: 1px solid var(--color-why-border);
+  border-radius: var(--radius-round);
+  background: var(--color-why-panel-bg);
+  box-shadow: var(--shadow-why-more-pill);
+  color: var(--color-social-details-mark);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-headings-heavy);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  translate: -50% 0;
+
+  &:hover {
+    background: linear-gradient(var(--color-why-more-hover), var(--color-why-more-hover)), var(--color-why-panel-bg);
+  }
+
+  /* It rises in as the panel opens or the list scrolls back up, and drops away at the end; reduced motion only fades. */
+  transition: opacity var(--transition-why-more-pill);
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &.gone {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--transition-why-more-pill), translate var(--transition-why-more-pill),
+      scale var(--transition-why-more-pill);
+
+    @starting-style {
+      translate: -50% var(--space-why-more-pill-slide);
+      scale: var(--why-more-pill-hidden-scale);
+    }
+
+    &.gone {
+      translate: -50% var(--space-why-more-pill-slide);
+      scale: var(--why-more-pill-hidden-scale);
+    }
+  }
 }
 
 li {

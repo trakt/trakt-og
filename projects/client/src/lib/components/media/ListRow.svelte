@@ -5,8 +5,10 @@
   like a comment's stats bar: the Like button ("123 likes") and the items and comments as buttons, then the viewer's
   tools. The watchlist and favorites wear a quiet tag of their own, and an owner the viewer follows a Friend or
   Following tag. Hovering the row washes it, edge to edge, and turns the name red; hovering the fan opens up the
-  poster under the pointer. While `postersLoading`, its slots shimmer instead of reading as an empty list. It sizes
-  itself to where it sits: a smaller fan in a tablet column, the posters whole across the top in a narrow one.
+  poster under the pointer, with its title as a tooltip (a season's or episode's show over its bold number and title).
+  A list that only gave its art has its first items looked up, in one request, on the first hover. While
+  `postersLoading`, its slots shimmer instead of reading as an empty list. It sizes itself to where it sits: a smaller
+  fan in a tablet column, the posters whole across the top in a narrow one.
 -->
 <script lang="ts">
 import ListCount from '#lib/components/lists/ListCount.svelte';
@@ -23,6 +25,8 @@ import ShareButton from '#lib/components/share/ShareButton.svelte';
 import PinListButton from '#lib/components/lists/PinListButton.svelte';
 import Shimmer from '#lib/components/loading/Shimmer.svelte';
 import Tooltip from '#lib/components/tooltip/Tooltip.svelte';
+import { rawApiFetch } from '#lib/api/rawApiFetch.ts';
+import { type ListPosterTip, listPosterTips } from '#lib/lists/listPosterTips.ts';
 import Icon from '#lib/icons/Icon.svelte';
 import userXmark from '#lib/icons/regular/user-xmark.svg?raw';
 import barsProgress from '#lib/icons/regular/bars-progress.svg?raw';
@@ -47,14 +51,21 @@ import { externalLink } from '#lib/externalLink.ts';
 
 type Owner = { name: string; href: string; avatar?: string; vip?: VipBadge | null };
 
+type Poster = { title?: string; image?: string };
+
 interface Props {
   /** The watchlist and favorites wear a quiet tag of their own, set apart from the user's own lists. */
   kind?: ListKind;
   href: string;
   name: string;
   owner: Owner;
-  /** The list's first items, in list order. Only five show. The title is the poster's tooltip, where it's known. */
-  posters: readonly { title?: string; image?: string }[];
+  /**
+   * The list's first items, in list order. Only five show. The title is the poster's tooltip; left out, the list's
+   * first items are looked up (by `id`) the first time a poster's hovered.
+   */
+  posters: readonly Poster[];
+  /** The list's Trakt id, to look up its posters' titles when it only gave their art. */
+  id?: number;
   /** The posters are still loading, so the slots shimmer. */
   postersLoading?: boolean;
   /** Left out while unknown: a smart list's count comes with its posters. */
@@ -88,6 +99,7 @@ const {
   name,
   owner,
   posters,
+  id,
   postersLoading = false,
   itemCount,
   likeCount,
@@ -116,6 +128,22 @@ const relation = $derived(
 const avatar = $derived(kind === 'official' ? ogLogo : owner.avatar);
 const slots = $derived(itemCount === 0 ? [] : Array.from({ length: FAN_SIZE }, (_, i) => posters.at(i)));
 const blocks = $derived(parseComment(description?.trim() ?? ''));
+
+// A list's own rows only come with art, so its posters' titles are looked up the first time one's hovered; until then
+// their tooltips shimmer, and one closes if there's no title to find. The watchlist and favorites bring their titles.
+const untitled = $derived(id !== undefined && posters.slice(0, FAN_SIZE).some((poster) => poster.image && !poster.title));
+let tips = $state<readonly (ListPosterTip | undefined)[]>();
+const lookUp = () => {
+  if (!untitled || id === undefined || tips) return;
+  const images = posters.slice(0, FAN_SIZE).map((poster) => poster.image);
+  void listPosterTips({ id, images }, (path) => rawApiFetch({ path })).then((found) => (tips = found));
+};
+/** A poster's tooltip: its title or show part, `null` while it's looked up, or nothing to show. */
+const posterTip = (poster: Poster | undefined, i: number): ListPosterTip | null | undefined => {
+  if (poster?.title) return poster.title;
+  if (!untitled || !poster?.image) return undefined;
+  return tips ? tips[i] : null;
+};
 </script>
 
 <!-- Hrefs come in as props pointing at OG routes og hasn't built yet, and resolve() only takes routes that exist. -->
@@ -145,9 +173,18 @@ const blocks = $derived(parseComment(description?.trim() ?? ''));
       <!-- The list name link is the one in the tab order; this is the same link for the mouse. -->
       <a class={['fan', { empty: slots.length === 0 }]} {href} tabindex="-1" aria-hidden="true">
         {#each slots as poster, i (i)}
-          <Tooltip text={poster?.title}>
+          {@const tip = posterTip(poster, i)}
+          {#snippet tipBody()}
+            {#if tip === null}
+              <Shimmer inline="var(--list-row-tip-shimmer-width)" block="1em" />
+            {:else if typeof tip === 'object'}
+              <span class="tip-show">{tip.show}</span>
+              <span>{#if tip.number}<b class="tip-number">{tip.number}</b>{#if tip.title}&nbsp;{/if}{/if}{tip.title}</span>
+            {/if}
+          {/snippet}
+          <Tooltip content={typeof tip === 'string' ? tip : tip === undefined ? undefined : tipBody}>
             {#snippet trigger(tooltip)}
-              <span class="slot" {...tooltip}>
+              <span class="slot" {...tooltip} onpointerenter={lookUp}>
                 {#if poster?.image}
                   <img class="poster" src={poster.image} alt="" loading="lazy" decoding="async" />
                 {:else if postersLoading}
@@ -224,6 +261,15 @@ const blocks = $derived(parseComment(description?.trim() ?? ''));
 </article>
 
 <style>
+/* A season's or episode's poster tooltip, as a poster card's: its show on a line of its own over the number and title. */
+.tip-show {
+  display: block;
+}
+
+.tip-number {
+  font-weight: var(--font-weight-headings-heavy);
+}
+
 .list-row {
   container-type: inline-size;
   padding-block-start: var(--list-card-spacing);

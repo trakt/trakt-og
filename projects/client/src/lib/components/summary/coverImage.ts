@@ -2,6 +2,13 @@ import { api } from '../../api/api.ts';
 
 export type CoverType = 'movie' | 'show' | 'episode';
 
+/** An episode's show title, then its number ("2x01") and title, for the cover dialog's two-line heading. */
+export interface CoverEpisode {
+  readonly show: string;
+  readonly number: string;
+  readonly title?: string;
+}
+
 interface CoverItem {
   readonly type: CoverType;
   readonly id: number;
@@ -14,9 +21,15 @@ const failed = 'Doh! We ran into some sort of error. Please try again.';
 /**
  * The settings only give the cover's image URL, so its type and id come from its path: `{type}/{id}/…`.
  */
+export function coverOf(url: string | null | undefined): CoverItem | undefined {
+  const [, folder = '', id = ''] = url?.match(COVER_PATH) ?? [];
+  const type = TYPES[folder];
+  return type ? { type, id: Number(id) } : undefined;
+}
+
 export function isCoverOf(url: string | null | undefined, { type, id }: CoverItem): boolean {
-  const [, folder = '', ...parts] = url?.match(COVER_PATH) ?? [];
-  return TYPES[folder] === type && Number(parts.join('')) === id;
+  const cover = coverOf(url);
+  return cover?.type === type && cover.id === id;
 }
 
 /** Makes an item's art the viewer's profile cover. */

@@ -273,6 +273,16 @@ const seasonRuns: { label: string; runs: readonly WatchedProgress[] }[] = [
   </FrameGrid>
 </Specimen>
 
+<Specimen title="A tag with a tooltip"
+  note="A plain tooltip naming what a tag shows, as the check-in dialog's release date says Release date (hover or tab to it).">
+  <FrameGrid variant="framed">
+    {#if featured}
+      <FanartCard framed href={featured.href} title={featured.title} year={featured.year} image={featured.fanart}
+        tags={[{ text: 'Watching now', live: true }, { text: 'Oct 15, 1999', tooltip: 'Release date' }]} />
+    {/if}
+  </FrameGrid>
+</Specimen>
+
 <Specimen title="Recommendation cards"
   note="The recommendations chart's cards: a pick with reasons gets a bullseye that opens Why this?, above its card or below it near the top of the screen. The Matrix has no reasons, so it has none.">
   <FrameGrid variant="framed">

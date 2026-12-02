@@ -110,7 +110,7 @@ function toggle(event: ToggleEvent) {
   <header class="head">
     <p class="readout" aria-live="polite">{#if prompt.strong}<b>{prompt.strong}</b>{/if}{prompt.text}</p>
     {#if value !== null}
-      <Tooltip text="Remove Rating">
+      <Tooltip text="Remove rating">
         {#snippet trigger(tooltip)}
           <button type="button" class="remove" aria-label="Remove your rating of {value}" onclick={() => rate(null)}
             {...tooltip}><Icon svg={trash} /></button>

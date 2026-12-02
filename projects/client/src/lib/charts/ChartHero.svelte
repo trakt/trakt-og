@@ -236,6 +236,8 @@ const trailer = $derived(card.trailer && youtubeEmbedUrl(card.trailer) ? card.tr
   white-space: nowrap;
   text-transform: uppercase;
   cursor: pointer;
+  transition: background-color var(--transition-hero-button), color var(--transition-hero-button),
+    box-shadow var(--transition-hero-button);
 
   &:is(:hover, :focus-visible) {
     background-color: var(--color-chart-hero-accent);

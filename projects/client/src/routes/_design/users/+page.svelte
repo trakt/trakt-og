@@ -115,7 +115,7 @@ const tabs = (slug: string, section = '') => profileTabs({ slug, pathname: `/use
 
 const states = [
   {
-    title: 'Tall cover, their request, following each other',
+    title: 'Tall cover named by its show (bottom right), their request, following each other',
     props: { user: vip, large: true, relation: relation({ follow: 'following', followsYou: true, requestId: 1 }) },
   },
   {

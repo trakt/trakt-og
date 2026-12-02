@@ -5,7 +5,7 @@
   `active`. `placeholder` keeps it shut, with the tooltip saying why. Focus moves to the first field on open and
   back to the icon on close, and `show()` opens it from a keyboard shortcut. A `kbd` in a `.panel-field` shows a
   shortcut at the field's end.
-    <FilterPopover svg={search} label="Filter by title" tooltip="Filter by Title" title="Search terms"
+    <FilterPopover svg={search} label="Filter by title" tooltip="Filter by title" title="Search terms"
       help="Only display items with a title matching your search term." active={Boolean(terms)}
       clearable={Boolean(terms)} onapply={apply} onclear={clear}>
       <label class="panel-field"><input type="search" bind:value={draft} /><kbd>T</kbd></label>

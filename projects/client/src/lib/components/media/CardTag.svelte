@@ -3,8 +3,9 @@
   `href` it's a link. Fanart cards stack them over the art; the dashboard schedule lines them up under a show.
     <CardTag text="Season Finale" kind="season-finale" />
   `segments` go after the text in the same tag, each a shade darker, and `airs` is a streaming tag's broadcast as a
-  tooltip the keyboard can reach too.
+  tooltip the keyboard can reach too. `tooltip` is a plain one, naming what the tag shows.
     <CardTag text="Nov 13, 2026" segments={['Streaming']} airs={{ label: 'Airs', date: 'Nov 15, 2026', time: '9:00 PM' }} />
+    <CardTag text="Oct 15, 1999" tooltip="Release date" />
 -->
 <script lang="ts">
 import StatusDot from '#lib/components/status/StatusDot.svelte';
@@ -13,19 +14,20 @@ import Icon from '#lib/icons/Icon.svelte';
 import AirsTip from './AirsTip.svelte';
 import type { CardTag } from './CardTag.ts';
 
-const { text, icon, color, live = false, href, kind = 'primary', segments = [], airs }: CardTag = $props();
+const { text, icon, color, live = false, href, kind = 'primary', segments = [], airs, tooltip }: CardTag = $props();
 </script>
 
 <!-- Tag links point at OG routes og hasn't built yet, and resolve() only takes routes that exist. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
-{#snippet tag(tooltip: Record<PropertyKey, unknown> = {})}<svelte:element this={href ? 'a' : 'span'} {href}
+{#snippet tag(tooltipProps: Record<PropertyKey, unknown> = {})}<svelte:element this={href ? 'a' : 'span'} {href}
     class={['card-tag', kind, { live, segmented: segments.length > 0 }]} style:--tag-color={color}
-    tabindex={airs && !href ? 0 : undefined} {...tooltip}
+    tabindex={(airs || tooltip) && !href ? 0 : undefined} {...tooltipProps}
   >{#if live}<StatusDot kind="live" />{/if}{#if icon}<Icon svg={icon} />{/if}{#if segments.length > 0}<span
         class="segment">{text}</span>{#each segments as segment, i (i)}<span class="segment">{segment}</span>{/each}{:else}{text}{/if}</svelte:element>{/snippet}
 
-{#if airs}<Tooltip>{#snippet trigger(tooltip)}{@render tag(tooltip)}{/snippet}<AirsTip {...airs} /></Tooltip>{:else}{@render tag()}{/if}
+{#if airs}<Tooltip>{#snippet trigger(tooltipProps)}{@render tag(tooltipProps)}{/snippet}<AirsTip {...airs} /></Tooltip>{:else if tooltip}<Tooltip
+    text={tooltip}>{#snippet trigger(tooltipProps)}{@render tag(tooltipProps)}{/snippet}</Tooltip>{:else}{@render tag()}{/if}
 
 <style>
 .card-tag {

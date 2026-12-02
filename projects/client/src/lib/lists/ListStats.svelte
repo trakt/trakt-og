@@ -112,7 +112,7 @@ const number = (count: number) => count.toLocaleString('en-US');
     {:else if progress && items}
       {@const { watched, collected } = listProgress(items, stateOf)}
       {@render percentage('Watched', pieSvg(watched.percent / 100), watched, total, 'watched')}
-      {@render percentage('Collected', collectionThick, collected, total, 'collected')}
+      {@render percentage('Library', collectionThick, collected, total, 'collected')}
     {/if}
     {#if progressOnly}
       <!-- Only the percentages. -->

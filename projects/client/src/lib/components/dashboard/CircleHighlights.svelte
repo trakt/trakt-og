@@ -1,11 +1,10 @@
 <!--
   Hot in Your Network: what the most people the viewer follows were on in a period, for its own dashboard panel. A title big
   enough to feature gets a fanart banner: who's on it out of everyone the viewer follows, its title, and a tally of how
-  many watched it, their plays, their circle's rating and comments. The Details pill on its bottom edge opens a card
-  for each of them, with how long ago and the tags for what they did. Up to three more titles several people are on
+  many watched it, their plays, their circle's rating and comments. Up to three more titles several people are on
   follow as story cards, as in Watching Now: the reason tag and the type, a band in the reason's color, then their
-  faces (each names them on hover) and the tags for what they did between them. Resting on a story card opens the
-  same details as a feed poster's.
+  faces (each names them on hover) and the tags for what they did between them. Resting on the banner or a story card
+  opens the same details as a feed poster's.
     <CircleHighlights events={toCircleEvents(items, following, windows)} {following} {now} />
 -->
 <script lang="ts">
@@ -14,8 +13,6 @@ import type { SocialMember } from '#lib/dashboard/toSocialItem.ts';
 import Icon from '#lib/icons/Icon.svelte';
 import comment from '#lib/icons/regular/comment.svg?raw';
 import userGroup from '#lib/icons/regular/user-group.svg?raw';
-import circleMinus from '#lib/icons/solid/circle-minus.svg?raw';
-import circlePlus from '#lib/icons/solid/circle-plus.svg?raw';
 import heart from '#lib/icons/solid/heart.svg?raw';
 import check from '#lib/icons/trakt/check-thick.svg?raw';
 import FanartCard from '#lib/components/media/FanartCard.svelte';
@@ -25,7 +22,6 @@ import { countLabel } from '#lib/utils/countLabel.ts';
 import { ratingPercent } from '#lib/utils/ratingPercent.ts';
 import { socialTagLook } from './socialTagLook.ts';
 import SocialDetails from './SocialDetails.svelte';
-import SocialPerson from './SocialPerson.svelte';
 import SocialTags from './SocialTags.svelte';
 
 interface Props {
@@ -37,10 +33,8 @@ interface Props {
 }
 
 const { events, following, now }: Props = $props();
-const id = $props.id();
 const FACES = 6;
 const STORY_FACES = 5;
-let expanded = $state(false);
 
 const featured = $derived(events.featured);
 
@@ -94,46 +88,37 @@ const share = ({ people: on }: CircleEvent) =>
 <div class="circle">
     {#if featured}
       {@const average = averageRating(featured.ratings)}
-      <div class={['featured', { 'with-pill': featured.details.length > 0 }]}>
-        <div class="banner">
-          {#if featured.fanart}<img class="art" src={featured.fanart} alt="" loading="lazy" decoding="async" />{/if}
-          <div class="story">
-            <p class="kicker">{@render faces(featured.people, FACES)}<span>{share(featured)}</span></p>
-            <h4 class="title">
-              <a href={featured.title.href}>{featured.title.name}</a>{#if featured.title.year}<span
-                  class="year">{featured.title.year}</span>{/if}
-            </h4>
-          </div>
-          <dl class="tally">
-            {#if featured.watched.length > 0}
-              <div class="watchers"><dt>{featured.watched.length === 1 ? 'Watcher' : 'Watchers'}</dt><dd><span
-                    class="mark"><Icon svg={userGroup} /></span>{featured.watched.length}</dd></div>
-            {/if}
-            {#if featured.plays > 0}
-              <div class="plays"><dt>{featured.plays === 1 ? 'Play' : 'Plays'}</dt><dd><span class="mark"><Icon
-                      svg={check} /></span>{featured.plays}</dd></div>
-            {/if}
-            {#if average !== undefined}
-              <div class="rated" style:--tally-tone="var(--rating-{heartLevel(average)})"><dt>{countLabel(
-                featured.ratings.length, 'rating')}</dt><dd>{@render rated(featured.ratings)}</dd></div>
-            {/if}
-            {#if featured.commented.length > 0}
-              <div><dt>Commented</dt><dd><Icon svg={comment} />{featured.commented.length}</dd></div>
-            {/if}
-          </dl>
+      <article class="banner">
+        {#if featured.fanart}<img class="art" src={featured.fanart} alt="" loading="lazy" decoding="async" />{/if}
+        <div class="story">
+          <p class="kicker">{@render faces(featured.people, FACES)}<span>{share(featured)}</span></p>
+          <h4 class="title">
+            <a href={featured.title.href}>{featured.title.name}</a>{#if featured.title.year}<span
+                class="year">{featured.title.year}</span>{/if}
+          </h4>
         </div>
+        <dl class="tally">
+          {#if featured.watched.length > 0}
+            <div class="watchers"><dt>{featured.watched.length === 1 ? 'Watcher' : 'Watchers'}</dt><dd><span
+                  class="mark"><Icon svg={userGroup} /></span>{featured.watched.length}</dd></div>
+          {/if}
+          {#if featured.plays > 0}
+            <div class="plays"><dt>{featured.plays === 1 ? 'Play' : 'Plays'}</dt><dd><span class="mark"><Icon
+                    svg={check} /></span>{featured.plays}</dd></div>
+          {/if}
+          {#if average !== undefined}
+            <div class="rated" style:--tally-tone="var(--rating-{heartLevel(average)})"><dt>{countLabel(
+              featured.ratings.length, 'rating')}</dt><dd>{@render rated(featured.ratings)}</dd></div>
+          {/if}
+          {#if featured.commented.length > 0}
+            <div><dt>Commented</dt><dd><Icon svg={comment} />{featured.commented.length}</dd></div>
+          {/if}
+        </dl>
         {#if featured.details.length > 0}
-          <button type="button" class="details" aria-expanded={expanded} aria-controls="{id}-people"
-            onclick={() => expanded = !expanded}><Icon svg={expanded ? circleMinus : circlePlus} />Details</button>
+          <SocialDetails card={{ href: featured.title.href, title: featured.title.name, poster: featured.title.poster,
+            details: featured.details }} {now} />
         {/if}
-      </div>
-      {#if expanded}
-        <ul class="people" id="{id}-people" aria-label="Who's on {featured.title.name}">
-          {#each featured.details as detail (detail.member.key)}
-            <li><SocialPerson {detail} {now} /></li>
-          {/each}
-        </ul>
-      {/if}
+      </article>
     {/if}
 
     {#if events.standouts.length > 0}
@@ -168,53 +153,6 @@ const share = ({ people: on }: CircleEvent) =>
   container-type: inline-size;
   display: grid;
   gap: var(--space-social-circle-gap);
-}
-
-/* The banner, with the Details pill hanging half over its bottom edge. */
-.featured {
-  position: relative;
-
-  &.with-pill {
-    margin-block-end: calc(var(--page-navigator-height) / 2);
-  }
-}
-
-/* OG's less and more pill, as one control. */
-.details {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: 50%;
-  z-index: 1;
-  display: inline-flex;
-  gap: var(--page-navigator-gap);
-  align-items: center;
-  min-block-size: var(--page-navigator-height);
-  padding: var(--page-navigator-padding);
-  border: 1px solid var(--color-page-navigator-border);
-  border-radius: var(--radius-page-navigator);
-  background-color: var(--color-page-navigator-bg);
-  color: var(--color-page-navigator-text);
-  font-family: var(--font-headings);
-  font-size: var(--font-size-page-navigator);
-  font-weight: var(--font-weight-headings);
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  translate: -50% 50%;
-
-  &:is(:hover, :focus-visible) {
-    background-color: var(--color-page-navigator-hover-bg);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: -2px;
-  }
-
-  & :global(.icon) {
-    color: var(--color-page-navigator-icon);
-    font-size: var(--font-size-page-navigator-icon);
-  }
 }
 
 /* The fanart under a shade that's darkest behind the words, the story on the left and the tally on the right. */
@@ -352,25 +290,6 @@ const share = ({ people: on }: CircleEvent) =>
   color: var(--tally-tone);
 }
 
-/* Each person on the featured title, a card each, three across. */
-.people {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-social-circle-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  & li {
-    min-inline-size: 0;
-    padding: var(--space-social-circle-person);
-    border: 1px solid var(--color-why-border);
-    border-radius: var(--radius-card-framed);
-    background-color: var(--color-social-circle-person-bg);
-    font-size: var(--font-size-menu);
-  }
-}
-
 .heart {
   display: inline-flex;
 }
@@ -452,16 +371,11 @@ const share = ({ people: on }: CircleEvent) =>
   .tally {
     justify-self: start;
   }
-
-  .people {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* Narrower still: the story cards stack. */
 @container (width < 700px) {
-  .standouts,
-  .people {
+  .standouts {
     grid-template-columns: minmax(0, 1fr);
   }
 }

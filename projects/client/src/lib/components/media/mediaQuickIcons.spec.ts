@@ -31,9 +31,10 @@ describe('util: mediaQuickIcons', () => {
     expect(mediaQuickIcons({ item: movie, state: {} })).toMatchObject({ rating: 8.3, watchNow: 'play' });
   });
 
-  it('should leave out the rating and watch now before release', () => {
+  it('should leave out the rating and watch now, and lock watching, before release', () => {
     const icons = mediaQuickIcons({ item: { ...movie, released: false }, state: {} });
     expect(icons.rating).toBeUndefined();
     expect(icons.watchNow).toBeUndefined();
+    expect(icons.released).toBe(false);
   });
 });

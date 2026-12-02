@@ -26,6 +26,11 @@ const synced: { label: string; sources?: LibrarySource[]; metadata?: CollectionM
   { label: 'Synced from Plex', sources: ['plex'] },
   { label: 'Synced from Jellyfin', sources: ['jellyfin'] },
   {
+    label: 'Synced, short metadata',
+    sources: ['plex'],
+    metadata: { resolution: 'hd_1080p', audio_channels: '5.1' },
+  },
+  {
     label: 'Synced, with metadata',
     sources: ['plex'],
     metadata: {
@@ -42,11 +47,11 @@ const removed = () => toast.success('Removed from library.');
 </script>
 
 <Specimen title="Summary button" row
-  note="Not in the library, there's no button: adding is off. In it, it opens on removal and metadata, with no + or add date. A synced item shows its server's icon.">
+  note="Not in the library, there's no button: adding is off. In it, it opens on removal and metadata, with no + or add date. A synced item shows its server's icon. Its format and audio line up with the text, or center when they're too long to.">
   {#each synced as { label, sources, metadata: saved } (label)}
     {@const source = librarySourceIcon(sources)}
     {@const badges = collectionBadges(saved)}
-    {#snippet logos()}{#if badges}<CollectionLogoRow {badges} align="start" />{/if}{/snippet}
+    {#snippet logos()}{#if badges}<CollectionLogoRow {badges} />{/if}{/snippet}
     <Variant {label}>
       <div class="example">
         <WatchPopover collection adding={false} hasMetadata={Boolean(saved)} label="In Library" variant="summary"

@@ -59,9 +59,8 @@ describe('toCreditsSearch', () => {
     expect(toCreditsSearch(parse('?show=1388&season=x'))).toBe('');
   });
 
-  it('should keep an empty display when both types are off', () => {
-    const query = { ...parse(''), movies: false, shows: false };
-
-    expect(parse(toCreditsSearch(query))).toEqual(query);
+  it('should show both types for a link that names neither', () => {
+    expect(parse('?display=')).toMatchObject({ movies: true, shows: true });
+    expect(parse('?display=person')).toMatchObject({ movies: true, shows: true });
   });
 });

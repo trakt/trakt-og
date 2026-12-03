@@ -73,7 +73,9 @@ const siteTarget = $derived.by((): ExternalRatingsTarget | undefined => {
   image={item.image}
   episodeBadge={item.episodeBadge}
   subtitles={myRating || siteTarget ? linesBeforeRating(item) : viewerLine ? withViewerLine(item, viewerLine) : item.lines}
-  faded={fade.some((option) => matchesListFade({ option, notes: item.notes, state: state ?? {}, fill }))}
+  faded={fade.some((option) =>
+    matchesListFade({ option, notes: item.notes, release: item.release, now: new Date(), state: state ?? {}, fill }),
+  )}
   userRating={state?.rating}
   {rank}
   {removing}

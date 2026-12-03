@@ -72,28 +72,6 @@ export function listHideReady({
   return hide.filter(isViewerOption).every((option) => SLICES[option].every((name) => slices[name] !== undefined));
 }
 
-/**
- * The release and airing hides, as the API applied them: to movies and shows only. Undefined for any other option.
- */
-function releaseHidden(option: string, release: ListItemCard['release'], now: Date): boolean | undefined {
-  const at = release?.at;
-  const out = !!at && new Date(at) <= now;
-  switch (option) {
-    case 'released':
-      return Boolean(release) && out;
-    case 'unreleased':
-      return Boolean(release) && !out;
-    case 'noreleasedate':
-      return Boolean(release) && !at;
-    case 'ended':
-      return ['ended', 'canceled'].includes(release?.status ?? '');
-    case 'airing':
-      return release?.status === 'returning series';
-    default:
-      return undefined;
-  }
-}
-
 /** Whether any of the hides drops the card: its release facts, its notes, or the viewer's overlay state. */
 export function listCardHidden({
   card,
@@ -111,7 +89,7 @@ export function listCardHidden({
   const fill = iconShares({ state, airedEpisodes: card.airedEpisodes });
   return hide.some(
     (option) =>
-      releaseHidden(option, card.release, now) ??
-      ((signedIn || !isViewerOption(option)) && matchesListFade({ option, notes: card.notes, state, fill })),
+      (signedIn || !isViewerOption(option)) &&
+      matchesListFade({ option, notes: card.notes, release: card.release, now, state, fill }),
   );
 }

@@ -3,10 +3,9 @@ import { listFilterOptions } from './listFilterOptions.ts';
 const read = (kind = 'personal', types: string[] = [], isSelf = false) => listFilterOptions({ kind, types, isSelf });
 const ids = (options: readonly { id: string }[]) => options.map(({ id }) => id);
 describe('listFilterOptions', () => {
-  it('should include partial progress and notes on mixed lists, with release state only under Hide', () => {
+  it('should include partial progress, release state and notes on mixed lists, the same under Fade and Hide', () => {
     expect(ids(read().fade)).toContain('watching');
-    expect(ids(read().fade).slice(-2)).toEqual(['notes', 'nonotes']);
-    expect(ids(read().fade)).not.toContain('released');
+    expect(read().fade).toEqual(read().hide);
     expect(ids(read().hide).slice(-7)).toEqual([
       'released',
       'unreleased',

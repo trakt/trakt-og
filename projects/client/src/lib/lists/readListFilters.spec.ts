@@ -3,10 +3,10 @@ import { readListFilters } from './readListFilters.ts';
 describe('readListFilters', () => {
   it('should read separate browser preferences per list kind and drop unknown or duplicate options', () => {
     const cookies = {
-      get: (key: string) => (key === 'filter-hide-watchlist' ? 'notes,nonotes,notes,bogus' : 'watched,released'),
+      get: (key: string) => (key === 'filter-hide-watchlist' ? 'notes,nonotes,notes,bogus' : 'watched,released,bogus'),
     };
     expect(readListFilters({ search: new URLSearchParams(), cookies, scope: 'watchlist' })).toEqual({
-      fade: ['watched'],
+      fade: ['watched', 'released'],
       hide: ['notes', 'nonotes'],
     });
   });

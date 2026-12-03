@@ -29,5 +29,6 @@ export function listFilterOptions({
     if (isSelf && kind === 'watchlist' && ['watchlisted', 'unwatchlisted'].includes(option.id)) return false;
     return !(isSelf && kind === 'personal' && ['listed', 'unlisted'].includes(option.id));
   });
-  return { fade: [...state, ...notes], hide: [...state, ...release, ...notes] };
+  const options = [...state, ...release, ...notes];
+  return { fade: options, hide: options };
 }

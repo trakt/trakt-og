@@ -142,9 +142,24 @@ const eraName = (credit: PersonCredit) =>
     };
   });
   const textLinks = $derived(person.links.filter(({ icon }) => !icon));
-const filtered = $derived(
-  !query.movies || !query.shows || query.terms !== '' || query.fade.length > 0 || query.hide.length > 0,
+const mediaChoices = [
+  { label: 'All', movies: true, shows: true },
+  { label: 'Movies', movies: true, shows: false },
+  { label: 'Shows', movies: false, shows: true },
+] as const;
+const media = $derived(
+  mediaChoices.find(({ movies, shows }) => movies === query.movies && shows === query.shows) ?? mediaChoices[0],
 );
+let toolbar = $state<HTMLElement>();
+
+// Safari lays the page out mid-redraw, while the old cards are gone, and clamps the scroll to that short page; holding
+// the toolbar where it was on screen undoes the jump.
+async function pickMedia({ movies, shows }: (typeof mediaChoices)[number]) {
+  const before = toolbar?.getBoundingClientRect().top;
+  query = { ...query, movies, shows };
+  await tick();
+  if (toolbar && before !== undefined) window.scrollBy({ top: toolbar.getBoundingClientRect().top - before, behavior: 'instant' });
+}
   function clearFilters() {
     query = { ...query, terms: '', hide: [], movies: true, shows: true };
     era = null;
@@ -408,25 +423,41 @@ const isFaded = (credit: PersonCredit, state: ReturnType<typeof overlay.state>) 
   <section class="credits" id="credits" aria-labelledby="credits-heading"
     {@attach trackDrilldowns({ source: 'credits' })}>
     <h2 id="credits-heading"><strong>Credits</strong></h2>
-    <div class="toolbar">
+    <div class="toolbar" bind:this={toolbar}>
       {#if current}
-        <Dropdown section="Department">
-          {#snippet trigger()}{current.label}<span class="tag">{current.count}</span>{/snippet}
-          <ul>
-            {#each tabs as department (department.id)}
-              <li>
-                <button
-                  type="button"
-                  aria-current={department.id === current.id}
-                  onclick={() => (tab = department.id, era = null)}
-                >
-                  <span>{department.label}</span>
-                  <span class="tag">{department.count}</span>
-                </button>
-              </li>
-            {/each}
-          </ul>
-        </Dropdown>
+        <span class="pickers">
+          <Dropdown section="Department">
+            {#snippet trigger()}{current.label}<span class="tag">{current.count}</span>{/snippet}
+            <ul>
+              {#each tabs as department (department.id)}
+                <li>
+                  <button
+                    type="button"
+                    aria-current={department.id === current.id}
+                    onclick={() => (tab = department.id, era = null)}
+                  >
+                    <span>{department.label}</span>
+                    <span class="tag">{department.count}</span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          </Dropdown>
+          <Dropdown section="Media">
+            {#snippet trigger()}{media.label}{/snippet}
+            <ul>
+              {#each mediaChoices as choice (choice.label)}
+                <li>
+                  <button
+                    type="button"
+                    aria-current={choice === media}
+                    onclick={() => pickMedia(choice)}
+                  >{choice.label}</button>
+                </li>
+              {/each}
+            </ul>
+          </Dropdown>
+        </span>
       {/if}
       <div class="controls">
         {#if data.user}<ListStats itemCount={stats.count} {stats} progress progressOnly />{/if}
@@ -451,37 +482,12 @@ const isFaded = (credit: PersonCredit, state: ReturnType<typeof overlay.state>) 
           <ViewToggle bind:view />
           <TermsFilter bind:terms={query.terms} />
 
-          <FilterMenu
-            active={filtered}
-            count={query.fade.length + query.hide.length + Number(!query.movies) + Number(!query.shows)}
-          >
+          <FilterMenu active={query.fade.length + query.hide.length > 0} count={query.fade.length + query.hide.length}>
             <FadeHideItems
               value={query}
               fadeOptions={filterOptions}
               onchange={(next) => query = { ...query, fade: next.fade, hide: next.hide }}
-              onreset={() => query = { ...query, terms: '', movies: true, shows: true }}
             />
-
-            <hr />
-            <ul>
-              <li class="header" role="presentation">Types</li>
-
-              <li>
-                <button
-                  type="button"
-                  aria-pressed={query.movies}
-                  onclick={() => query = { ...query, movies: !query.movies }}
-                >Movies</button>
-              </li>
-
-              <li>
-                <button
-                  type="button"
-                  aria-pressed={query.shows}
-                  onclick={() => query = { ...query, shows: !query.shows }}
-                >Shows</button>
-              </li>
-            </ul>
           </FilterMenu>
         </span>
       </div>
@@ -671,6 +677,13 @@ const isFaded = (credit: PersonCredit, state: ReturnType<typeof overlay.state>) 
 }
 
   /* The department dropdown under the heading, with the sort and the filter tools on its line, pushed right. */
+  .pickers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--toolbar-gap);
+  }
+
   .toolbar {
     display: flex;
     flex-wrap: wrap;

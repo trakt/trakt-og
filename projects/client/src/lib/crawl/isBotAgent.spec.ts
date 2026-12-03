@@ -8,6 +8,7 @@ describe('util: isBotAgent', () => {
     expect(isBotAgent('Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)')).toBe(true);
     expect(isBotAgent('Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)')).toBe(true);
     expect(isBotAgent('facebookexternalhit/1.1')).toBe(true);
+    expect(isBotAgent('Mozilla/5.0 (compatible; BufferLinkPreviewBot/1.0; +https://buffer.com)')).toBe(true);
   });
 
   it('should not flag a browser or a missing user agent', () => {

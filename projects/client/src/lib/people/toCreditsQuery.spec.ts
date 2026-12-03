@@ -48,9 +48,9 @@ describe('toCreditsSearch', () => {
   });
 
   it('should round-trip fade and hide, including person-specific filters', () => {
-    const search = '?fade=watching,rated&hide=unreleased,self';
+    const search = '?fade=watching,noreleasedate,self&hide=unreleased,self';
     expect(toCreditsSearch(parse(search))).toBe(search);
-    expect(parse('?fade=bogus&hide=bogus,unrated').hide).toEqual(['unrated']);
+    expect(parse('?fade=bogus,released&hide=bogus,unrated')).toMatchObject({ fade: ['released'], hide: ['unrated'] });
   });
 
   it("should keep the cast list's portrait behind the filters, and drop a malformed one", () => {

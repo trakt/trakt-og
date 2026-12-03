@@ -17,7 +17,6 @@
   import { mediaQuickIcons } from '#lib/components/media/mediaQuickIcons.ts';
   import { quickIconFill } from '#lib/components/media/quickIconFill.ts';
   import FadeHideItems from '#lib/components/filters/FadeHideItems.svelte';
-  import { fadeHideOptions } from '#lib/components/filters/fadeHide.ts';
   import FilterMenu from '#lib/components/filters/FilterMenu.svelte';
   import TermsFilter from '#lib/components/filters/TermsFilter.svelte';
   import ViewToggle from '#lib/components/toolbar/ViewToggle.svelte';
@@ -216,8 +215,15 @@ const cardIcons = (credit: PersonCredit, state: ReturnType<typeof overlay.state>
 const watchedCredit = (credit: PersonCredit) =>
   quickIconFill({ state: overlay.state(credit.type, credit.id), airedEpisodes: credit.airedEpisodes }).watched === 1;
 
+// Signed out, only the filters that read the credit itself apply: release dates and appearances as themselves.
+const filterOptions = $derived(data.user
+  ? creditHideOptions
+  : creditHideOptions.filter(({ id }) => ['released', 'unreleased', 'noreleasedate', 'self'].includes(id)));
+
 const isFaded = (credit: PersonCredit, state: ReturnType<typeof overlay.state>) =>
-  !!data.user && query.fade.some((option) => matchesCreditFilter({ option, credit, state }));
+  query.fade.some((option) =>
+    filterOptions.some(({ id }) => id === option) && matchesCreditFilter({ option, credit, state })
+  );
 
   // OG's under-title: year, then the status of an unreleased movie or a show's episode count, in italics.
   function yearLine(credit: PersonCredit) {
@@ -451,15 +457,8 @@ const isFaded = (credit: PersonCredit, state: ReturnType<typeof overlay.state>) 
           >
             <FadeHideItems
               value={query}
-              fadeOptions={data.user ? fadeHideOptions : []}
-              hideOptions={data.user
-                ? creditHideOptions
-                : creditHideOptions.filter(({ id }) => ['released', 'unreleased', 'noreleasedate', 'self'].includes(id))}
-              onchange={(next) => query = {
-                ...query,
-                fade: next.fade.filter((id): id is (typeof fadeHideOptions)[number]['id'] => fadeHideOptions.some((option) => option.id === id)),
-                hide: next.hide
-              }}
+              fadeOptions={filterOptions}
+              onchange={(next) => query = { ...query, fade: next.fade, hide: next.hide }}
               onreset={() => query = { ...query, terms: '', movies: true, shows: true }}
             />
 

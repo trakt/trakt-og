@@ -37,6 +37,7 @@ const LINK_PREVIEWS = [
   'redditbot',
   'Iframely',
   'Embedly',
+  'BufferLinkPreviewBot',
 ];
 
 const TOOLS = [

@@ -1,4 +1,5 @@
 import { fetchParentalGuide } from '../parental/fetchParentalGuide.ts';
+import { fetchSentiment } from '../sentiment/fetchSentiment.ts';
 import { episodeResponseSchema, peopleResponseSchema } from '@trakt/api';
 import type { EpisodeResponse, PeopleResponse } from '@trakt/api';
 import { readFadeHide } from '../components/filters/readFadeHide.ts';
@@ -22,7 +23,7 @@ import { loadPortraitToken } from '../images/loadPortraitToken.ts';
 
 type LoadShowParams = {
   fetch: typeof fetch;
-  /** Only for the parental guide, the one call here that needs the viewer. */
+  /** Only for the parental guide and the sentiment, the calls here that need the viewer. */
   token: string | null;
   parent: () => Promise<{
     settings: ViewerSettings | null;
@@ -32,7 +33,7 @@ type LoadShowParams = {
   id: string;
   /** The subpage under the show, e.g. `/seasons`, kept on the canonical redirect. */
   path?: string;
-  /** The summary's title badge reads the parental guide; the every-episode page has no badge. */
+  /** The summary's title badge reads the parental guide and the sentiment; the every-episode page has neither. */
   guide?: boolean;
   cookies?: Cookies;
   url?: URL;
@@ -91,6 +92,7 @@ export async function loadShowData({ fetch, token, parent, id: requested, path =
       }),
     ),
     guide ? layout.then(({ user }) => fetchParentalGuide({ fetch, token: user ? token : null, type: 'show', id })) : [],
+    guide ? layout.then(({ user }) => fetchSentiment({ fetch, token: user ? token : null, type: 'show', id })) : null,
     layout.then(({ user }) => loadPortraitToken({ fetch, user })),
   ]);
   extras.catch(() => {});
@@ -102,7 +104,7 @@ export async function loadShowData({ fetch, token, parent, id: requested, path =
   if (requested !== show.ids.slug) redirect(301, `/shows/${show.ids.slug}${path}`);
   const notable = { type: 'show', id: show.ids.trakt, slug: show.ids.slug } as const;
 
-  const [ratings, stats, people, studios, seasons, watchnow, parentalGuide, portraitToken] = await extras;
+  const [ratings, stats, people, studios, seasons, watchnow, parentalGuide, sentiment, portraitToken] = await extras;
 
   const episodeTypeTags = !settings?.browsing?.hide_episode_type_tags;
   const view = toShowSummary({
@@ -131,6 +133,7 @@ export async function loadShowData({ fetch, token, parent, id: requested, path =
     summary: view,
     watchNow: watchnow.button,
     parentalGuide,
+    sentiment,
     privateNotes: {
       item: { ...notable, title: show.title, year: show.year, fanart: view.fanart },
       signedIn: user !== null,
@@ -141,10 +144,12 @@ export async function loadShowData({ fetch, token, parent, id: requested, path =
 
 /** `/shows/:id` and `/shows/:id/seasons`: the summary and its Watch Now block. */
 export async function loadShow(params: LoadShowParams) {
-  const { summary, watchNow, privateNotes, signedIn, relatedSource, parentalGuide } = await loadShowData(params);
+  const { summary, watchNow, privateNotes, signedIn, relatedSource, parentalGuide, sentiment } =
+    await loadShowData(params);
   return {
     show: summary,
     parentalGuide,
+    sentiment,
     relatedSource,
     watchNow,
     privateNotes,

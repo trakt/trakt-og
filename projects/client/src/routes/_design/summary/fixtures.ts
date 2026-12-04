@@ -1,6 +1,7 @@
 import { toExternalRatings } from '../../../lib/components/summary/toExternalRatings.ts';
 import { episodeType } from '../../../lib/components/media/episodeTags.ts';
 import { mediaImage } from '../../../lib/images/mediaImage.ts';
+import type { Sentiment } from '../../../lib/sentiment/Sentiment.ts';
 
 /** Real items with their real art and counts, so the summary, episode and action demos look like their pages. */
 export const noWayHome = {
@@ -128,3 +129,28 @@ export const seasonOneEpisodes = [
   season: { show: breakingBad.id, number: 1, episode },
   screenshot: mediaImage({ type: 'episode', id: item.id, slot: 'screenshot', size: 'thumb' }),
 }));
+
+/** Whalefall's real sentiment as a VIP gets it, its people linked; a free viewer gets it without the analysis and highlight. */
+export const whalefallSentiment: Sentiment = {
+  verdict: 'mixed',
+  pros: [
+    'Intense survival thriller atmosphere.',
+    'Strong visuals and sound design.',
+    'Compelling lead performance.',
+    'Unique high-concept premise.',
+  ],
+  cons: ['Underdeveloped father-son emotional arc.', 'Inconsistent visual effects.', 'Repetitive plot elements.'],
+  analysis: [
+    {
+      text: 'Whalefall delivers a highly tense and visceral survival experience within its unique premise, immersing viewers in a claustrophobic and visually striking environment. While the film excels at building suspense and tension, the emotional core concerning the father-son relationship is often criticized for feeling underdeveloped and clichéd, preventing a fully cohesive narrative impact.',
+    },
+  ],
+  highlight: [
+    { text: 'Austin Abrams', href: '/people/austin-abrams' },
+    {
+      text: ' delivers a physically demanding and emotionally resonant performance, anchoring the film with his portrayal of a diver trapped in a perilous situation. Director ',
+    },
+    { text: 'Brian Duffield', href: '/people/brian-duffield' },
+    { text: ' effectively crafts a suspenseful atmosphere using practical sets and sound design.' },
+  ],
+};

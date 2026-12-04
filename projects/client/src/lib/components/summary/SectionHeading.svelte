@@ -1,7 +1,7 @@
 <!--
   A summary section's heading : "Comments" with "All 12 Comments",
   "Lists" with "All 3 Lists". `ruled` puts it over the history's divider line instead of a top margin, for headings
-  that split one list into groups (the cast & crew search).
+  that split one list into groups (the cast & crew search). `tag` sits right after the title: the sentiment's verdict.
 -->
 <script lang="ts">
 import type { Snippet } from 'svelte';
@@ -15,14 +15,16 @@ interface Props {
   more?: { readonly href: string; readonly text: string; readonly drilldown?: string };
   /** Links before the see-more one, like the comments' "Add comment". */
   actions?: Snippet;
+  /** Beside the title, like the sentiment's "Mixed". */
+  tag?: Snippet;
   ruled?: boolean;
 }
 
-const { title, id, more, actions, ruled = false }: Props = $props();
+const { title, id, more, actions, tag, ruled = false }: Props = $props();
 </script>
 
 <div class={['heading', { ruled }]}>
-  <h2 {id}>{title}</h2>
+  <div class="title"><h2 {id}>{title}</h2>{#if tag}{@render tag()}{/if}</div>
   {#if actions}<span class="actions">{@render actions()}</span>{/if}
   {#if more}<span class="more" {@attach more.drilldown ? trackSectionDrilldown({ source: more.drilldown }) : undefined}><SeeMore href={more.href} text={more.text} /></span>{/if}
 </div>
@@ -43,6 +45,12 @@ const { title, id, more, actions, ruled = false }: Props = $props();
     padding-block-end: var(--space-heading-rule);
     border-block-end: 1px solid var(--color-separator);
   }
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-heading-tag);
 }
 
 .actions {

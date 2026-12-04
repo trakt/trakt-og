@@ -1,4 +1,5 @@
 import { fetchParentalGuide } from '../parental/fetchParentalGuide.ts';
+import { fetchSentiment } from '../sentiment/fetchSentiment.ts';
 import { redirect } from '@sveltejs/kit';
 import { api } from '../api/api.ts';
 import { assertOk } from '../api/assertOk.ts';
@@ -16,7 +17,7 @@ import { loadPortraitToken } from '../images/loadPortraitToken.ts';
 
 type LoadMovieParams = {
   fetch: typeof fetch;
-  /** Only for the parental guide, the one call here that needs the viewer. */
+  /** Only for the parental guide and the sentiment, the calls here that need the viewer. */
   token: string | null;
   /** The layout's data, for the viewer's watch-now country, rating settings and note dates. */
   parent: () => Promise<{ settings: ViewerSettings | null; user: HeaderUser | null; datePreferences: DatePreferences }>;
@@ -28,7 +29,7 @@ type LoadMovieParams = {
  * redirect checked before the rest is used. The collection's items wait on the collection itself, and both reads may
  * come from the data center's cache for a signed-in viewer too: official lists are Trakt's. Every call but the parental
  * guide is public and goes without the user's token: a stale cookie token would get a 401 for data that doesn't need
- * it. The viewer's private note is read in the browser.
+ * it. The parental guide and the sentiment answer only a signed-in viewer. The viewer's private note is read in the browser.
  */
 export async function loadMovie({ fetch, token, parent, id: requested }: LoadMovieParams) {
   const client = api({ fetch });
@@ -64,6 +65,7 @@ export async function loadMovie({ fetch, token, parent, id: requested }: LoadMov
     ),
     collection,
     layout.then(({ user }) => fetchParentalGuide({ fetch, token: user ? token : null, type: 'movie', id })),
+    layout.then(({ user }) => fetchSentiment({ fetch, token: user ? token : null, type: 'movie', id })),
     layout.then(({ user }) => loadPortraitToken({ fetch, user })),
   ]);
   extras.catch(() => {});
@@ -75,7 +77,8 @@ export async function loadMovie({ fetch, token, parent, id: requested }: LoadMov
   if (requested !== movie.ids.slug) redirect(301, `/movies/${movie.ids.slug}`);
   const notable = { type: 'movie', id: movie.ids.trakt, slug: movie.ids.slug } as const;
 
-  const [ratings, stats, people, studios, releases, watchnow, official, parentalGuide, portraitToken] = await extras;
+  const [ratings, stats, people, studios, releases, watchnow, official, parentalGuide, sentiment, portraitToken] =
+    await extras;
 
   const view = toMovieSummary({
     portraitToken,
@@ -96,6 +99,7 @@ export async function loadMovie({ fetch, token, parent, id: requested }: LoadMov
     relatedSource: toRelatedSource({ subgenres: movie.subgenres, genres: movie.genres, people }),
     watchNow: watchnow.button,
     parentalGuide,
+    sentiment,
     privateNotes: {
       item: { ...notable, title: movie.title, year: movie.year, fanart: view.fanart },
       signedIn: user !== null,

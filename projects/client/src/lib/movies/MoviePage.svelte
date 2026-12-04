@@ -29,6 +29,8 @@ import { createViewerNote } from '#lib/notes/createViewerNote.svelte.ts';
 import RatingsStrip from '#lib/components/summary/RatingsStrip.svelte';
 import RelatedItems from '#lib/components/summary/RelatedItems.svelte';
 import SectionNav from '#lib/components/summary/SectionNav.svelte';
+import SentimentSection from '#lib/components/summary/SentimentSection.svelte';
+import { verdictIcon } from '#lib/sentiment/verdictIcon.ts';
 import SummaryFrame from '#lib/components/summary/SummaryFrame.svelte';
 import SummaryPoster from '#lib/components/summary/SummaryPoster.svelte';
 import SummaryTitle from '#lib/components/summary/SummaryTitle.svelte';
@@ -70,6 +72,13 @@ const sections = $derived([
     ? [{ label: 'People', href: '#people', more: { href: `${movie.href}/people`, text: 'All people', drilldown: 'social' } }]
     : []),
   { label: 'Videos', href: '#videos', more: { href: `${movie.href}/videos`, text: 'All videos', drilldown: 'videos' } },
+  ...(data.sentiment
+    ? [{
+      label: 'Sentiment',
+      href: '#sentiment',
+      icon: verdictIcon(data.sentiment.verdict),
+    }]
+    : []),
   {
     label: countLabel(movie.commentCount, 'Comment'),
     href: '#comments',
@@ -196,6 +205,9 @@ const textLinks = $derived(movie.links.filter(({ icon }) => !icon));
       {#snippet children(videos)}<VideosRail {videos} href={movie.href} />{/snippet}
     </LazySection>
   {/key}
+  {#if data.sentiment}
+    <SentimentSection sentiment={data.sentiment} />
+  {/if}
   {#key media.slug}
     {#snippet newCommentForm()}<NewCommentForm item={{ type: 'movie', id: movie.id, title: movie.fullTitle }} />{/snippet}
     <LazySection id="comments" load={() => lazy().comments(media)} eager={newComment.visible}>

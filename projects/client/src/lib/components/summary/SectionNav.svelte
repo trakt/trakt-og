@@ -17,6 +17,8 @@
   readonly more?: { readonly href: string; readonly text: string; readonly drilldown?: string };
     /** A link to another page instead of an anchor: the arrow sits inside it. */
   readonly page?: boolean;
+    /** An icon at the link's far end, in a CSS color, its label for screen readers: the sentiment's verdict. */
+  readonly icon?: { readonly svg: string; readonly color: string; readonly label: string };
   }
 
   interface Props {
@@ -101,7 +103,7 @@
 <!--
   The sidebar's section links on a summary page (OG's `ul.nav.sections`): anchors down the page, which glide to their
   section's heading, some with a circled arrow to the full subpage ("All people"). A `page` section is one link to another page, its arrow
-  inside it, so the whole row opens that page (Stats).
+  inside it, so the whole row opens that page (Stats). A section's `icon` sits at its far end, like Sentiment's verdict.
   The settings sidebar uses it with `spy` off (OG never marked the panel in view there) and `ruled`, which adds a rule
   above the first link and drops the top margin.
 -->
@@ -115,8 +117,10 @@
         {#if section.page}
           <a class="section page" href={section.href}>{section.label}<span class="arrow"><Icon svg={arrowRightLong} /></span></a>
         {:else}
-          <a class="section" href={section.href} aria-current={section.href === current ? 'location' : undefined}
-            onclick={(event) => jump(event, section.href)}>{section.label}</a>
+          <a class={['section', { 'has-icon': section.icon }]} href={section.href}
+            aria-current={section.href === current ? 'location' : undefined}
+            onclick={(event) => jump(event, section.href)}>{section.label}{#if section.icon}<span
+                style:color={section.icon.color}><Icon svg={section.icon.svg} label={section.icon.label} fixedWidth /></span>{/if}</a>
         {/if}
         {#if section.more}
           <span class="more" {@attach section.more.drilldown ? trackSectionDrilldown({ source: section.more.drilldown }) : undefined}
@@ -167,7 +171,8 @@ ul {
     }
   }
 
-.page {
+.page,
+.has-icon {
   display: flex;
   align-items: center;
   justify-content: space-between;

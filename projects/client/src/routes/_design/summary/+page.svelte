@@ -25,6 +25,11 @@ import CastCard from '#lib/components/summary/CastCard.svelte';
 import ViewToggle from '#lib/components/toolbar/ViewToggle.svelte';
 import CountryFlag from '#lib/components/table/CountryFlag.svelte';
 import CommentsPreview from '#lib/components/summary/CommentsPreview.svelte';
+import SentimentSection from '#lib/components/summary/SentimentSection.svelte';
+import SectionNav from '#lib/components/summary/SectionNav.svelte';
+import { verdictIcon } from '#lib/sentiment/verdictIcon.ts';
+import DemoChoice from '#lib/design/DemoChoice.svelte';
+import type { Sentiment } from '#lib/sentiment/Sentiment.ts';
 import AddCommentLink from '#lib/components/comments/AddCommentLink.svelte';
 import NewCommentForm from '#lib/components/comments/NewCommentForm.svelte';
 import { newComment } from '#lib/components/comments/newComment.svelte.ts';
@@ -40,7 +45,7 @@ import type { RelatedCard } from '#lib/summary/toRelatedCard.ts';
 import type { VideoCard } from '#lib/videos/toVideoCards.ts';
 import { countLabel } from '#lib/utils/countLabel.ts';
 import { formatting, movie, review, spoiler } from '../comments/fixtures.ts';
-import { breakingBad, noWayHome, pilot } from './fixtures.ts';
+import { breakingBad, noWayHome, pilot, whalefallSentiment } from './fixtures.ts';
 
 // Shows the Add comment buttons, as for a signed-in viewer; they open the comments preview's form.
 $effect(() => newComment.mount());
@@ -233,13 +238,35 @@ const videos: readonly VideoCard[] = [
   video('clip', 'Opening Scene', 'dfeUzm6KF4g', 10),
   video('behind the scenes', 'Making the Show', 'HhesaQXLuRY', 20),
 ];
+
+const sentimentViewers = [
+  { value: 'vip', label: 'VIP' },
+  { value: 'free', label: 'Free' },
+] as const;
+const verdicts = [
+  { value: 'positive', label: 'Positive' },
+  { value: 'mixed', label: 'Mixed' },
+  { value: 'negative', label: 'Negative' },
+] as const;
+let sentimentViewer = $state<'vip' | 'free'>('vip');
+let sentimentVerdict = $state<Sentiment['verdict']>('mixed');
+const sentimentSections = $derived([
+  { label: 'Overview', href: '#overview' },
+  { label: 'Sentiment', href: '#sentiment', icon: verdictIcon(sentimentVerdict) },
+  { label: 'Comments', href: '#comments' },
+]);
+const sentiment = $derived({
+  ...whalefallSentiment,
+  verdict: sentimentVerdict,
+  ...(sentimentViewer === 'free' ? { analysis: null, highlight: null } : {}),
+});
 </script>
 
 {#snippet newCommentForm()}<NewCommentForm item={movie} />{/snippet}
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 <Specimen title="Summary top" bleed
-  note="A movie's page as it opens: the title tags and ratings strip on the art, the poster rising into it, the links out ending in the share tile, the overview and the action stack. In a window shorter than the sidebar, it scrolls with the page until its last tool shows, then stays put. Each action works for a signed-in viewer, and a signed-in viewer's shared link carries their share code.">
+  note="A movie's page as it opens: the title tags and ratings strip on the art, the poster rising into it, the section links (Sentiment ends in its verdict's icon, following the Sentiment demo's Verdict pick, and glides there), the links out ending in the share tile, the overview and the action stack. In a window shorter than the sidebar, it scrolls with the page until its last tool shows, then stays put. Each action works for a signed-in viewer, and a signed-in viewer's shared link carries their share code.">
   <FanartHeader image={noWayHome.fanart}>
     <SummaryTitle title={noWayHome.title} year={noWayHome.year} certification={noWayHome.certification}
       links={[noWayHome.collection]} credits={noWayHome.credits} />
@@ -255,6 +282,7 @@ const videos: readonly VideoCard[] = [
     {/snippet}
     {#snippet sidebar()}
       <SummaryPoster {ratingTarget} image={noWayHome.poster} alt={noWayHome.fullTitle} />
+      <SectionNav sections={sentimentSections} label="{noWayHome.title} sections" />
       <ExternalLinks links={[{ label: 'IMDB', href: 'https://www.imdb.com/title/tt10872600' }, { label: 'TMDB', href: noWayHome.tmdb }]}
         share={{ href: noWayHome.href, title: noWayHome.fullTitle }} />
     {/snippet}
@@ -362,6 +390,13 @@ const videos: readonly VideoCard[] = [
   note="It opens on the trailers, else the teasers, else All, where each card tags its type in the type's color. A plain click plays a video in the popup. OG had none; v3's Extras row is the model.">
   <Variant label="Loaded"><VideosRail {videos} href="/shows/demo" /></Variant>
   <Variant label="Loading"><SummarySectionShimmer section="videos" /></Variant>
+</Specimen>
+
+<Specimen title="Sentiment section"
+  note="What popular comments say, above Comments on a movie's or show's summary for signed-in viewers. A VIP also gets the analysis and highlight, people linked. The sidebar's Sentiment link carries the verdict as a tag and glides here.">
+  <DemoChoice label="Viewer" options={sentimentViewers} bind:value={sentimentViewer} />
+  <DemoChoice label="Verdict" options={verdicts} bind:value={sentimentVerdict} />
+  <SentimentSection {sentiment} />
 </Specimen>
 
 <Specimen title="Comments and lists previews"

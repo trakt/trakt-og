@@ -21,6 +21,8 @@ import ListsPreview from '#lib/components/summary/ListsPreview.svelte';
 import RatingsStrip from '#lib/components/summary/RatingsStrip.svelte';
 import RelatedItems from '#lib/components/summary/RelatedItems.svelte';
 import SectionNav from '#lib/components/summary/SectionNav.svelte';
+import SentimentSection from '#lib/components/summary/SentimentSection.svelte';
+import { verdictIcon } from '#lib/sentiment/verdictIcon.ts';
 import SummaryFrame from '#lib/components/summary/SummaryFrame.svelte';
 import SummaryPoster from '#lib/components/summary/SummaryPoster.svelte';
 import SummaryTitle from '#lib/components/summary/SummaryTitle.svelte';
@@ -90,6 +92,13 @@ const sections = $derived([
     }]
     : []),
   { label: 'Videos', href: '#videos', more: { href: `${show.href}/videos`, text: 'All videos', drilldown: 'videos' } },
+  ...(data.sentiment
+    ? [{
+      label: 'Sentiment',
+      href: '#sentiment',
+      icon: verdictIcon(data.sentiment.verdict),
+    }]
+    : []),
   {
     label: countLabel(show.commentCount, 'Comment'),
     href: '#comments',
@@ -168,6 +177,9 @@ const sections = $derived([
       {#snippet children(videos)}<VideosRail {videos} href={show.href} />{/snippet}
     </LazySection>
   {/key}
+  {#if data.sentiment}
+    <SentimentSection sentiment={data.sentiment} />
+  {/if}
   {#key media.slug}
     {#snippet newCommentForm()}<NewCommentForm item={{ type: 'show', id: show.id, title: show.title, airedEpisodes: show.airedEpisodes }} />{/snippet}
     <LazySection id="comments" load={() => lazy().comments(media)} eager={newComment.visible}>

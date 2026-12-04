@@ -1815,6 +1815,29 @@
   --color-title-tags-credits-bg: #f2f2f2;
   --color-title-tags-credits-text: #111;
   --opacity-title-tags-count: 0.7;
+
+  /* Sentiment: the summary's section above Comments, its boxes and verdict tag, and the sidebar link's verdict icon. */
+  --color-sentiment-pro: var(--brand-success); /* the pros' up carets */
+  --color-sentiment-con: var(--brand-danger); /* the cons' down carets */
+  --color-sentiment-positive: var(--brand-success);
+  --color-sentiment-mixed: var(--brand-warning);
+  --color-sentiment-negative: var(--brand-danger);
+  --sentiment-columns: minmax(0, 1fr) minmax(0, 1.25fr); /* a VIP's pros and cons, then the Summary and Highlight */
+  --space-sentiment-boxes: var(--gutter); /* the poster grid's gap */
+  --space-heading-tag: 10px; /* a section heading's title to its tag */
+  --font-size-sentiment-label: var(--font-size-sidebar-section);
+  --letter-spacing-sentiment-label: var(--letter-spacing-sidebar-label);
+  --color-sentiment-label: var(--color-sidebar-label);
+  --space-sentiment-box: 16px 18px;
+  --color-sentiment-highlight: var(--brand-primary);
+  --sentiment-highlight-stripe: 4px;
+  --space-sentiment-highlight-start: 22px; /* past the stripe */
+  --sentiment-highlight-wash: 7%; /* og's red into the box */
+  --sentiment-highlight-line: 35%;
+  --space-sentiment-lists: 24px; /* the pros to the cons */
+  --space-sentiment-title-list: 8px; /* "Pros" to its list */
+  --space-sentiment-items: 3px;
+  --space-sentiment-caret: 6px; /* the caret bullet to its line */
   /* A title's certification after its year: OG's size, in the frosted glass of the strip's All Stats button. */
   --space-certification: 6px; /* the year to the certification */
   --space-certification-padding: 3px 7px 2px;

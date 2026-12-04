@@ -24,6 +24,36 @@ export type FadeHide = { fade: FadeHideOption[]; hide: FadeHideOption[] };
 
 const ids: ReadonlySet<string> = new Set(fadeHideOptions.map(({ id }) => id));
 
+/** The eye menu's groups, each set off by a rule: the viewer's state by kind, then release, notes and progress. */
+const groups: Readonly<Record<string, string>> = {
+  watched: 'watched',
+  watching: 'watched',
+  unwatched: 'watched',
+  dropped: 'watched',
+  collected: 'library',
+  collecting: 'library',
+  uncollected: 'library',
+  watchlisted: 'watchlist',
+  unwatchlisted: 'watchlist',
+  listed: 'lists',
+  unlisted: 'lists',
+  rated: 'rating',
+  unrated: 'rating',
+  released: 'release',
+  unreleased: 'release',
+  noreleasedate: 'release',
+  ended: 'release',
+  airing: 'release',
+  notes: 'notes',
+  nonotes: 'notes',
+  completed: 'progress',
+  'not-completed': 'progress',
+  'latest-watched': 'progress',
+};
+
+/** An option's group in the eye menu; an option outside every group stands alone. */
+export const fadeHideGroup = (id: string): string => groups[id] ?? id;
+
 /** Reads a comma list, like the `filter-fade-shows` cookie, dropping anything that isn't an option. */
 export function parseFadeHide(value: string | undefined): FadeHideOption[] {
   return (value ?? '').split(',').filter((id): id is FadeHideOption => ids.has(id));

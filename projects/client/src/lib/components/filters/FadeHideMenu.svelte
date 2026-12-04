@@ -1,5 +1,5 @@
 <!--
-  OG's fade and hide eye: "Show All", then the FADE and HIDE toggles. Each
+  OG's fade and hide eye: "Show All", then one list where each row fades or hides (FadeHideItems). Each
   section is kept in a year-long cookie, `filter-fade-<cookie>` and `filter-hide-<cookie>`, so SSR renders the same.
   Fading and hiding read the viewer's own history, library and lists, so a signed-out visitor doesn't get the eye.
 -->

@@ -1335,14 +1335,19 @@
   --color-tool-hover: light-dark(#111, #fff);
   --color-tool-hover-bg: light-dark(#efefef, #303030);
   --menu-min-width: 210px;
+  --menu-min-room: 50dvh; /* a menu with less room than this below its trigger opens upward */
   --radius-menu: var(--radius-object);
   --radius-menu-row: var(--radius-object);
   --space-menu: 6px;
-  --space-menu-row: 7px 10px;
+  --space-menu-row-block: 7px;
+  --space-menu-row-inline: 10px;
+  --space-menu-row: var(--space-menu-row-block) var(--space-menu-row-inline);
+  --size-menu-fade-hide: 34px; /* an eye menu row's Fade or Hide icon button, and its label in the Show All row */
   --space-menu-check: 18px; /* between a row's label and its check */
   --font-size-menu: 14px;
   --font-size-menu-check: 13px;
   --font-size-menu-header: 11px;
+  --font-size-menu-legend: 9px; /* the eye menu's Fade / Hide labels over its icons */
   --letter-spacing-menu-header: 0.09em;
   --font-weight-menu-header: 600;
   --space-menu-offset: 4px; /* below the trigger; above a first header */

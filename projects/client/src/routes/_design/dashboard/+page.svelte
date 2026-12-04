@@ -382,7 +382,7 @@ const reasonsAfter = (result: (typeof recommendationsFixture)[number]['why'] | n
   </div>
 </Specimen>
 
-<Specimen title="Watchlist" bleed note="Starts in the watchlist's own sort; the sort menu and arrow change it for the panel alone, and the posters' second line follows the sort. The eye's Hide toggles read the whole watchlist and drop items from it.">
+<Specimen title="Watchlist" bleed note="Starts in the watchlist's own sort; the sort menu and arrow change it for the panel alone, and the posters' second line follows the sort. The eye's Hide options read the whole watchlist and drop items from it.">
   <div class="states">
     <Variant label="Added Date, newest first">
       <WatchlistPanel

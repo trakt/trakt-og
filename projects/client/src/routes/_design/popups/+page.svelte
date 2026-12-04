@@ -92,7 +92,7 @@ const limitToast = (limit: Parameters<typeof listItemLimitFailure>[0]) => {
 </script>
 
 <Specimen title="Dropdown" row
-  note="Every look a page uses. Click or press Enter to open; Esc or a click outside closes it. A menu too tall for the room under its button scrolls there, and one with less than half the window below opens upward instead, on the page as in a dialog (Watch Now's country list).">
+  note="Every look a page uses. Click or press Enter to open; Esc or a click outside closes it. A menu opens under its button when it fits, else on the roomier side, and stays on that side. Too tall for its room, it scrolls with its bottom faded until the end; scroll the page and it eases to the new room. In a dialog it opens on the roomier side and scrolls, like Watch Now's country list.">
   <Variant label="Default, in a section toolbar">
     <div class="toolbar">
       <Dropdown section="Sort">

@@ -1335,7 +1335,7 @@
   --color-tool-hover: light-dark(#111, #fff);
   --color-tool-hover-bg: light-dark(#efefef, #303030);
   --menu-min-width: 210px;
-  --menu-min-room: 50dvh; /* a menu with less room than this below its trigger opens upward */
+  --size-menu-more-fade: 32px; /* the fade at a scrolling menu's bottom while more is below */
   --radius-menu: var(--radius-object);
   --radius-menu-row: var(--radius-object);
   --space-menu: 6px;

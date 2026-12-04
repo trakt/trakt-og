@@ -65,12 +65,14 @@ const {
 }: Props = $props();
 const id = $props.id();
 let pinned = $state<{ top: number; left: number; maxHeight?: number }>();
+// Unmeasured while it opens: see-through for that one frame (still focusable), as it has no height until it shows.
+let room = $state<{ side: 'top' | 'bottom'; height: number } | 'measuring'>();
 
 const focusFirstItem = (event: ToggleEvent & { currentTarget: HTMLElement }) => {
   if (event.newState !== 'open') return;
   const menu = event.currentTarget;
   const field = multiple ? menu.querySelector<HTMLElement>('input') : null;
-  (field ?? menu.querySelector<HTMLElement>('a, button'))?.focus();
+  (field ?? menu.querySelector<HTMLElement>('a, button'))?.focus({ preventScroll: true });
 };
 
 // Placed before it shows so it never flashes at Safari's spot, then again with its real size, and as the dialog scrolls.
@@ -105,6 +107,43 @@ const pinInDialog: Attachment<HTMLElement> = (dropdown) => {
   };
 };
 
+// On the page, the side is picked once as it opens: below when it fits there, else the roomier side. Scrolling then
+// only resizes it to the room on that side (eased in CSS), so it never jumps across its button mid-scroll.
+const fitToRoom: Attachment<HTMLElement> = (dropdown) => {
+  const button = dropdown.querySelector<HTMLElement>(':scope > button');
+  const menu = dropdown.querySelector<HTMLElement>(':scope > [popover="auto"]');
+  if (dropdown.closest('dialog') || !button || !menu) return;
+  let frame = 0;
+  const measure = (side?: 'top' | 'bottom') => {
+    frame = 0;
+    const { top, bottom } = button.getBoundingClientRect();
+    const below = innerHeight - bottom;
+    const full = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
+    const picked = side ?? (full <= below || below >= top ? 'bottom' : 'top');
+    room = { side: picked, height: Math.max(0, picked === 'bottom' ? below : top) };
+  };
+  const opening = (event: ToggleEvent) => {
+    room = event.newState === 'open' ? 'measuring' : undefined;
+  };
+  const opened = (event: ToggleEvent) => {
+    if (event.newState === 'open') measure();
+  };
+  const follow = () => {
+    if (typeof room === 'object' && !frame) frame = requestAnimationFrame(() => typeof room === 'object' && measure(room.side));
+  };
+  menu.addEventListener('beforetoggle', opening);
+  menu.addEventListener('toggle', opened);
+  addEventListener('scroll', follow, { capture: true, passive: true });
+  addEventListener('resize', follow);
+  return () => {
+    cancelAnimationFrame(frame);
+    menu.removeEventListener('beforetoggle', opening);
+    menu.removeEventListener('toggle', opened);
+    removeEventListener('scroll', follow, { capture: true });
+    removeEventListener('resize', follow);
+  };
+};
+
 const closeOnPick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
   if (multiple) return;
   // A DropdownFlyout's row opens its flyout instead.
@@ -113,7 +152,7 @@ const closeOnPick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
 };
 </script>
 
-<div class={['dropdown', { block }]} style:anchor-name="--dropdown-{id}" {@attach pinInDialog}>
+<div class={['dropdown', { block }]} style:anchor-name="--dropdown-{id}" {@attach pinInDialog} {@attach fitToRoom}>
   <Tooltip text={tooltip}>
     {#snippet trigger(tooltipProps)}
       <button type="button" class={['trigger', variant, { joined, block }]} popovertarget="dropdown-{id}"
@@ -130,12 +169,17 @@ const closeOnPick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
   </Tooltip>
   <div
     id="dropdown-{id}"
-    class={['menu', { pinned: Boolean(pinned) }]}
+    class={['menu', {
+      pinned: Boolean(pinned),
+      measuring: room === 'measuring',
+      above: typeof room === 'object' && room.side === 'top',
+    }]}
     popover="auto"
     style:position-anchor="--dropdown-{id}"
     style:--menu-top={pinned && `${pinned.top}px`}
     style:--menu-left={pinned && `${pinned.left}px`}
     style:--menu-max-height={pinned?.maxHeight && `${pinned.maxHeight}px`}
+    style:--menu-room={typeof room === 'object' ? `${room.height}px` : undefined}
     style:--check={`url("${checkThick}")`}
     ontoggle={focusFirstItem}
     onclick={closeOnPick}
@@ -312,13 +356,12 @@ const closeOnPick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
 .menu {
   position: fixed;
   position-area: bottom span-right;
-  /* Opens upward when there's no room below, like a menu near the bottom of a dialog. */
-  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  position-try-fallbacks: flip-inline;
   inset: auto;
   min-inline-size: var(--menu-min-width);
-  /* A tall menu scrolls within the room on its side of the trigger (100% here). With less room than the floor, it
-     overflows and flips to the side with more. */
-  max-block-size: max(100% - var(--space-menu-offset) * 2, var(--menu-min-room));
+  /* A tall menu scrolls within the room on its side of the button, easing as the page scrolls that room open. */
+  max-block-size: calc(var(--menu-room, 100dvh) - var(--space-menu-offset) * 2);
+  transition: max-block-size 0.2s ease-out;
   overflow-y: auto;
   margin: var(--space-menu-offset) 0 0;
   padding: var(--space-menu);
@@ -335,6 +378,47 @@ const closeOnPick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
   text-shadow: none;
   text-transform: none;
   box-shadow: var(--shadow-menu);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.menu.measuring {
+  opacity: 0;
+  transition: none;
+}
+
+.menu.above {
+  position-area: top span-right;
+  margin: 0 0 var(--space-menu-offset);
+}
+
+/* While more is below the scroll, the bottom fades out. A menu that doesn't scroll has no scroll timeline, so the fade
+   stays off; at the end of the scroll it lifts. */
+.menu::after {
+  content: '';
+  position: sticky;
+  inset-block-end: calc(var(--space-menu) * -1);
+  display: block;
+  block-size: var(--size-menu-more-fade);
+  margin: calc(var(--size-menu-more-fade) * -1) calc(var(--space-menu) * -1) 0;
+  background: linear-gradient(transparent, var(--color-menu-bg));
+  opacity: 0;
+  pointer-events: none;
+  animation: menu-more linear both;
+  animation-timeline: scroll(nearest);
+}
+
+@keyframes menu-more {
+  0%,
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 /* A dialog's menu, at the spot pinInDialog measured. */
@@ -345,6 +429,7 @@ const closeOnPick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
   inset-inline-start: var(--menu-left);
   max-block-size: var(--menu-max-height, calc(100dvh - var(--gutter)));
   margin: 0;
+  transition: none;
 }
 
 /* Pushed to a row's end in the menu, and right after the value on the trigger. */

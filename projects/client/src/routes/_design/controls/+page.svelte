@@ -148,17 +148,12 @@ let media = $state('All');
 
 let soloTerms = $state('');
 
-// A person's credits menu: fade and hide, then the types.
+// A person's credits menu: the same options under Fade and Hide, with the release ones in their own group.
 type CreditOption = (typeof creditHideOptions)[number]['id'];
-let credits = $state<{ fade: CreditOption[]; hide: CreditOption[]; movies: boolean; shows: boolean }>({
-  fade: [],
-  hide: [],
-  movies: true,
-  shows: true,
-});
-const creditsCount = $derived(
-  credits.fade.length + credits.hide.length + Number(!credits.movies) + Number(!credits.shows),
-);
+let credits = $state<{ fade: CreditOption[]; hide: CreditOption[] }>({ fade: ['watched'], hide: ['self'] });
+const creditsCount = $derived(credits.fade.length + credits.hide.length);
+// A Fade-only menu, like History, Library and Ratings.
+let fadeOnly = $state<FadeHide>({ fade: ['rated'], hide: [] });
 
 const pagination = $derived({ current: Number(page.url.searchParams.get('page') ?? 6), total: 40 });
 
@@ -254,7 +249,7 @@ function showOverlay() {
 </Specimen>
 
 <Specimen title="Toolbar filters" bleed
-  note="A list toolbar's terms box and eye over its grid, with its count in the middle: the icon and number only, the noun in its tooltip. Watched starts faded; try Hide, or type part of a title. A list too long to read whole turns Hide off, and each Hide toggle's tooltip says why. When the viewer's library fails to load, only its Hide toggles go off, until a later check loads it.">
+  note="A list toolbar's terms box and eye over its grid, with its count in the middle: the icon and number only, the noun in its tooltip. Watched starts faded; try Hide, or type part of a title. A list too long to read whole turns Hide off, and each Hide icon's tooltip says why. When the viewer's library fails to load, only its Hide icons go off, until a later check loads it.">
   <div class="knob">
     <DemoToggle bind:checked={tooLong}>List too long</DemoToggle>
     <DemoToggle bind:checked={libraryFailed}>Library failed to load</DemoToggle>
@@ -300,26 +295,19 @@ function showOverlay() {
 </Specimen>
 
 <Specimen title="Credits filter menu"
-  note="A person's credits toolbar: fade and hide by the viewer's state or by release, then the types.">
+  note="A person's credits toolbar: one list, each row ending in a Fade icon and a Hide icon, named once in the Show All row. A row fades or hides, never both: try Hide on Watched. The menu stays open while you pick. Rules divide the groups, with release and Self last.">
   <div class="toolbar">
     <FilterMenu active={creditsCount > 0} count={creditsCount}>
-      <FadeHideItems value={credits} fadeOptions={fadeHideOptions} hideOptions={creditHideOptions}
-        onchange={(next) => (credits = { ...credits, ...next })}
-        onreset={() => (credits = { ...credits, movies: true, shows: true })} />
-      <hr />
-      <ul>
-        <li class="header" role="presentation">Types</li>
-        <li>
-          <button type="button" aria-pressed={credits.movies} onclick={() => (credits.movies = !credits.movies)}>
-            Movies
-          </button>
-        </li>
-        <li>
-          <button type="button" aria-pressed={credits.shows} onclick={() => (credits.shows = !credits.shows)}>
-            Shows
-          </button>
-        </li>
-      </ul>
+      <FadeHideItems value={credits} fadeOptions={creditHideOptions} onchange={(next) => (credits = next)} />
+    </FilterMenu>
+  </div>
+</Specimen>
+
+<Specimen title="Fade-only filter menu"
+  note="History, Library and Ratings fade but don't hide: each row keeps the Fade icon, still named in the Show All row, and a click anywhere on the row toggles it.">
+  <div class="toolbar">
+    <FilterMenu active={fadeOnly.fade.length > 0} count={fadeOnly.fade.length}>
+      <FadeHideItems value={fadeOnly} fadeOptions={fadeHideOptions} hideOptions={[]} onchange={(next) => (fadeOnly = next)} />
     </FilterMenu>
   </div>
 </Specimen>

@@ -1,7 +1,7 @@
 <!--
   OG's dropdown: a default button with a caret, and a menu that drops from its bottom-left corner (Popover API).
   Click, Enter or Space opens it and focus moves to the first item. Esc or a click outside closes it and puts
-  focus back on the button, and picking an item closes it too.
+  focus back on the button, and picking an item closes it too. A menu taller than the room on its side scrolls.
     <Dropdown>
       {#snippet trigger()}Watched Date{/snippet}
       <ul>
@@ -316,7 +316,9 @@ const closeOnPick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
   position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
   inset: auto;
   min-inline-size: var(--menu-min-width);
-  max-block-size: calc(100dvh - var(--gutter));
+  /* A tall menu scrolls within the room on its side of the trigger (100% here). With less room than the floor, it
+     overflows and flips to the side with more. */
+  max-block-size: max(100% - var(--space-menu-offset) * 2, var(--menu-min-room));
   overflow-y: auto;
   margin: var(--space-menu-offset) 0 0;
   padding: var(--space-menu);

@@ -1,6 +1,6 @@
 <!--
   OG's filter eye (`#filter-fade-hide`): a dropdown behind an eye icon that turns red while any filter is on, with
-  a red count badge. Fill it like a Dropdown: "Show All", then li.header groups of aria-pressed toggles.
+  a red count badge, filled with FadeHideItems. It stays open while you pick, so several filters go on in one visit.
 -->
 <script lang="ts">
 import Dropdown from '#lib/components/dropdown/Dropdown.svelte';
@@ -20,7 +20,7 @@ const { active, count = 0, children }: Props = $props();
 </script>
 
 <span class={['filter-menu', { active }]}>
-  <Dropdown variant="icon" label={count > 0 ? `Filters (${count} on)` : 'Filters'} tooltip="Filters">
+  <Dropdown variant="icon" multiple label={count > 0 ? `Filters (${count} on)` : 'Filters'} tooltip="Filters">
     {#snippet trigger()}<span class="eye"><Icon svg={eye} />{#if count > 0}<span
           class="badge"
           aria-hidden="true"

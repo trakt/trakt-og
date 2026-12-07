@@ -16,6 +16,7 @@ const MIXTAPE_PREFIX = 'mixtape';
 const RECOMMENDATIONS_PREFIX = 'recommendations';
 const INSIGHTS_PREFIX = 'insights';
 const RECAP_PREFIX = 'recap';
+const GETTING_STARTED_PREFIX = 'getting-started';
 
 function buildEventKey<T extends string, K extends string>(prefix: T, action: K): `${T}.${K}` {
   return `${prefix}.${action}`;
@@ -143,6 +144,12 @@ export const AnalyticsEvent = {
   Logout: 'auth-action.logout',
 
   OnboardingStep: 'onboarding.step',
+
+  GettingStartedStart: buildEventKey(GETTING_STARTED_PREFIX, 'start'),
+  GettingStartedOpen: buildEventKey(GETTING_STARTED_PREFIX, 'open'),
+  GettingStartedSkip: buildEventKey(GETTING_STARTED_PREFIX, 'skip'),
+  GettingStartedStep: buildEventKey(GETTING_STARTED_PREFIX, 'step'),
+  GettingStartedEnd: buildEventKey(GETTING_STARTED_PREFIX, 'end'),
 
   PlexConnect: 'plex-action.connect',
   PlexSync: 'plex-action.sync',

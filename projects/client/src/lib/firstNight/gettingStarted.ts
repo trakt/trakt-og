@@ -24,9 +24,19 @@ export const isRecentMember = (joinedAt: string | null | undefined, now = Date.n
   !!joinedAt && now - Date.parse(joinedAt) < RECENT_DAYS * DAY;
 
 /**
- * Local to this browser: whether the member hid the book, skipped the profile's tickets, and opened the apps step.
+ * Local to this browser: whether the member hid the book, skipped the profile's tickets, opened the apps step, and
+ * which stamped tickets analytics has already heard about.
  */
-export type StartMarks = { readonly hidden?: boolean; readonly heroHidden?: boolean; readonly apps?: boolean };
+export type StartMarks = {
+  readonly hidden?: boolean;
+  readonly heroHidden?: boolean;
+  readonly apps?: boolean;
+  readonly logged?: readonly StartStep['key'][];
+};
+
+/** Stamped tickets analytics hasn't heard about yet, so each one is sent once per browser. */
+export const unloggedSteps = (steps: readonly StartStep[], marks: StartMarks): StartStep['key'][] =>
+  steps.filter((step) => step.done && !marks.logged?.includes(step.key)).map((step) => step.key);
 
 const key = (slug: string) => `og-getting-started:${slug}`;
 

@@ -193,6 +193,24 @@ type OnboardingStepType = {
   action: 'view' | 'skip' | 'complete';
 };
 
+type GettingStartedStartType = { set: string; done: number };
+type GettingStartedOpenType = { set: string; done: number; total: number };
+type GettingStartedSkipType = {
+  set: string;
+  step: string;
+  action: 'skip' | 'undo';
+};
+type GettingStartedStepType = {
+  set: string;
+  step: string;
+  source: 'action' | 'account';
+};
+type GettingStartedEndType = {
+  set: string;
+  outcome: 'complete' | 'retire';
+  skipped: number;
+};
+
 type PlexSettingType = {
   section: 'feeds' | 'libraries';
   setting: string;
@@ -331,6 +349,12 @@ export type AnalyticsEventDataMap = {
   [AnalyticsEvent.Logout]: never;
 
   [AnalyticsEvent.OnboardingStep]: OnboardingStepType;
+
+  [AnalyticsEvent.GettingStartedStart]: GettingStartedStartType;
+  [AnalyticsEvent.GettingStartedOpen]: GettingStartedOpenType;
+  [AnalyticsEvent.GettingStartedSkip]: GettingStartedSkipType;
+  [AnalyticsEvent.GettingStartedStep]: GettingStartedStepType;
+  [AnalyticsEvent.GettingStartedEnd]: GettingStartedEndType;
 
   [AnalyticsEvent.PlexConnect]: { action: 'start' | 'complete' | 'fail' };
   [AnalyticsEvent.PlexSync]: { action: 'sync-now' | 'retry' };

@@ -4,7 +4,7 @@ import type { QuickIconFill } from '../components/media/quickIconFill.ts';
 import type { ListItemCard } from './toListItemCard.ts';
 
 /**
- * The release and airing choices, as the API applied them: to movies and shows only. Undefined for any other option.
+ * The release and airing choices. Undefined for any other option.
  */
 function matchesRelease(option: string, release: ListItemCard['release'], now: Date): boolean | undefined {
   const at = release?.at;

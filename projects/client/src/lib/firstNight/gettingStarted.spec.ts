@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OverlaySlices } from '../overlay/OverlaySlices.ts';
-import { gettingStartedSteps, isRecentMember } from './gettingStarted.ts';
+import { gettingStartedSteps, isRecentMember, unloggedSteps } from './gettingStarted.ts';
 
 const ids = (count: number, from = 1) => new Set(Array.from({ length: count }, (_, i) => from + i));
 const byId = <T>(count: number, value: T, from = 1) => new Map([...ids(count, from)].map((id) => [id, value]));
@@ -73,5 +73,21 @@ describe('gettingStartedSteps', () => {
 
   it("should link the name ticket to the member's own profile", () => {
     expect(steps()?.find((step) => step.key === 'name')?.href).toBe('/users/jordan');
+  });
+});
+
+describe('unloggedSteps', () => {
+  const list = steps({ network: { following: new Set(['a', 'b', 'c']), followers: new Set() } }, true, { apps: true });
+
+  it('should return every stamped ticket analytics has not heard about', () => {
+    expect(unloggedSteps(list ?? [], {})).toEqual(['name', 'apps', 'follows']);
+  });
+
+  it('should skip tickets already logged', () => {
+    expect(unloggedSteps(list ?? [], { logged: ['name', 'follows'] })).toEqual(['apps']);
+  });
+
+  it('should ignore tickets that are not stamped', () => {
+    expect(unloggedSteps(steps() ?? [], {})).toEqual([]);
   });
 });

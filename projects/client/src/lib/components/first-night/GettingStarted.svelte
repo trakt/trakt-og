@@ -8,7 +8,15 @@
   import ban from '#lib/icons/regular/ban.svg?raw';
   import eye from '#lib/icons/regular/eye.svg?raw';
   import restore from '#lib/icons/regular/arrow-rotate-left.svg?raw';
-import { gettingStartedSteps, isRecentMember, type StartMarks, type StartStep } from '#lib/firstNight/gettingStarted.ts';
+import {
+  gettingStartedSteps,
+  isRecentMember,
+  type StartMarks,
+  type StartStep,
+  unloggedSteps,
+} from '#lib/firstNight/gettingStarted.ts';
+  import { AnalyticsEvent } from '#lib/analytics/AnalyticsEvent.ts';
+  import { useTrack } from '#lib/analytics/useTrack.ts';
   import { pickBookQuote } from '#lib/firstNight/bookQuotes.ts';
   import { savedName } from '#lib/firstNight/savedName.svelte.ts';
   import { wallClosed } from '#lib/firstNight/wallClosed.svelte.ts';
@@ -72,6 +80,37 @@ function open(step: StartStep) {
   if (step.key === 'apps') mark({ apps: true });
   popover?.hidePopover();
 }
+
+  // trakt-web's set and step ids, so both apps' tickets read as one; name and apps are og's own.
+  const SET = 'first-steps';
+  const STEP_ID: Record<StartStep['key'], string> = {
+    name: 'name',
+    pilot: 'watched',
+    watchlist: 'watchlist',
+    ratings: 'rate',
+    apps: 'apps',
+    follows: 'follow',
+  };
+  const trackOpen = useTrack(AnalyticsEvent.GettingStartedOpen).track;
+  const trackStep = useTrack(AnalyticsEvent.GettingStartedStep).track;
+  // Tickets seen unstamped on this page: one stamped later was done here, the rest were found done on arrival.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- the effect's own memory, never read by the page
+  const seenOpen = new Set<StartStep['key']>();
+
+  $effect(() => {
+    if (!steps || !isRecentMember(joinedAt) || marks.hidden) return;
+    for (const step of steps) if (!step.done) seenOpen.add(step.key);
+    const fresh = unloggedSteps(steps, marks);
+    if (fresh.length === 0) return;
+    for (const step of fresh) {
+      trackStep({ set: SET, step: STEP_ID[step], source: seenOpen.has(step) ? 'action' : 'account' });
+    }
+    mark({ logged: [...(marks.logged ?? []), ...fresh] });
+  });
+
+  function toggled(event: ToggleEvent) {
+    if (event.newState === 'open' && steps) trackOpen({ set: SET, done: doneCount, total: steps.length });
+  }
 </script>
 
 <!--
@@ -105,6 +144,7 @@ function open(step: StartStep) {
     size="book"
     arrow
     bind:element={popover}
+    ontoggle={toggled}
   >
     <ol class="book">
       {#each steps as step (step.key)}

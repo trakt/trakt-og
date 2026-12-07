@@ -154,7 +154,7 @@ const smartChips = [
 const initial = {
   name: 'Sci-Fi Club',
   description: 'Picks for the monthly club.',
-  privacy: 'link',
+  privacy: 'public',
   allow_comments: true,
   display_numbers: true,
   sort_by: 'rank',
@@ -471,7 +471,7 @@ const following = [{ slug: 'teodoro_2', name: 'Elsy Murphy (@teodoro_2)' }];
   {:else}
     <NewListDialog bind:open {following} initial={mode === 'unavailable' ? { ...initial, collaborators: [] } : initial}
   editing count={12}
-  shareLink="https://trakt.tv/lists/share/sci-fi-club" collaboratorsUnavailable={mode === 'unavailable'}
+  collaboratorsUnavailable={mode === 'unavailable'}
   onsave={() => open = false} />
   {/if}
 {/if}

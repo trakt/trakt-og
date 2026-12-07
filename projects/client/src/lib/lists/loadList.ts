@@ -59,7 +59,6 @@ export async function loadList({ fetch, locals, params, url, parent, cookies }: 
   });
   const query = { ...initialQuery, hide: fadeHide.hide };
   const shell = { kind: 'personal' as const, query, fadeHide, dividers: readListDividers(cookies), datePreferences };
-  if (profile.isLocked) return { ...shell, list: null };
 
   // A stale token keeps the anonymous answer: the server never refreshes, the browser does.
   const viewerSummary =
@@ -67,6 +66,8 @@ export async function loadList({ fetch, locals, params, url, parent, cookies }: 
       ? await fetchSummary(api({ fetch, token }), { id: params.id, list: params.list })
       : null;
   const summary = viewerSummary?.status === 200 ? viewerSummary : anonymousSummary;
+  // A list the viewer can read opens on a private profile too, so its share link works; any other keeps the lock.
+  if (profile.isLocked && summary?.status !== 200) return { ...shell, list: null };
   if (!summary || [204, 401, 403, 404].includes(summary.status)) signInOrNotFound({ locals, url });
   if (summary.status !== 200) error(502, 'Trakt is having trouble loading this list.');
 
@@ -102,5 +103,6 @@ export async function loadList({ fetch, locals, params, url, parent, cookies }: 
     collaborators,
     smartDraft,
     isCollaborator: !isSelf && collaborators.some(({ slug }) => slug === user?.slug),
+    unlocked: true,
   };
 }

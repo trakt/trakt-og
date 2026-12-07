@@ -94,7 +94,13 @@ afterEach(() => {
 afterAll(() => server.close());
 
 const load = (
-  options: { list?: string; query?: string; token?: string | null; viewer?: { slug: string; isVip: boolean } } = {},
+  options: {
+    list?: string;
+    query?: string;
+    token?: string | null;
+    viewer?: { slug: string; isVip: boolean };
+    locked?: boolean;
+  } = {},
 ) =>
   loadList({
     fetch,
@@ -103,7 +109,7 @@ const load = (
     url: new URL(`https://og.trakt.tv/users/sean/lists/${options.list ?? 'heist-night'}${options.query ?? ''}`),
     parent: () =>
       Promise.resolve({
-        profile,
+        profile: { ...profile, isLocked: options.locked ?? false },
         isSelf: false,
         user: options.viewer
           ? {
@@ -351,6 +357,18 @@ describe('loadList', () => {
     const result = await loaded({ query: '?sort=watched,desc' });
     expect(result.sortInBrowser).toBe(false);
     expect(result.cards).toHaveLength(2);
+  });
+
+  it('should read a public list on a locked profile, so its share link works', async () => {
+    const result = await loaded({ locked: true });
+    expect(result.list.name).toBe('Heist Night');
+    expect(result.cards.map(({ title }) => title)).toEqual(['Heat', 'Ronin']);
+    expect(result.unlocked).toBe(true);
+  });
+
+  it('should keep the lock on a private list of a locked profile', async () => {
+    privacy = 'private';
+    expect(await load({ locked: true })).toMatchObject({ list: null });
   });
 
   it('should redirect an id to the list slug', async () => {

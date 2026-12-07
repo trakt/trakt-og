@@ -13,6 +13,7 @@ describe('dashboardPrefs', () => {
       upcoming_poster: 'show',
       recommendations_type: 'media',
       recommendations_release: 'out_now',
+      social_period: 'week',
       hide_on_deck: false,
       hide_upcoming: false,
       hide_list: false,
@@ -190,6 +191,14 @@ describe('dashboardPrefs', () => {
     expect(dashboardPrefs.read('{"sean":{"recommendations_release":"soon"}}', 'sean').recommendations_release).toBe(
       'out_now',
     );
+  });
+
+  it("should round trip the social feed's period and fall back to Week", () => {
+    const next = dashboardPrefs.write(undefined, 'sean', { ...dashboardPrefs.defaults, social_period: 'today' });
+
+    expect(JSON.parse(next)).toEqual({ sean: { social_period: 'today' } });
+    expect(dashboardPrefs.read(next, 'sean').social_period).toBe('today');
+    expect(dashboardPrefs.read('{"sean":{"social_period":"month"}}', 'sean').social_period).toBe('week');
   });
 
   it('should save to and load from the browser cookie', () => {

@@ -37,6 +37,9 @@ export type DashboardSettings = {
     readonly type: DashboardPrefs['recommendations_type'];
     readonly release: DashboardPrefs['recommendations_release'];
   };
+  readonly socialFeed: {
+    readonly period: DashboardPrefs['social_period'];
+  };
   /** The movable panels and pinned lists, in the viewer's order. */
   readonly order: readonly DashboardSection[];
   /** The parts the viewer hid. Suggested People is cut, so it has no switch here. */

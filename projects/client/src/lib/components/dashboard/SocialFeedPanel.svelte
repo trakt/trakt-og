@@ -1,7 +1,7 @@
 <script lang="ts">
   import { trackDrilldowns } from '#lib/analytics/trackDrilldowns.ts';
   import { resolve } from '$app/paths';
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { browser } from '$app/env';
   import { isApiUnavailable } from '#lib/api/isApiUnavailable.ts';
   import { logHidden } from '#lib/api/logHidden.ts';
@@ -53,9 +53,13 @@ import {
     username: string;
     /** Welcome mode: following nobody offers the team to follow instead of a link. */
   welcome?: boolean;
+    /** The saved period, shown first. */
+    period?: SocialPeriod;
+    /** Saves a picked period. */
+    onperiod?: (period: SocialPeriod) => void;
   }
 
-  const { circle, username, welcome = false }: Props = $props();
+  const { circle, username, welcome = false, period: savedPeriod = 'week', onperiod }: Props = $props();
   const { feed, datePreferences } = $derived(circle);
 
   const PERIODS: Readonly<Record<SocialPeriod, string>> = { today: 'Today', yesterday: 'Yesterday', week: 'Week' };
@@ -74,7 +78,7 @@ const PEOPLE: BandWords = { rest: (count) => `${count} ${count === 1 ? 'person' 
   const ROWS_PER_PAGE = 2;
   const MAX_PAGES = 7;
 
-  let period = $state<SocialPeriod>('today');
+  let period = $derived<SocialPeriod>(savedPeriod);
   let view = $state<SocialView>('title');
   let fetching = $state<SocialPeriod | null>(null);
   // The grid's width, so a smaller tablet's four columns get whole rows.
@@ -88,6 +92,11 @@ const PEOPLE: BandWords = { rest: (count) => `${count} ${count === 1 ? 'person' 
 
   function pick(next: SocialPeriod) {
     period = next;
+    onperiod?.(next);
+    show(next);
+  }
+
+  function show(next: SocialPeriod) {
     failed = null;
     if (next === 'today' || circle.loaded[next]) return;
 
@@ -110,6 +119,11 @@ function changePages(pages: number) {
     });
   });
 
+  // A saved past period loads once the feed shows the viewer follows anyone.
+  onMount(() => {
+    feed.then(({ follows }) => follows && show(period)).catch(() => {});
+  });
+
   /** Who's watching now, in a period that runs up to now, for the counts and the band. */
   const playing = $derived(period === 'yesterday' ? [] : circle.tiles);
 const boardOf = (items: readonly SocialItem[] | undefined) =>
@@ -129,8 +143,8 @@ const boardOf = (items: readonly SocialItem[] | undefined) =>
   (by title, person or time) to pick, and a poster grid of the period with the viewer's own quick icons, so each title
   shows where they stand and can be marked or listed from here. By title, members take turns, and past two a
   member's other titles fold into one poster that opens their history. A Most Active panel follows with a band of who
-  did the most. It reads from the page's `SocialCircle`: its feed brings today, and the other periods load when
-  they're picked. Until a period lands, shimmering cards hold its place. Who's watching now joins the counts and the
+  did the most. It opens on the viewer's saved period. It reads from the page's `SocialCircle`: its feed brings today,
+  and the other periods load when they're picked or saved. Until a period lands, shimmering cards hold its place. Who's watching now joins the counts and the
   band for a period that runs up to now.
 -->
 <!-- Hrefs point at OG routes og hasn't built yet, and resolve() only takes routes that exist. -->
@@ -269,7 +283,7 @@ const boardOf = (items: readonly SocialItem[] | undefined) =>
 
         {#if failed === period}
           <div class="notice">
-  <LoadFailed what={PERIODS[period]} onretry={() => pick(period)} />
+  <LoadFailed what={PERIODS[period]} onretry={() => show(period)} />
 </div>
         {:else if board && board.cards.length === 0}
           <div class="notice">

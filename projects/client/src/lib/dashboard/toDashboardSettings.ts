@@ -78,6 +78,7 @@ export function toDashboardSettings({
     },
     watchlist: { sort: prefs.watchlist_sort, hide: prefs.watchlist_hide },
     recommendations: { type: prefs.recommendations_type, release: prefs.recommendations_release },
+    socialFeed: { period: prefs.social_period },
     ...dashboardPrefs.layoutOf(prefs),
   };
 }

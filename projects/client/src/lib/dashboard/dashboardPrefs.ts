@@ -93,6 +93,8 @@ const prefsSchema = z
     recommendations_type: z.enum(['media', 'show', 'movie']).catch('media'),
     /** og's own: out now or coming soon, picked from its Release dropdown. */
     recommendations_release: z.enum(['out_now', 'coming_soon']).catch('out_now'),
+    /** og's own: the period picked on the Social Feed panel. OG opened on today; og opens on the week. */
+    social_period: z.enum(['today', 'yesterday', 'week']).catch('week'),
     hide_on_deck: z.boolean().catch(false),
     hide_upcoming: z.boolean().catch(false),
     hide_list: z.boolean().catch(false),

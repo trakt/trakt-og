@@ -32,15 +32,21 @@ const listCover = $derived(typeof page.data.listCover === 'string' ? page.data.l
 // Your own check-in or scrobble shows the moment it starts or ends, from the header's shared copy.
 const watching = $derived(data.isSelf ? viewerWatching.latest(data.watching) : data.watching);
 
+// A list the viewer can read opens on a private profile, so its share link works without a follow. Its header is
+// OG's share-link one: the slim frame, not the private notice, and never what they're watching.
+const unlocked = $derived(data.profile.isLocked && page.data.unlocked === true);
+const locked = $derived(data.profile.isLocked && !unlocked);
+const profile = $derived(unlocked ? { ...data.profile, isLocked: false } : data.profile);
+
 const tabs = $derived(profileTabs({ slug: data.profile.slug, pathname: page.url.pathname, isSelf: data.isSelf }));
 </script>
 
-{#if data.profile.isLocked}<SeoHead {...toLockedProfileSeo(data.profile)} />{/if}
+{#if locked}<SeoHead {...toLockedProfileSeo(data.profile)} />{/if}
 
-{#if !listComments || data.profile.isLocked}
+{#if !listComments || locked}
 <ProfileFrame
-  user={data.profile}
-  {watching}
+  user={profile}
+  watching={unlocked ? null : watching}
   {tabs}
   large={page.route.id === '/users/[id]'}
   isSelf={data.isSelf}
@@ -52,6 +58,6 @@ const tabs = $derived(profileTabs({ slug: data.profile.slug, pathname: page.url.
 />
 {/if}
 
-{#if !data.profile.isLocked}
+{#if !locked}
   {@render children()}
 {/if}

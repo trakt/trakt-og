@@ -139,8 +139,16 @@ describe('loadPersonalListComments', () => {
       location: '/users/sean/lists/heist-night/comments?sort_by=replies',
     });
   });
-  it('should render nothing for a locked profile', async () => {
-    expect(await load({ locked: true })).toMatchObject({ comments: [], itemCount: 0 });
+  it('should read a public list on a locked profile, so its share link works', async () => {
+    const result = await load({ locked: true });
+    expect(result).toMatchObject({ list: { title: 'Heist Night' }, unlocked: true });
+    expect(result.comments.map(({ id }) => id)).toEqual([1, 2]);
+  });
+  it('should render nothing for a private list on a locked profile', async () => {
+    privacy = 'private';
+    const result = await load({ locked: true, token: 'other' });
+    expect(result).toMatchObject({ comments: [], itemCount: 0 });
+    expect(result).not.toHaveProperty('unlocked');
   });
   it('should report upstream failures', async () => {
     server.use(http.get(`${API}/users/sean/lists/:list/comments/:sort`, () => new HttpResponse(null, { status: 500 })));

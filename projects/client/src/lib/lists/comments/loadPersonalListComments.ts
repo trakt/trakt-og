@@ -47,10 +47,6 @@ export async function loadPersonalListComments({ fetch, parent, locals, params, 
     comments(null),
     parent(),
   ]);
-  // The profile frame shows the locked notice instead of the page.
-  if (profile.isLocked) {
-    return { sort: query.sort, list: lockedTarget(profile, params.list), ...emptyListComments(query) };
-  }
 
   // A stale token keeps the anonymous answer: the server never refreshes, the browser does.
   const [viewerSummary, viewerComments] =
@@ -58,6 +54,10 @@ export async function loadPersonalListComments({ fetch, parent, locals, params, 
       ? await Promise.all([summary(locals.token), comments(locals.token)])
       : [null, null];
   const found = viewerSummary?.status === 200 ? viewerSummary : anonymousSummary;
+  // A list the viewer can read opens on a private profile too; any other shows the profile frame's locked notice.
+  if (profile.isLocked && found?.status !== 200) {
+    return { sort: query.sort, list: lockedTarget(profile, params.list), ...emptyListComments(query) };
+  }
   if (!found || [204, 401, 403, 404].includes(found.status)) error(404, 'Page Not Found');
   if (found.status !== 200) error(502, 'Trakt is having trouble loading this list.');
 
@@ -66,5 +66,5 @@ export async function loadPersonalListComments({ fetch, parent, locals, params, 
   if (params.list !== found.body.ids.slug) redirect(301, `${list.href}/comments${url.search}`);
 
   const response = viewerSummary?.status === 200 && viewerComments ? viewerComments : anonymousComments;
-  return { sort: query.sort, list, ...readListComments({ response, query }) };
+  return { sort: query.sort, list, ...readListComments({ response, query }), unlocked: true };
 }

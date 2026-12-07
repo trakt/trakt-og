@@ -34,8 +34,6 @@ interface Props {
   posters?: readonly string[];
   /** Items on the list, as a tag in the header. */
   count?: number;
-  /** A list saved as Link: its private URL, for the Copy share link button. */
-  shareLink?: string;
   fieldErrors?: Readonly<Record<string, readonly string[]>>;
   followingError?: boolean;
   /** The client ID may not call the collaborator routes, so the field is left out. */
@@ -59,7 +57,6 @@ let {
   title,
   posters = [],
   count,
-  shareLink,
   fieldErrors = {},
 }: Props = $props();
 const id = $props.id();
@@ -116,7 +113,7 @@ const { track: trackVipUpsell } = useTrack(AnalyticsEvent.VipUpsell);
         disabled={busy}></textarea>
     </div>
     <ListSettingsRow bind:privacy={draft.privacy} bind:allowComments={draft.allow_comments}
-      bind:displayNumbers={draft.display_numbers} {shareLink} disabled={busy} />
+      bind:displayNumbers={draft.display_numbers} disabled={busy} />
     <ListSortField bind:by={draft.sort_by} bind:how={draft.sort_how} disabled={busy} />
     {#if !collaboratorsUnavailable}
     <div class="collaborators">

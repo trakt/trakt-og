@@ -1,11 +1,10 @@
 <!--
   One choice from a few, as a labelled full-width dropdown: a list's privacy, comments on or off. Its trigger shows the
   picked option's icon and label, or a muted `placeholder` before anything's picked (a report's reason); the menu marks
-  it in red with a check, like every og dropdown. `aside` sits at the label's far end.
+  it in red with a check, like every og dropdown.
     <ChoiceDropdown label="Comments" options={[{ value: true, label: 'Allow' }, { value: false, label: 'Off' }]} bind:value />
 -->
 <script lang="ts" generics="T extends string | boolean">
-import type { Snippet } from 'svelte';
 import Dropdown from '#lib/components/dropdown/Dropdown.svelte';
 import Icon from '#lib/icons/Icon.svelte';
 import FieldLabel from './FieldLabel.svelte';
@@ -17,17 +16,15 @@ interface Props {
   disabled?: boolean;
   /** Shown muted in the trigger while `value` matches no option. */
   placeholder?: string;
-  /** At the label's far end: the privacy's share link. */
-  aside?: Snippet;
 }
 
-let { label, options, value = $bindable(), disabled = false, placeholder, aside }: Props = $props();
+let { label, options, value = $bindable(), disabled = false, placeholder }: Props = $props();
 const id = $props.id();
 const picked = $derived(options.find((option) => option.value === value));
 </script>
 
 <div class="choice-dropdown" role="group" aria-labelledby="{id}-label" inert={disabled}>
-  <FieldLabel text={label} id="{id}-label" {aside} />
+  <FieldLabel text={label} id="{id}-label" />
   <Dropdown block>
     {#snippet trigger()}
       {#if picked}

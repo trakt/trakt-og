@@ -914,8 +914,8 @@ const draggable = $derived(
             {:else}
             {#if actions.edit && data.kind !== 'personal'}{@render action('Edit', pencil, 'edit', undefined, owner ? editBuiltIn : undefined)}{:else if actions.edit}<Tooltip text="Edit">{#snippet trigger(tooltip)}<button type="button" class="action edit" aria-label="Edit" {...tooltip} onclick={() => { editing = true; }}><Icon svg={pencil} /></button>{/snippet}</Tooltip>{/if}
             {#if actions.delete}<span class="delete" style:--confirm-icon-size="var(--font-size-list-row-action)"><ManageConfirm name="delete" svg={deleteIcon} label="Delete" yes="Yes, delete it!" warning={deleteWarning} disabled={deleting} onconfirm={removeList}>Delete this list?</ManageConfirm></span>{/if}
-            <span class="share"><ShareButton url={actions.shareUrl} title={list.name} large={false}
-              tracking={{ source: 'user-list' }} /></span>
+            {#if actions.shareUrl}<span class="share"><ShareButton url={actions.shareUrl} title={list.name} large={false}
+              tracking={{ source: 'user-list' }} /></span>{/if}
             {#if pin && data.user}<PinListButton viewer={data.user.slug} {pin} labelled />{/if}
             {#if actions.leave}{@render action('Stop collaborating on this list', userXmark, 'leave', 'Leave', leave)}{/if}
             {/if}

@@ -28,6 +28,16 @@ describe('listRowActions', () => {
     });
   });
 
+  it('should leave share off a private list, but keep it on a Link list', () => {
+    const owner = { slug: 'owner' };
+    const shared = (fields: Partial<UserListRow>) =>
+      icons(listRowActions({ row: row(fields), viewer: owner, isCollaborator: false, origin })).includes('shareUrl');
+    expect(shared({ pills: ['Private'] })).toBe(false);
+    expect(shared({ kind: 'smart', id: null, pills: ['Smart', 'Private'] })).toBe(false);
+    expect(shared({ pills: ['Private'], shareLink: true })).toBe(true);
+    expect(shared({ pills: ['Following'] })).toBe(true);
+  });
+
   it("should give a smart list's owner edit, delete and share, and no progress", () => {
     const smart = row({ kind: 'smart', id: null, href: '/users/owner/smart-lists/hbo' });
     const actions = listRowActions({ row: smart, viewer: { slug: 'owner' }, isCollaborator: false, origin });

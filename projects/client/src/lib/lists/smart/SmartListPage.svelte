@@ -145,8 +145,8 @@ async function remove() {
               warning="This can't be undone!" disabled={busy} onconfirm={remove}>Delete this smart list?</ManageConfirm>
           </span>
         {/if}
-        <span class="share"><ShareButton url={page.url.href} title={list.name} large={false}
-          tracking={{ source: 'user-list' }} /></span>
+        {#if list.privacy !== 'private'}<span class="share"><ShareButton url={page.url.href} title={list.name} large={false}
+          tracking={{ source: 'user-list' }} /></span>{/if}
         {#if pin && data.user}<PinListButton viewer={data.user.slug} {pin} labelled />{/if}
         {#if data.chartHref}
           {@const label = `Open on ${smartListSourceLabel(list.source)}`}

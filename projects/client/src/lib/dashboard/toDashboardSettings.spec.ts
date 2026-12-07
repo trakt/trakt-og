@@ -19,6 +19,7 @@ describe('toDashboardSettings', () => {
       },
       schedule: { filter: 'shows-movies', movies: 'all', startDay: 'today', poster: 'show' },
       recommendations: { type: 'media', release: 'out_now' },
+      socialFeed: { period: 'week' },
       order: [
         'upNext',
         'schedule',
@@ -112,6 +113,12 @@ describe('toDashboardSettings', () => {
     const prefs = { ...dashboardPrefs.defaults, recommendations_release: 'coming_soon' } as const;
 
     expect(toDashboardSettings({ settings: null, prefs }).recommendations.release).toBe('coming_soon');
+  });
+
+  it("should take the social feed's period from the prefs", () => {
+    const prefs = { ...dashboardPrefs.defaults, social_period: 'yesterday' } as const;
+
+    expect(toDashboardSettings({ settings: null, prefs }).socialFeed.period).toBe('yesterday');
   });
 
   it('should hide every section for every member', () => {

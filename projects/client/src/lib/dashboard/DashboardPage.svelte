@@ -338,7 +338,8 @@ let customizing = $state(false);
   {:else if panel === 'hotInNetwork' && social}
     <HotInNetworkPanel circle={social} />
   {:else if panel === 'socialFeed' && social}
-    <SocialFeedPanel circle={social} {username} {welcome} />
+    <SocialFeedPanel circle={social} {username} {welcome} period={data.dashboard.socialFeed.period}
+      onperiod={(period) => dashboardPrefs.save(username, { ...dashboardPrefs.load(username), social_period: period })} />
   {:else if panel === 'recommendations' && panels.recommendations}
     <RecommendationsPanel recommendations={panels.recommendations} type={data.dashboard.recommendations.type}
     release={data.dashboard.recommendations.release}

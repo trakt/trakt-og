@@ -207,6 +207,7 @@ const socialRowsFor = (period: Exclude<SocialSpan, 'today'>) =>
   const socials = $derived([
     { label: 'Nobody watching now: Slow Horses featured, 5 of the 8 people you follow', feed: social, live: 0 },
     { label: 'Following 120: too small a share to feature, standouts only', feed: social, live: 0, following: 120 },
+    { label: 'Today saved as the period', feed: social, live: 0, period: 'today' as const },
     { label: 'One watching now', feed: social, live: 1 },
     { label: 'Three watching now', feed: social, live: 3 },
     { label: 'Seven watching now', feed: social, live: 7 },
@@ -454,13 +455,13 @@ const reasonsAfter = (result: (typeof recommendationsFixture)[number]['why'] | n
 </Specimen>
 
 <Specimen title="Social Feed" bleed
-  note="Three panels that move and hide on their own, sharing one feed. Watching Now is its own panel while anyone is, with the pulsing live dot as its mark: three cards, and More adds a row. Hover a count for what it counts, and a face for their name. By title, Kristin's titles past two fold into one poster that opens her history. Hot in Your Network is a panel of its own, with a slowly flickering flame as its mark, with a period from today to a month (the week by default): it features the title the most people you follow are on, once it's 5 or more people and 5% of who you follow; rest the mouse on its banner for who did what. Up to three story cards of 3 or more follow, each with its reason's tag and band. Under each poster: what they did and when. A tag over its bottom-left corner says what stands out: a premiere or finale, a rating of 9 or 10, a binge of 3 or more episodes, or several friends. Rest the mouse on a poster for who did what; what each one watched links to their history for the period.">
+  note="Three panels that move and hide on their own, sharing one feed. Watching Now is its own panel while anyone is, with the pulsing live dot as its mark: three cards, and More adds a row. Hover a count for what it counts, and a face for their name. By title, Kristin's titles past two fold into one poster that opens her history. Hot in Your Network is a panel of its own, with a slowly flickering flame as its mark, with a period from today to a month (the week by default): it features the title the most people you follow are on, once it's 5 or more people and 5% of who you follow; rest the mouse on its banner for who did what. Up to three story cards of 3 or more follow, each with its reason's tag and band. Under each poster: what they did and when. A tag over its bottom-left corner says what stands out: a premiere or finale, a rating of 9 or 10, a binge of 3 or more episodes, or several friends. Rest the mouse on a poster for who did what; what each one watched links to their history for the period. The Social Feed opens on the week; its Period pick is saved to this browser and comes back on the next visit.">
   <div class="states">
-    {#each socials as { label, circle, welcome } (label)}
+    {#each socials as { label, circle, welcome, period } (label)}
       <Variant label={label}>
         <WatchingNowPanel {circle} />
         <HotInNetworkPanel {circle} />
-        <SocialFeedPanel {circle} username="me" welcome={welcome} />
+        <SocialFeedPanel {circle} username="me" welcome={welcome} {period} />
       </Variant>
     {/each}
   </div>

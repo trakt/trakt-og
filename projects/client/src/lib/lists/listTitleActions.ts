@@ -1,3 +1,4 @@
+import { isPrivateList } from './isPrivateList.ts';
 import { listProgressHref } from './listProgressHref.ts';
 import type { ListView } from './toListView.ts';
 
@@ -13,11 +14,12 @@ export interface ListTitleActions {
   readonly manage?: TitleAction;
   /** Signed in: shows progress, or franchises on a movies-only list. */
   readonly progressHref?: string;
-  readonly shareUrl: string;
+  /** Left out on a private list: no one else could open the link. */
+  readonly shareUrl?: string;
 }
 
 type ListTitleActionsParams = {
-  list: Pick<ListView, 'id' | 'kind' | 'ownerSlug' | 'href'> & { readonly itemCount?: number };
+  list: Pick<ListView, 'id' | 'kind' | 'ownerSlug' | 'href' | 'pills' | 'shareLink'> & { readonly itemCount?: number };
   viewer: { readonly slug: string } | null;
   isCollaborator: boolean;
   /** og's origin, for the share URL. */
@@ -28,7 +30,7 @@ type ListTitleActionsParams = {
 
 /**
  * Which title row icons the viewer gets: the owner's edit and (personal lists only)
- * delete, a collaborator's "Stop collaborating", share, Manage for whoever can manage, and Progress (its franchises
+ * delete, a collaborator's "Stop collaborating", share (not on a private list), Manage for whoever can manage, and Progress (its franchises
  * when it's movies only). OG's Copy for everyone else is cut: og doesn't clone other people's lists. Leave is wired;
  * edit/delete/manage remain unimplemented. Subscribe is cut. Lists can't be reported.
  */
@@ -51,6 +53,6 @@ export function listTitleActions({
     ...(collaborator && { leave: {} }),
     ...((owner || collaborator) && { manage: {} }),
     ...(progressHref && { progressHref }),
-    shareUrl: `${origin}${list.href}`,
+    ...(!isPrivateList(list) && { shareUrl: `${origin}${list.href}` }),
   };
 }

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { listTitleActions } from './listTitleActions.ts';
 
-const list = { id: 7, kind: 'personal', ownerSlug: 'sean', href: '/users/sean/lists/heist' } as const;
+const list = {
+  id: 7,
+  kind: 'personal',
+  ownerSlug: 'sean',
+  href: '/users/sean/lists/heist',
+  pills: [],
+  shareLink: false,
+} as const;
 const origin = 'https://og.trakt.tv';
 const keys = (actions: object) => Object.keys(actions).sort();
 
@@ -10,6 +17,14 @@ describe('listTitleActions', () => {
     const actions = listTitleActions({ list, viewer: null, isCollaborator: false, origin });
     expect(keys(actions)).toEqual(['shareUrl']);
     expect(actions.shareUrl).toBe('https://og.trakt.tv/users/sean/lists/heist');
+  });
+
+  it('should leave share off a private list, but keep it on a Link list', () => {
+    const viewer = { slug: 'sean' };
+    const own = (fields: { pills: readonly string[]; shareLink: boolean }) =>
+      listTitleActions({ list: { ...list, ...fields }, viewer, isCollaborator: false, origin });
+    expect(own({ pills: ['Private'], shareLink: false }).shareUrl).toBeUndefined();
+    expect(own({ pills: ['Private'], shareLink: true }).shareUrl).toBe('https://og.trakt.tv/users/sean/lists/heist');
   });
 
   it('should give the owner edit, delete and manage', () => {

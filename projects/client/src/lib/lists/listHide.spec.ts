@@ -98,8 +98,11 @@ describe('listCardHidden', () => {
       expect(hidden({ hide: ['airing'], item: show('ended') })).toBe(false);
     });
 
-    it('should keep seasons, episodes and people, which have no release facts', () => {
-      expect(hidden({ hide: ['unreleased', 'noreleasedate'], item: card({ type: 'season' }) })).toBe(false);
+    it('should hide an unaired episode, and keep people, which have no release facts', () => {
+      const episode = card({ type: 'episode', release: { at: '2027-05-15T19:00:00.000Z', status: null } });
+      expect(hidden({ hide: ['unreleased'], item: episode })).toBe(true);
+      expect(hidden({ hide: ['ended', 'airing'], item: episode })).toBe(false);
+      expect(hidden({ hide: ['unreleased', 'noreleasedate'], item: card({ type: 'person' }) })).toBe(false);
     });
   });
 });

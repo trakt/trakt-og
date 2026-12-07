@@ -75,6 +75,23 @@ describe('toListItemCard', () => {
     expect(card(movieRow, 'percentage').rating).toBe(8.19);
   });
 
+  it('should give a season and an episode the release facts the release hides read', () => {
+    const firstAired = '2027-05-15T19:00:00.000Z';
+    const [season, episode] = listItemRowsSchema.parse([
+      { type: 'season', show, season: { number: 3, ids: { trakt: 7 }, first_aired: firstAired }, ...listed },
+      {
+        type: 'episode',
+        show,
+        episode: { season: 71, number: 1, ids: { trakt: 8 }, first_aired: firstAired },
+        ...listed,
+      },
+    ]) as ListItemRow[];
+
+    expect(card(season, 'rank').release).toEqual({ at: firstAired, status: null });
+    expect(card(episode, 'rank').release).toEqual({ at: firstAired, status: null });
+    expect(card(episodeRow, 'rank').release).toEqual({ at: null, status: null });
+  });
+
   it('should put the show first on a season, then the sorted line', () => {
     expect(card(seasonRow, 'runtime')).toMatchObject({
       title: 'Season 2',

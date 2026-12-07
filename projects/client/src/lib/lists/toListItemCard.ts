@@ -42,7 +42,7 @@ export interface ListItemCard {
   readonly lines: readonly [ListCardLine, ListCardLine];
   /** The owner's notes on the item, markdown with emoji. */
   readonly notes?: string;
-  /** A movie's or show's release date and status, which the release and airing hides read. */
+  /** The release date and status the release and airing hides read: a season or episode has no status. */
   readonly release?: { readonly at: string | null; readonly status: string | null };
   /** Minutes the stats bar counts for it: a show or season sums its aired episodes. */
   readonly listRuntime: number;
@@ -228,6 +228,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         }),
         rating: rated(season.rating, season.first_aired),
         released: known(season.first_aired),
+        release: { at: season.first_aired ?? null, status: null },
         airedEpisodes: season.aired_episodes ?? undefined,
         seasonOf: { show: show.ids.trakt, number: season.number },
         noteTitle: { title: `${show.title}: ${name}`, fanart: fanart('show', show.ids.trakt) },
@@ -261,6 +262,7 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
         image: mediaImage({ type: 'show', id: show.ids.trakt, slot: 'poster', size: 'thumb' }),
         rating: rated(episode.rating, episode.first_aired),
         released: known(episode.first_aired),
+        release: { at: episode.first_aired ?? null, status: null },
         runtime: episode.runtime ?? show.runtime ?? undefined,
         seasonOf: { show: show.ids.trakt, number: episode.season, episode: episode.number },
         noteTitle: {

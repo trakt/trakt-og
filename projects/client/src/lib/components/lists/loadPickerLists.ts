@@ -43,9 +43,22 @@ async function membership(fetch: typeof globalThis.fetch, target: ListTarget) {
   return { ids: new Set(z.array(z.number()).parse(await response.json())), watchlisted: undefined };
 }
 
-/** Fresh own and collaborative lists, and this item's membership, when the picker opens. */
-export async function loadPickerLists({ fetch, target }: { fetch: typeof globalThis.fetch; target: ListTarget }) {
-  const [lists, selected] = await Promise.all([loadListCatalog(fetch), membership(fetch, target)]);
+type KnownMembership = { ids: ReadonlySet<number>; watchlisted?: boolean };
+
+/**
+ * Fresh own and collaborative lists, and this item's membership, when the picker opens. Membership the overlay already
+ * holds skips its own reads.
+ */
+export async function loadPickerLists({
+  fetch,
+  target,
+  known,
+}: {
+  fetch: typeof globalThis.fetch;
+  target: ListTarget;
+  known?: KnownMembership;
+}) {
+  const [lists, selected] = await Promise.all([loadListCatalog(fetch), known ?? membership(fetch, target)]);
   return {
     lists: lists.map((list) => ({ ...list, selected: selected.ids.has(list.id) })),
     watchlisted: selected.watchlisted,

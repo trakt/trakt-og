@@ -1,8 +1,13 @@
+import type { LastActivitiesResponse } from '@trakt/api';
 import type { ReadLastActivities } from '../activity/createLastActivities.ts';
 import type { SliceName, SliceRecord } from './overlayStorage.ts';
 import { SLICE_NAMES } from './sliceNames.ts';
 import { type ApiGet, sliceSources } from './sliceSources.ts';
 import { staleSlices } from './staleSlices.ts';
+
+/** The key a slice is fetched at, from one `last_activities` read. */
+export const activityOf = (name: SliceName, activities: LastActivitiesResponse) =>
+  sliceSources[name].activity(activities);
 
 type CheckActivitiesParams = {
   get: ApiGet;

@@ -12,6 +12,7 @@ import type { ListDraft } from '#lib/components/lists/ListDraft.ts';
 import { listCatalog } from '#lib/components/lists/listCatalog.svelte.ts';
 import { toast } from '#lib/components/toast/toast.svelte.ts';
 import { overlay } from '#lib/overlay/overlay.ts';
+import { withListLabel } from '#lib/overlay/listMembership.ts';
 import { viewerFetch } from '../../auth/viewerFetch.ts';
 interface Props {
   id: number | null;
@@ -91,7 +92,8 @@ async function save(draft: ListDraft) {
     const wasOpen = open;
     open = false;
     if (wasOpen) close();
-    void overlay.refresh();
+    overlay.patch('listMembership', (data) => withListLabel(data, { id: result.list.ids.trakt, name: result.list.name }));
+    void overlay.acceptOwnWrite('listMembership');
     if (wasOpen && onsaved) await onsaved(result.list.ids.slug ?? String(result.list.ids.trakt));
     else await invalidateAll();
   } catch (cause) {

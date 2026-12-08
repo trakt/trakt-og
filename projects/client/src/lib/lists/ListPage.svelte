@@ -282,14 +282,18 @@ const ownList = $derived(data.kind !== 'official' && data.user?.slug === data.pr
 let editing = $state(false);
 let deleting = $state(false);
 let personalCount = $state<number>();
+const ownListCount = $derived.by(() => {
+  const membership = overlay.slices().listMembership;
+  return membership && [...membership.lists.values()].filter((list) => !list.collaboration).length;
+});
 const limit = $derived(page.data.settings?.limits?.list?.count);
 const deleteWarning = $derived(
-  limit !== undefined && (personalCount ?? 0) > limit
+  limit !== undefined && (ownListCount ?? personalCount ?? 0) > limit
     ? `You're over the ${limit} list limit. You won't be able to re-create this list if you delete it.`
     : "This can't be undone!",
 );
   $effect(() => {
-    if (!actions?.delete) return;
+    if (!actions?.delete || ownListCount !== undefined || !overlay.failed().includes('listMembership')) return;
   api({ fetch: viewerFetch() }).users.lists.personal({
     params: { id: 'me' },
     query: { limit: 1 },
@@ -311,7 +315,7 @@ const deleteWarning = $derived(
     });
     deleting = false;
     if (ok) {
-      void overlay.refresh();
+      void overlay.acceptOwnWrite('listMembership');
       await goto(resolve('/users/[id]/lists', { id: data.list.ownerSlug }));
     }
   }

@@ -1,3 +1,4 @@
+import type { LastActivitiesResponse } from '@trakt/api';
 import { createLastActivities, type ReadLastActivities } from '../activity/createLastActivities.ts';
 import type { CollectedItem } from './CollectedItem.ts';
 import { collectedDetails } from './collectedDetails.ts';
@@ -64,6 +65,8 @@ type CreateOverlayParams = {
   storage: OverlayStorage;
   /** The shared `last_activities` reader; by default one of its own over `get`. */
   activities?: ReadLastActivities;
+  /** Drops the shared reader's recent answer, so the next read sees what a write just changed. */
+  forgetActivities?: () => void;
   /** Runs on every optimistic write, so reads kept elsewhere can let go of what it changes. */
   onWrite?: () => void;
   now?: () => number;
@@ -71,6 +74,8 @@ type CreateOverlayParams = {
 
 // The visibility recheck runs at most this often.
 const RECHECK_MS = 60_000;
+// An own write is taken as the only change since the last check for this long; after that the slice is refetched.
+const OWN_WRITE_MS = 5 * 60_000;
 
 const loadChecker = () => import('./checkActivities.ts');
 
@@ -277,9 +282,20 @@ export function createOverlay({
   get,
   storage,
   now = Date.now,
-  activities = createLastActivities({ get, now }).read,
+  activities,
+  forgetActivities,
   onWrite = () => {},
 }: CreateOverlayParams) {
+  const shared = activities ? null : createLastActivities({ get, now });
+  const readShared = activities ?? shared?.read ?? (() => Promise.resolve(null));
+  const forgetShared = forgetActivities ?? shared?.forget ?? (() => {});
+  // The newest `last_activities` any check read, to tell a change our own write made from one made elsewhere.
+  let seen: LastActivitiesResponse | null = null;
+  const readActivities: ReadLastActivities = async () => {
+    const latest = await readShared();
+    if (latest) seen = latest;
+    return latest;
+  };
   let slices = $state.raw<Partial<OverlaySlices>>({});
   let user: string | null = null;
   // The `last_activities` key each in-memory slice was fetched at.
@@ -324,7 +340,7 @@ export function createOverlay({
 
     await loaded.checkActivities({
       get,
-      activities,
+      activities: readActivities,
       known: () => known,
       isCurrent: () => user === forUser,
       onSlice: (record) => saveSlice(forUser, record),
@@ -345,6 +361,7 @@ export function createOverlay({
   };
 
   const forget = () => {
+    seen = null;
     slices = {};
     known = {};
     failed = [];
@@ -393,6 +410,36 @@ export function createOverlay({
     /** The dashboard's library strip must count episodes from the cache: /users/me/stats reports zero. */
     collectionCounts: () => collectedCounts(slices),
     refresh,
+
+    /**
+     * Call after an own write that already patched `name`'s slice: the slice's `last_activities` key moved because of
+     * it, so it adopts the new key instead of refetching every row. It refetches anyway when the slice wasn't
+     * loaded, or when the key had already moved at the last check or the last check is over 5 minutes old, since
+     * the move may then include another device's change. Other slices refresh as usual.
+     */
+    acceptOwnWrite: async (name: SliceName): Promise<void> => {
+      if (!user) return;
+      const forUser = user;
+      const before = seen;
+      const loaded = await preloadChecker().catch(() => null);
+      const trusted =
+        loaded &&
+        before &&
+        slices[name] !== undefined &&
+        known[name] === loaded.activityOf(name, before) &&
+        now() - checkedAt < OWN_WRITE_MS;
+      forgetShared();
+      if (trusted) {
+        const fresh = await readActivities();
+        if (user !== forUser) return;
+        if (fresh) {
+          const activity = loaded.activityOf(name, fresh);
+          known = { ...known, [name]: activity };
+          await storage.save(forUser, { name, activity, data: slices[name] });
+        }
+      }
+      return refresh();
+    },
 
     /**
      * Reset Browser Data: deletes every cached record and refetches the signed-in user's slices, even

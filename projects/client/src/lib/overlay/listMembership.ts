@@ -71,6 +71,12 @@ export function withItemLists(
   return { ...data, [type]: map, lists: new Map(lists.map((list) => [list.id, list])) };
 }
 
+/** A list just saved: a new one joins `lists`, an existing one takes its new name and keeps its place. */
+export function withListLabel(data: Membership, { id, name }: { id: number; name: string }): Membership {
+  const collaboration = data.lists.get(id)?.collaboration ?? false;
+  return { ...data, lists: new Map([...data.lists, [id, { id, name, collaboration }]]) };
+}
+
 /** A deleted list leaves every item it held. */
 export function withoutList(data: Membership, listId: number): Membership {
   const next = { ...data, lists: new Map(data.lists) };

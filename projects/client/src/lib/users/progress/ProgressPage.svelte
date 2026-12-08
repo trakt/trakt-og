@@ -32,6 +32,8 @@ let cached: { slug: string; items: readonly ProgressItem[]; at: number } | null 
   import type { loadProgress } from './loadProgress.ts';
   import ProgressList from './ProgressList.svelte';
   import { toProgressItems } from './toProgressItems.ts';
+  import { createRefreshSoon } from '#lib/overlay/createRefreshSoon.ts';
+  import { sameContent } from './sameContent.ts';
 
 type Props = {
   data: Awaited<ReturnType<typeof loadProgress>> & { profile: ProfileUser; user: HeaderUser | null };
@@ -91,16 +93,19 @@ type Props = {
 // request shares.
 if (browser && !fresh) void readProgress();
 
+  const readProgressSoon = createRefreshSoon(readProgress);
+
   // A watch, rewatch or drop saved anywhere patches these slices: read the progress again, once it's first in. A slice
-  // arriving late isn't a change, and one that never arrives (its read failed) doesn't hold the others back.
+  // arriving late isn't a change, and one that never arrives (its read failed) doesn't hold the others back. A burst
+  // reads once, and the refresh that confirms an optimistic patch holds the same content, so it reads nothing.
   let seen: readonly unknown[] | null = null;
   $effect(() => {
     const marks = [slices.watchedShows, slices.rewatching, slices.dropped];
     untrack(() => {
       if (nitro === null) return;
-      const changed = seen !== null && marks.some((mark, index) => seen?.[index] !== undefined && mark !== seen?.[index]);
+      const changed = seen !== null && marks.some((mark, index) => seen?.[index] !== undefined && !sameContent(mark, seen?.[index]));
       seen = marks;
-      if (changed) void readProgress();
+      if (changed) readProgressSoon();
     });
   });
 

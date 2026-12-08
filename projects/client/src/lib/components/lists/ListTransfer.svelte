@@ -213,7 +213,7 @@ async function transfer(list: PickerList | null, watchlist = false) {
         invalidateAll: true,
       },
     );
-    void overlay.refresh();
+    void (move ? overlay.refresh() : overlay.acceptOwnWrite('listMembership'));
   } catch {
     failed = row;
     toast.error(GENERIC_ERROR);

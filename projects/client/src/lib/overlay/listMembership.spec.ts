@@ -4,6 +4,7 @@ import {
   listsOf,
   toListMembership,
   withItemLists,
+  withListLabel,
   withListItems,
   withoutList,
 } from './listMembership.ts';
@@ -68,5 +69,19 @@ describe('listMembership', () => {
 
   it('should start empty', () => {
     expect(listsOf(emptyListMembership(), 'movie', 1)).toEqual([]);
+  });
+});
+
+describe('withListLabel', () => {
+  it("should add a list the slice does not know, as the viewer's own", () => {
+    const next = withListLabel(data, { id: 9, name: 'New' });
+
+    expect(next.lists.get(9)).toEqual({ id: 9, name: 'New', collaboration: false });
+  });
+
+  it('should rename a list in place and keep its collaboration flag and order', () => {
+    const next = withListLabel(data, { id: 2, name: 'Shared now' });
+
+    expect([...next.lists.values()]).toEqual([faves, { id: 2, name: 'Shared now', collaboration: true }]);
   });
 });

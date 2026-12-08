@@ -117,4 +117,14 @@ describe('loadPickerLists', () => {
     );
     await expect(loadPickerLists({ fetch, target })).rejects.toThrow();
   });
+
+  it('should read no membership when the overlay already knows it', async () => {
+    const catalogRequests = fixture();
+
+    const result = await loadPickerLists({ fetch, target, known: { ids: new Set([6]), watchlisted: true } });
+
+    expect(catalogRequests()).toBe(2);
+    expect(result.watchlisted).toBe(true);
+    expect(result.lists.filter((row) => row.selected).map((row) => row.id)).toEqual([6]);
+  });
 });

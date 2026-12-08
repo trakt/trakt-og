@@ -77,9 +77,11 @@ const shown = $derived(
 );
 const count = $derived(lists.filter((list) => list.selected).length);
 const watchlistCount = $derived(overlay.watchlistCount());
+const membership = $derived(overlay.slices().listMembership);
+const catalogCount = $derived(membership?.lists.size ?? listCatalog.count(page.data.user?.slug ?? ''));
 const watchlistMode = $derived(
   QUICK_ADD && (
-    (loaded ? lists.length : listCatalog.count(page.data.user?.slug ?? '') ?? 0) === 0 ||
+    (loaded ? lists.length : catalogCount ?? 0) === 0 ||
     page.data.settings?.browsing?.list_popup_action === 'watchlist'
   ),
 );
@@ -123,11 +125,25 @@ const request = (path: string, body: unknown) =>
   });
 
 $effect(() => {
-  if (variant === 'summary' && page.data.user) void listCatalog.load(page.data.user.slug, authFetch()).catch(() => {});
+  if (variant === 'summary' && page.data.user && !membership && overlay.failed().includes('listMembership')) {
+    void listCatalog.load(page.data.user.slug, authFetch()).catch(() => {});
+  }
 });
 
+function knownMembership() {
+  const slices = overlay.slices();
+  if (!slices.listMembership || !slices.watchlist || overlay.failed().some((name) => name === 'listMembership' || name === 'watchlist')) {
+    return undefined;
+  }
+  const { type } = target;
+  return {
+    ids: new Set(slices.listMembership[type].get(target.id)),
+    watchlisted: type === 'season' || type === 'episode' ? undefined : slices.watchlist[type].has(target.id),
+  };
+}
+
 async function load() {
-  const result = await loadPickerLists({ fetch: authFetch(), target });
+  const result = await loadPickerLists({ fetch: authFetch(), target, known: knownMembership() });
   lists = result.lists;
   listCatalog.update(page.data.user?.slug ?? '', lists.length);
   watchlisted = result.watchlisted ?? Boolean(viewerState.watchlisted);
@@ -219,7 +235,7 @@ function toggle(event: ToggleEvent) {
       changed = false;
       // A fresh read can lag the writes just made, so the picker's own state goes back over it.
       const picked = { lists, watchlisted };
-      void overlay.refresh().then(() => syncPickerOverlay({ overlay, target, ...picked }));
+      void overlay.acceptOwnWrite('listMembership').then(() => syncPickerOverlay({ overlay, target, ...picked }));
     }
   }
 }

@@ -176,7 +176,7 @@ let builtInEditor = $state<{ kind: 'watchlist' | 'favorites'; posters: readonly 
     });
     deleting = null;
     if (ok) {
-      void overlay.refresh();
+      void overlay.acceptOwnWrite('listMembership');
       await invalidateAll();
       addButton?.focus({ preventScroll: true });
     }

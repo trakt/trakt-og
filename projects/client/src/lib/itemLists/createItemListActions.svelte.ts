@@ -39,7 +39,7 @@ export function createItemListActions({ viewer, origin }: { viewer: () => Viewer
     });
     deleting = null;
     if (ok) {
-      void overlay.refresh();
+      void overlay.acceptOwnWrite('listMembership');
       await invalidateAll();
     }
   }

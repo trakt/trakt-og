@@ -563,6 +563,77 @@ describe('createOverlay', () => {
     });
   });
 
+  describe('acceptOwnWrite', () => {
+    const listsMoved = () =>
+      server.use(
+        http.get(`${API}/sync/last_activities`, () =>
+          HttpResponse.json({ ...activities(), lists: { ...activities().lists, updated_at: T1 } }),
+        ),
+      );
+    const listReads = () => requests.filter((path) => path === '/v3/users/me/lists' || path.startsWith('/lists/'));
+
+    it('should keep the patched lists and read none of them again when our own write moved the key', async () => {
+      const { overlay } = setup();
+      await overlay.start('sean');
+      overlay.patch('listMembership', (data) => ({ ...data, movie: new Map([...data.movie, [7, [50]]]) }));
+      requests.length = 0;
+      listsMoved();
+
+      await overlay.acceptOwnWrite('listMembership');
+      await overlay.refresh();
+
+      expect(listReads()).toEqual([]);
+      expect(overlay.state('movie', 7).listed).toBe(true);
+    });
+
+    it('should save the adopted key so a reload does not refetch the lists', async () => {
+      const { overlay, records } = setup();
+      await overlay.start('sean');
+      listsMoved();
+
+      await overlay.acceptOwnWrite('listMembership');
+
+      expect(records.get('sean')?.get('listMembership')?.activity).toContain(T1);
+    });
+
+    it('should refetch every list when the last check is more than 5 minutes old', async () => {
+      let now = 0;
+      const { overlay } = setup(undefined, () => now);
+      await overlay.start('sean');
+      requests.length = 0;
+      listsMoved();
+      now = 5 * 60_000 + 1;
+
+      await overlay.acceptOwnWrite('listMembership');
+
+      expect(listReads()).toEqual(['/v3/users/me/lists', '/lists/50/items']);
+    });
+
+    it('should refetch every list when the slice was never loaded', async () => {
+      server.use(http.get(`${API}/v3/users/me/lists`, () => HttpResponse.json({}, { status: 500 })));
+      const { overlay } = setup();
+      await overlay.start('sean');
+      server.resetHandlers();
+      requests.length = 0;
+      listsMoved();
+
+      await overlay.acceptOwnWrite('listMembership');
+
+      expect(listReads()).toEqual(['/v3/users/me/lists', '/lists/50/items']);
+    });
+
+    it('should still refresh other slices that moved', async () => {
+      const { overlay } = setup();
+      await overlay.start('sean');
+      requests.length = 0;
+      server.use(http.get(`${API}/sync/last_activities`, () => HttpResponse.json(activities(T1))));
+
+      await overlay.acceptOwnWrite('listMembership');
+
+      expect(requests).toContain('/users/hidden/dropped');
+    });
+  });
+
   it('should list every slice source by name', () => {
     expect([...SLICE_NAMES].sort()).toEqual(Object.keys(sliceSources).sort());
   });

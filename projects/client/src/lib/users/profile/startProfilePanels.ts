@@ -2,6 +2,7 @@ import { cachedOnActivity } from '../../activity/cachedOnActivity.ts';
 import type { LastActivitiesResponse } from '@trakt/api';
 import type { ReadLastActivities } from '../../activity/createLastActivities.ts';
 import { api } from '../../api/api.ts';
+import { apiQueue } from '../../api/apiQueue.ts';
 import { recentReads } from '../../api/recentReads.ts';
 import { cachedComputedStats } from '../../stats/cachedComputedStats.ts';
 import { fetchComputedStats } from '../../stats/fetchComputedStats.ts';
@@ -90,6 +91,7 @@ function startBoxes(frame: BoxFrame, fetch: typeof globalThis.fetch, today: numb
     id: frame.profile.slug,
     joinedAt: frame.profile.joinedAt,
     today,
+    defer: true,
   });
   for (const box of profileBoxes) box.prefetch(frame, extras);
   return { frame, extras };
@@ -121,7 +123,8 @@ export function startProfilePanels({
   memory = recentReads,
 }: Params): ProfilePanels {
   const id = profile.slug;
-  const fetch = isSelf || profileAccess(profile) === 'viewer' ? signedIn : plain;
+  const direct = isSelf || profileAccess(profile) === 'viewer' ? signedIn : plain;
+  const fetch: typeof globalThis.fetch = (input, init) => apiQueue.run(() => direct(input, init));
   const client = api({ fetch });
   const counting = stats === null;
 
@@ -183,7 +186,7 @@ export function startProfilePanels({
     );
   }
 
-  const access = fetch === signedIn ? 'viewer' : 'plain';
+  const access = direct === signedIn ? 'viewer' : 'plain';
   const keep = <T>(
     panel: keyof ProfilePanels,
     key: (latest: LastActivitiesResponse) => unknown,

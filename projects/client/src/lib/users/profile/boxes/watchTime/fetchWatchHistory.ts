@@ -1,5 +1,8 @@
+import { apiQueue } from '../../../../api/apiQueue.ts';
 import { rawApiFetch } from '../../../../api/rawApiFetch.ts';
 import type { boxExtraLoader } from '../boxExtraLoader.ts';
+
+type ExtraContext = Parameters<typeof boxExtraLoader>[0];
 
 const DAY = 86_400_000;
 
@@ -54,7 +57,10 @@ export function historySpans(joinedAt: string | null, today: number): HistorySpa
  * Plays in each of the All Time chart's spans: `/users/:id/history` for the span with one row, which only needs the
  * count the response heads. A span that fails is `null`.
  */
-export async function fetchWatchHistory({ fetch, token, id, joinedAt, today }: Parameters<typeof boxExtraLoader>[0]) {
+async function readWatchHistory(
+  { id, joinedAt, today }: Pick<ExtraContext, 'id' | 'joinedAt' | 'today'>,
+  get: (path: string) => Promise<Response>,
+) {
   return Promise.all(
     historySpans(joinedAt, today).map(async (span) => {
       const query = new URLSearchParams({
@@ -62,13 +68,20 @@ export async function fetchWatchHistory({ fetch, token, id, joinedAt, today }: P
         end_at: new Date((span.end + 1) * DAY - 1).toISOString(),
         limit: '1',
       });
-      const response = await rawApiFetch({
-        fetch,
-        token,
-        path: `/users/${encodeURIComponent(id)}/history?${query}`,
-      }).catch(() => null);
+      const response = await get(`/users/${encodeURIComponent(id)}/history?${query}`).catch(() => null);
       const count = Number(response?.ok ? response.headers.get('x-pagination-item-count') : Number.NaN);
       return { ...span, plays: Number.isFinite(count) ? count : null };
     }),
   );
 }
+
+/** The box's extra request: `null` on the browser's page, which reads it when the box scrolls into view instead. */
+export async function fetchWatchHistory(context: ExtraContext) {
+  if (context.defer) return null;
+  const { fetch, token } = context;
+  return readWatchHistory(context, (path) => rawApiFetch({ fetch, token, path }));
+}
+
+/** The same counts for the browser, paced by the API queue. */
+export const queuedWatchHistory = (params: Pick<ExtraContext, 'id' | 'joinedAt' | 'today'> & { fetch: typeof fetch }) =>
+  readWatchHistory(params, (path) => apiQueue.run(() => rawApiFetch({ fetch: params.fetch, path })));

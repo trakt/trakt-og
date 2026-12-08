@@ -1,11 +1,13 @@
 import { formatRuntime } from '../../../../utils/formatRuntime.ts';
 import { playRuntime } from '../../../playRuntime.ts';
+import { profileAccess } from '../../../profileAccess.ts';
 import type { BoxInput } from '../BoxInput.ts';
 import { boxMath } from '../boxMath.ts';
 import { defineProfileBox } from '../defineProfileBox.ts';
 import { fetchWatchHistory } from './fetchWatchHistory.ts';
+import { allTimeChart, chart, longRuntime, playCount } from './watchChart.ts';
 import WatchTimeBox from './WatchTimeBox.svelte';
-import type { WatchChart, WatchTimeView } from './WatchTimeView.ts';
+import type { WatchTimeView } from './WatchTimeView.ts';
 
 /** Today and the 29 days before it. */
 const DAYS = 30;
@@ -37,43 +39,16 @@ function sinceLastPlay({ latest, today }: BoxInput) {
   return at ? boxMath.daysAgo(today, at) : null;
 }
 
-/** "104d 7h", or "1y 290d 6h" past a year: no minutes, so the figure fits. */
-function longRuntime(minutes: number) {
-  const days = Math.floor(minutes / 1440);
-  const hours = `${Math.floor((minutes % 1440) / 60)}h`;
-  if (days >= 365) return `${Math.floor(days / 365)}y ${days % 365}d ${hours}`;
-  return days > 0 ? `${days}d ${hours}` : formatRuntime(minutes);
-}
-
 const dayLabel = (day: number) =>
   new Date(day * DAY).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const playCount = (plays: number) => `${plays.toLocaleString('en-US')} ${plays === 1 ? 'play' : 'plays'}`;
 
-type Tip = { readonly title: string; readonly plays: string; readonly time: string };
+type History = NonNullable<Awaited<ReturnType<typeof fetchWatchHistory>>>;
 
-/** Bars scaled to the busiest, which is drawn in full white, each with its two-line tooltip. */
-function chart(values: readonly number[], tip: (i: number) => Tip, label: (peak: number) => string): WatchChart {
-  const top = Math.max(0, ...values);
-  const peak = values.indexOf(top);
-  return {
-    bars: values.map((value, i) => ({
-      height: top > 0 ? (value / top) * 100 : 0,
-      peak: top > 0 && i === peak,
-      ...tip(i),
-    })),
-    label: top > 0 ? label(peak) : 'Nothing watched yet.',
-  };
-}
-
-type History = Awaited<ReturnType<typeof fetchWatchHistory>>;
-
-function toView(input: BoxInput, history: History | undefined): WatchTimeView {
+function toView(input: BoxInput, history: History | null | undefined): WatchTimeView {
   const { first, minutes, counts, episodes, movies } = thirtyDays(input);
   const spans = history?.every(({ plays }) => plays !== null) ? history : null;
-  const plays = spans?.map(({ plays }) => plays ?? 0) ?? [];
   const hours = total(minutes) / 60;
   const { stats } = input;
-  // History only counts plays, so a span's time is its plays at the member's average play length.
   const perPlay =
     (stats.episodes.minutes + stats.movies.minutes) / Math.max(stats.episodes.plays + stats.movies.plays, 1);
 
@@ -103,16 +78,22 @@ function toView(input: BoxInput, history: History | undefined): WatchTimeView {
       episodes: stats.episodes.watched,
       movies: stats.movies.watched,
       chart: spans
-        ? chart(
-            plays,
-            (i) => ({
-              title: spans[i]?.label ?? '',
-              plays: playCount(plays[i] ?? 0),
-              time: `~${longRuntime(Math.round((plays[i] ?? 0) * perPlay))}`,
-            }),
-            (peak) => `Plays since joining. Busiest: ${spans[peak]?.label}, ${playCount(plays[peak] ?? 0)}.`,
+        ? allTimeChart(
+            spans.map(({ label, plays }) => ({ label, plays: plays ?? 0 })),
+            perPlay,
           )
         : null,
+      history:
+        history === null
+          ? {
+              id: input.profile.slug,
+              joinedAt: input.profile.joinedAt,
+              today: input.today,
+              perPlay,
+              self: input.isSelf,
+              access: input.isSelf || profileAccess(input.profile) === 'viewer' ? 'viewer' : 'plain',
+            }
+          : null,
     },
   };
 }

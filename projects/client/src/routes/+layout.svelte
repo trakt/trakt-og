@@ -84,13 +84,20 @@ $effect.pre(() => {
   if (seed !== undefined) viewerWatching.seed(seed);
 });
 
-// The header's watching dot: asked every 2 minutes while the tab shows, skipped when a page or a check-in just said.
+// The header's watching dot: asked every 5 minutes by one visible tab, which hands the answer to the others, and
+// skipped when a page or a check-in just said.
 const viewer = $derived(data.user?.slug ?? null);
 $effect(() => {
   if (!awake || !viewer) return;
   return pollWatching({
-    load: () => viewerWatching.refresh({ load: fetchViewerWatching, maxAge: 60_000 }),
-    onupdate: () => {},
+    key: 'viewer-watching',
+    load: async () => {
+      await viewerWatching.refresh({ load: fetchViewerWatching, maxAge: 60_000 });
+      return viewerWatching.current ?? null;
+    },
+    onupdate: (value, shared) => {
+      if (shared) void viewerWatching.refresh({ load: () => Promise.resolve(value) });
+    },
   });
 });
 

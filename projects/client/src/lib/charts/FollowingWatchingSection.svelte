@@ -2,7 +2,7 @@
   Trending's People you follow: who the viewer follows is watching this chart's type now. Each row is the member's
   avatar beside a condensed fanart title (the show small over the episode's number and title), the dashboard's red
   progress bar, then who on the left and the time left ticking down on the right. Like the Social Feed, the browser asks
-  who the viewer follows is watching, now and every 2 minutes while the tab is visible. The section only shows while
+  who the viewer follows is watching, now and every 5 minutes while the tab is visible. The section only shows while
   someone is watching: it appears when a check finds someone and goes again when no one is left.
 -->
 <script lang="ts">
@@ -37,6 +37,7 @@ let now = $state(new Date());
 
 $effect(() => {
   const stop = pollWatching({
+    key: 'following-watching',
     // A failed ask settles the first one empty, rather than checking forever.
     load: () => watching().catch(() => live ?? []),
     onupdate: (value) => {

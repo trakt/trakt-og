@@ -2,7 +2,7 @@
   `/users/:id/network(/:type)` under the profile frame: the subnav with the list picker,
   the people count and the sort menu, then 54 user cards a page with pagination above and below. Each card fills in
   its cover and whether they're watching now once it's on screen, and shimmers in its follow buttons' place until the
-  viewer's follow states stream in. When the viewer follows anyone on the page, one call every 2 minutes says what
+  viewer's follow states stream in. When the viewer follows anyone on the page, one call every 5 minutes says what
   all of them are watching; only the other cards ask on their own.
 -->
 <script lang="ts">
@@ -61,6 +61,7 @@ $effect(() => {
       const followsAnyone = Object.values(found).some(({ follow }) => follow === 'following');
       if (cancelled || !followsAnyone) return;
       stop = pollWatching({
+        key: 'following-watching',
         load: () => fetchFollowingWatching({ get }),
         onupdate: (live) => (followedLive = bySlug(live)),
       });

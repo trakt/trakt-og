@@ -12,9 +12,27 @@ import ProfileBox from '#lib/components/users/profile-box/ProfileBox.svelte';
 import calendar from '#lib/icons/regular/calendar-days.svg?raw';
 import { mediaTypeIconShift, mediaTypeIcons } from '#lib/icons/mediaTypeIcons.ts';
 import stopwatch from '#lib/icons/solid/stopwatch.svg?raw';
+import { lastActivities } from '#lib/activity/lastActivities.ts';
+import { viewerFetch } from '#lib/auth/viewerFetch.ts';
+import { nearViewport } from '#lib/utils/nearViewport.ts';
+import { loadAllTimeChart } from './loadAllTimeChart.ts';
 import type { WatchChart, WatchTimeView } from './WatchTimeView.ts';
 
 const { view }: { view: WatchTimeView } = $props();
+
+let loaded = $state.raw<WatchChart | null>(null);
+const allTimeChart = $derived(view.allTime.chart ?? loaded);
+
+let started = false;
+function loadChart() {
+  const { history } = view.allTime;
+  if (!history || started) return;
+  started = true;
+  loadAllTimeChart({ history, signedIn: viewerFetch(), activities: lastActivities.read }).then(
+    (chart) => (loaded = chart),
+    () => {},
+  );
+}
 
 const periods = [
   { id: 'all', label: 'All Time' },
@@ -66,7 +84,7 @@ const count = (value: number, word: string, label: string) =>
   </div>
 {/snippet}
 
-<div class="watch">
+<div class="watch" {@attach view.allTime.chart || period !== 'all' ? undefined : nearViewport(loadChart)}>
 {#snippet figure()}
   <div class="figure">
     <BoxFigure value={period === 'all' ? view.allTime.time : view.month.hours} label="watched" />
@@ -74,7 +92,7 @@ const count = (value: number, word: string, label: string) =>
 {/snippet}
 
 <ProfileBox tone="stats" mark={stopwatch} aside={tabs} top={figure} foot={period === 'all' ? allTime : month}>
-  {@const chart = period === 'all' ? view.allTime.chart : view.month.chart}
+  {@const chart = period === 'all' ? allTimeChart : view.month.chart}
   {#if chart}{@render bars(chart)}{/if}
 </ProfileBox>
 </div>

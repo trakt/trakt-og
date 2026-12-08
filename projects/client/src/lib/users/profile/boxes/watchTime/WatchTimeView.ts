@@ -11,6 +11,18 @@ type WatchBar = {
   readonly time: string;
 };
 
+/** The browser's read of the plays in each span of the All Time chart. */
+export type HistoryRequest = {
+  readonly id: string;
+  readonly joinedAt: string | null;
+  readonly today: number;
+  /** The member's average minutes a play, which a span's time is estimated from. */
+  readonly perPlay: number;
+  readonly self: boolean;
+  /** Whether the read carries the viewer's token. */
+  readonly access: 'viewer' | 'plain';
+};
+
 /** A bar chart and its summary for screen readers. */
 export type WatchChart = { readonly bars: readonly WatchBar[]; readonly label: string };
 
@@ -35,5 +47,7 @@ export type WatchTimeView = {
     readonly episodes: number;
     readonly movies: number;
     readonly chart: WatchChart | null;
+    /** What the box reads the chart from when it scrolls into view, for a page that deferred it; otherwise `null`. */
+    readonly history: HistoryRequest | null;
   };
 };

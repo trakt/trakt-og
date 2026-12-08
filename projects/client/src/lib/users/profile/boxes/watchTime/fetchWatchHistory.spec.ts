@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { boxMath } from '../boxMath.ts';
-import { historySpans } from './fetchWatchHistory.ts';
+import { fetchWatchHistory, historySpans } from './fetchWatchHistory.ts';
 
 const today = boxMath.utcDay('2026-10-05T12:00:00.000Z');
 const labels = (joinedAt: string | null) => historySpans(joinedAt, today).map(({ label }) => label);
@@ -30,5 +30,26 @@ describe('historySpans', () => {
 
   it('should fall back to the last year by month without a join date', () => {
     expect(labels(null).at(0)).toBe('Nov 2025');
+  });
+});
+
+describe('fetchWatchHistory', () => {
+  const context = { id: 'tester', joinedAt: '2026-09-20T10:00:00.000Z', today, token: null };
+
+  it('should read a count per span', async () => {
+    const fetch = vi.fn(() => Promise.resolve(Response.json([], { headers: { 'x-pagination-item-count': '4' } })));
+
+    const spans = await fetchWatchHistory({ ...context, fetch });
+
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(spans?.map(({ plays }) => plays)).toEqual([4, 4, 4]);
+  });
+
+  it('should read nothing when the page defers it to the box', async () => {
+    const fetch = vi.fn();
+
+    await expect(fetchWatchHistory({ ...context, fetch, defer: true })).resolves.toBeNull();
+
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

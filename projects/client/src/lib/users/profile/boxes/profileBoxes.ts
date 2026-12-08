@@ -26,7 +26,7 @@ import { watchTimeBox } from './watchTime/watchTimeBox.ts';
  * Your own profile saves its strip between visits. Bump this when a box's view changes shape or the picker picks
  * differently, so a strip saved before isn't drawn with the new boxes.
  */
-export const profileBoxesVersion = 11;
+export const profileBoxesVersion = 12;
 
 export const profileBoxes = [
   aboutMeBox,

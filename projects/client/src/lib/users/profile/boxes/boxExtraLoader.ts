@@ -8,6 +8,8 @@ type BoxExtraContext = {
   readonly joinedAt: string | null;
   /** Today's UTC day number. */
   readonly today: number;
+  /** The browser's page: Watch Time's All Time chart loads when its box scrolls into view, not with the page. */
+  readonly defer?: boolean;
 };
 
 type BoxExtra<T> = (context: BoxExtraContext) => Promise<T>;

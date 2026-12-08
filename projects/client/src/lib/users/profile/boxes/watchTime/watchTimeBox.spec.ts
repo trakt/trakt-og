@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { boxExtraLoader } from '../boxExtraLoader.ts';
 import { boxPersonas } from '../boxPersonas.ts';
 import { watchTimeBox } from './watchTimeBox.ts';
 
@@ -46,5 +47,27 @@ describe('watchTimeBox', () => {
     const { score, entry } = await watchTimeBox.evaluate(input, sam.extras());
     expect(score).toBe(0);
     expect(entry?.view).toMatchObject({ month: { hours: '0.0h', activeDays: 0 } });
+  });
+
+  it('should hand a deferred page the request its box reads the All Time chart from', async () => {
+    const deferred = boxExtraLoader({
+      fetch: vi.fn(),
+      token: null,
+      id: maya.input.profile.slug,
+      joinedAt: maya.input.profile.joinedAt,
+      today: maya.input.today,
+      defer: true,
+    });
+    const { entry } = await watchTimeBox.evaluate(maya.input, deferred);
+
+    expect(entry?.view.allTime.chart).toBeNull();
+    expect(entry?.view.allTime.history).toMatchObject({ id: maya.input.profile.slug, self: false, access: 'plain' });
+  });
+
+  it('should carry no request when the chart was read with the page', async () => {
+    const { entry } = await watchTimeBox.evaluate(maya.input, maya.extras());
+
+    expect(entry?.view.allTime.chart?.bars.length).toBeGreaterThan(0);
+    expect(entry?.view.allTime.history).toBeNull();
   });
 });

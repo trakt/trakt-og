@@ -154,6 +154,17 @@ describe('startProfilePanels', () => {
       expect(droppedReads()).toHaveLength(0);
     });
 
+    it('should leave the All Time chart to its box, reading no history counts with the page', async () => {
+      const { boxes, mostWatched } = start();
+      const loaded = await Promise.all([boxes, mostWatched]);
+
+      const counts = seen.filter(({ url }) => new URL(url).searchParams.get('limit') === '1');
+      expect(counts.filter(({ url }) => new URL(url).pathname.endsWith('/history'))).toHaveLength(0);
+      expect(loaded[0]?.shown.find((box) => box.key === 'watch-time')?.view).toMatchObject({
+        allTime: { chart: null, history: { id: 'tester', self: false, access: 'plain' } },
+      });
+    });
+
     it('should keep the panels in memory, so opening it again reads nothing', async () => {
       const recent = createRecentReads();
       const first = start({ recent });

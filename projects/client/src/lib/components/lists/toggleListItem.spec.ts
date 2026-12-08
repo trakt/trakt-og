@@ -25,7 +25,7 @@ describe('toggleListItem', () => {
     async (type) => {
       const params = setup();
       server.use(
-        http.post('https://apiz.trakt.tv/sync/watchlist', async ({ request }) => {
+        http.post('https://api.trakt.tv/sync/watchlist', async ({ request }) => {
           expect(params.overlay.state(type, 1).watchlisted).toBe(true);
           expect(await request.json()).toEqual({ [`${type}s`]: [{ ids: { trakt: 1 } }] });
           return HttpResponse.json({ added: { [type]: 1 } }, { status: 201 });
@@ -44,7 +44,7 @@ describe('toggleListItem', () => {
       season: new Map([[1, [12, 13]]]),
     });
     server.use(
-      http.post('https://apiz.trakt.tv/users/friend/lists/12/items/remove', () => {
+      http.post('https://api.trakt.tv/users/friend/lists/12/items/remove', () => {
         expect(params.overlay.state('season', 1).listed).toBe(true);
         return HttpResponse.json({ deleted: { seasons: 1 } });
       }),
@@ -61,7 +61,7 @@ describe('toggleListItem', () => {
   });
   it.each([401, 420, 429, 500])('should roll back rejected %s writes and silence only 429 toasts', async (status) => {
     const params = setup();
-    server.use(http.post('https://apiz.trakt.tv/sync/watchlist', () => HttpResponse.json({}, { status })));
+    server.use(http.post('https://api.trakt.tv/sync/watchlist', () => HttpResponse.json({}, { status })));
     expect(await toggleListItem({ ...params, list: null, remove: false })).toBe(false);
     expect(params.overlay.state('movie', 1).watchlisted).toBeUndefined();
     expect(params.notify.error).toHaveBeenCalledTimes(status === 429 ? 0 : 1);
@@ -92,7 +92,7 @@ describe('toggleListItem', () => {
     async (error, limit, owner, vip, message, upgrade) => {
       const params = setup();
       server.use(
-        http.post(`https://apiz.trakt.tv/users/${owner}/lists/2/items`, () =>
+        http.post(`https://api.trakt.tv/users/${owner}/lists/2/items`, () =>
           HttpResponse.json(
             { error },
             { status: 420, headers: { 'X-VIP-User': vip, ...(limit ? { 'X-Account-Limit': limit } : {}) } },
@@ -114,7 +114,7 @@ describe('toggleListItem', () => {
   ])('should roll back a watchlist 420 (VIP %s) and say it is full', async (vip, limit, message, upgrade) => {
     const params = setup();
     server.use(
-      http.post('https://apiz.trakt.tv/sync/watchlist', () =>
+      http.post('https://api.trakt.tv/sync/watchlist', () =>
         HttpResponse.json(
           { error: 'list_item_limit_reached' },
           { status: 420, headers: { 'X-VIP-User': vip, 'X-Account-Limit': limit } },
@@ -133,7 +133,7 @@ describe('toggleListItem', () => {
     const open = vi.fn();
     vi.stubGlobal('open', open);
     server.use(
-      http.post('https://apiz.trakt.tv/users/me/lists/2/items', () =>
+      http.post('https://api.trakt.tv/users/me/lists/2/items', () =>
         HttpResponse.json(
           { error: 'total_list_item_limit_reached' },
           { status: 420, headers: { 'X-VIP-User': 'false', 'X-Account-Limit': '1000' } },
@@ -149,7 +149,7 @@ describe('toggleListItem', () => {
   it('should roll back malformed and not-found success bodies', async () => {
     const params = setup();
     for (const body of [null, { not_found: { movies: [{ ids: { trakt: 1 } }] } }]) {
-      server.use(http.post('https://apiz.trakt.tv/sync/watchlist', () => HttpResponse.json(body, { status: 201 })));
+      server.use(http.post('https://api.trakt.tv/sync/watchlist', () => HttpResponse.json(body, { status: 201 })));
       expect(await toggleListItem({ ...params, list: null, remove: false })).toBe(false);
       expect(params.overlay.state('movie', 1).watchlisted).toBeUndefined();
     }
@@ -157,7 +157,7 @@ describe('toggleListItem', () => {
   it('should remove an item from the final personal list', async () => {
     const params = setup();
     server.use(
-      http.post('https://apiz.trakt.tv/users/me/lists/2/items/remove', () =>
+      http.post('https://api.trakt.tv/users/me/lists/2/items/remove', () =>
         HttpResponse.json({ deleted: { movies: 1 } }),
       ),
     );
@@ -175,7 +175,7 @@ describe('toggleListItem', () => {
   it('should name a list the slice does not know yet once the item is added to it', async () => {
     const params = setup();
     server.use(
-      http.post('https://apiz.trakt.tv/users/me/lists/3/items', () => HttpResponse.json({ added: { movies: 1 } })),
+      http.post('https://api.trakt.tv/users/me/lists/3/items', () => HttpResponse.json({ added: { movies: 1 } })),
     );
     expect(
       await toggleListItem({

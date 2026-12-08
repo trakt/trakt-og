@@ -27,7 +27,7 @@ describe('fetchListItemRefs', () => {
   it('should read every page in the sort', async () => {
     const seen: string[] = [];
     server.use(
-      http.get('https://apiz.trakt.tv/users/sean/lists/7/items/movie/rank/asc', ({ request }) => {
+      http.get('https://api.trakt.tv/users/sean/lists/7/items/movie/rank/asc', ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page'));
         seen.push(new URL(request.url).search);
         return HttpResponse.json(page === 1 ? Array.from({ length: 250 }, (_, i) => movie(i + 1)) : [movie(251)]);
@@ -41,7 +41,7 @@ describe('fetchListItemRefs', () => {
 
   it('should keep only the items whose title matches the text, reading every page', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/sean/lists/7/items/movie/rank/asc', ({ request }) => {
+      http.get('https://api.trakt.tv/users/sean/lists/7/items/movie/rank/asc', ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page'));
         return HttpResponse.json(page === 1 ? Array.from({ length: 250 }, (_, i) => movie(i + 1)) : [movie(251)], {
           headers: { 'X-Pagination-Item-Count': '251' },
@@ -60,7 +60,7 @@ describe('fetchListItemRefs', () => {
   it('should keep the visible filters when reading items for bulk actions', async () => {
     let search: URLSearchParams | undefined;
     server.use(
-      http.get('https://apiz.trakt.tv/users/sean/lists/7/items/all/title/asc', ({ request }) => {
+      http.get('https://api.trakt.tv/users/sean/lists/7/items/all/title/asc', ({ request }) => {
         search = new URL(request.url).searchParams;
         return HttpResponse.json([movie(1)]);
       }),
@@ -84,7 +84,7 @@ describe('fetchListItemRefs', () => {
   it('should finish an exact maximum-size list without asking for a twenty-first page', async () => {
     const seen: number[] = [];
     server.use(
-      http.get('https://apiz.trakt.tv/users/sean/lists/7/items/movie/rank/asc', ({ request }) => {
+      http.get('https://api.trakt.tv/users/sean/lists/7/items/movie/rank/asc', ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page'));
         seen.push(page);
         return HttpResponse.json(
@@ -102,7 +102,7 @@ describe('fetchListItemRefs', () => {
   it('should throw when a page fails', async () => {
     server.use(
       http.get(
-        'https://apiz.trakt.tv/users/sean/lists/7/items/movie/rank/asc',
+        'https://api.trakt.tv/users/sean/lists/7/items/movie/rank/asc',
         () => new HttpResponse(null, { status: 500 }),
       ),
     );

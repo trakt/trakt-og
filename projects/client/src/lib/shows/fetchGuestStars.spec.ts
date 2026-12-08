@@ -10,7 +10,7 @@ const star = (name: string, trakt: number, episodes: number) => ({
 });
 const seen: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/shows/1416/people', ({ request }) => {
+  http.get('https://api.trakt.tv/shows/1416/people', ({ request }) => {
     seen.push(request);
     return HttpResponse.json({ cast: [], guest_stars: [star('Aniela Gumbs', 2139114, 62)] });
   }),
@@ -36,10 +36,10 @@ describe('fetchGuestStars', () => {
   });
 
   it('should come back empty when the read fails or the body is malformed', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/1416/people', () => new HttpResponse(null, { status: 500 })));
+    server.use(http.get('https://api.trakt.tv/shows/1416/people', () => new HttpResponse(null, { status: 500 })));
     expect(await fetchGuestStars({ show: 1416, actorSpoilers: true })).toBeNull();
 
-    server.use(http.get('https://apiz.trakt.tv/shows/1416/people', () => HttpResponse.json({ cast: 'nope' })));
+    server.use(http.get('https://api.trakt.tv/shows/1416/people', () => HttpResponse.json({ cast: 'nope' })));
     expect(await fetchGuestStars({ show: 1416, actorSpoilers: true })).toBeNull();
   });
 });

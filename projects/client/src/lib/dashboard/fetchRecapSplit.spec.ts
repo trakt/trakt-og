@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { api } from '../api/api.ts';
 import { fetchRecapSplit } from './fetchRecapSplit.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const span = { start: '2026-10-01T00:00:00.000Z', end: '2026-10-13T12:00:00.000Z' };
 const seen: URL[] = [];
 

@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchListStats } from './fetchListStats.ts';
 import type { ListQuery } from './ListQuery.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const BASE = '/users/sean/lists/heist-night/items';
 const query: ListQuery = { types: ['movie'], genres: [], page: 1, limit: 120 };
 const pages: URL[] = [];

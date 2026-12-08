@@ -4,7 +4,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { type ItemListsItem, loadItemLists } from './loadItemLists.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const show = { title: 'Breaking Bad', year: 2008, ids: { trakt: 1388, slug: 'breaking-bad', tvdb: 81189 } };
 const person = {
   name: 'Bryan Cranston',

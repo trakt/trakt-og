@@ -20,8 +20,8 @@ const SETTINGS = {
 };
 const seen: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/vip/promotions', () => HttpResponse.json([])),
-  http.get('https://apiz.trakt.tv/users/settings', ({ request }) => {
+  http.get('https://api.trakt.tv/vip/promotions', () => HttpResponse.json([])),
+  http.get('https://api.trakt.tv/users/settings', ({ request }) => {
     seen.push(request);
     return HttpResponse.json(SETTINGS);
   }),
@@ -110,7 +110,7 @@ describe('root layout settings', () => {
 
   it('should preserve optional email and birthday when the API includes them', async () => {
     const user = { ...SETTINGS.user, email: 'tester@example.test', dob: '1990-01-01' };
-    server.use(http.get('https://apiz.trakt.tv/users/settings', () => HttpResponse.json({ ...SETTINGS, user })));
+    server.use(http.get('https://api.trakt.tv/users/settings', () => HttpResponse.json({ ...SETTINGS, user })));
     const data = await layout();
     expect(data.settings?.user.email).toBe(user.email);
     expect(data.settings?.user.dob).toBe(user.dob);
@@ -207,7 +207,7 @@ describe('root layout settings', () => {
   it.each([401, 403, 429, 500])(
     'should render logged-out defaults on %s while leaving renewal to the client',
     async (status) => {
-      server.use(http.get('https://apiz.trakt.tv/users/settings', () => new HttpResponse(null, { status })));
+      server.use(http.get('https://api.trakt.tv/users/settings', () => new HttpResponse(null, { status })));
       const data = await layout();
       expect(data).toEqual({ ...(await layout(null)), hasSession: true });
     },
@@ -218,7 +218,7 @@ describe('root layout settings', () => {
     ['invalid JSON', () => new HttpResponse('{', { headers: { 'Content-Type': 'application/json' } })],
     ['a malformed settings response', () => HttpResponse.json({ user: null })],
   ])('should render logged-out defaults for %s', async (_, response) => {
-    server.use(http.get('https://apiz.trakt.tv/users/settings', response));
+    server.use(http.get('https://api.trakt.tv/users/settings', response));
     expect(await layout()).toEqual({ ...(await layout(null)), hasSession: true });
   });
 
@@ -237,7 +237,7 @@ describe('root layout settings', () => {
 
   it('should keep settings isolated between requests and clear them after logout', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/settings', ({ request }) => {
+      http.get('https://api.trakt.tv/users/settings', ({ request }) => {
         const slug = request.headers.get('authorization') === 'Bearer first' ? 'first' : 'second';
         return HttpResponse.json({ ...SETTINGS, user: { ...SETTINGS.user, ids: { slug } } });
       }),
@@ -294,7 +294,7 @@ describe('root layout kept settings', () => {
     await visit();
     const darkKnight = { ...SETTINGS, browsing: { ...SETTINGS.browsing, dark_knight: 'false' } };
     server.use(
-      http.get('https://apiz.trakt.tv/users/settings', ({ request }) => {
+      http.get('https://api.trakt.tv/users/settings', ({ request }) => {
         seen.push(request);
         return HttpResponse.json(darkKnight);
       }),
@@ -319,7 +319,7 @@ describe('root layout kept settings', () => {
 
   it('should render a refused token logged out on a full page load and stop keeping its settings', async () => {
     await visit({ revision: 'old' });
-    server.use(http.get('https://apiz.trakt.tv/users/settings', () => new HttpResponse(null, { status: 401 })));
+    server.use(http.get('https://api.trakt.tv/users/settings', () => new HttpResponse(null, { status: 401 })));
 
     expect(await visit({ revision: 'new' })).toEqual({ ...(await layout(null)), hasSession: true });
     expect(await visit({ revision: 'new' })).toEqual({ ...(await layout(null)), hasSession: true });
@@ -347,7 +347,7 @@ describe('root layout theme', () => {
   };
   const darkKnight = (value: unknown) =>
     server.use(
-      http.get('https://apiz.trakt.tv/users/settings', () =>
+      http.get('https://api.trakt.tv/users/settings', () =>
         HttpResponse.json({ ...SETTINGS, browsing: { ...SETTINGS.browsing, dark_knight: value } }),
       ),
     );
@@ -364,9 +364,9 @@ describe('root layout theme', () => {
 
   it('should leave the theme to the Dark Knight default when logged out or the settings fail', async () => {
     expect(await theme(null)).toBeUndefined();
-    server.use(http.get('https://apiz.trakt.tv/users/settings', () => new HttpResponse(null, { status: 401 })));
+    server.use(http.get('https://api.trakt.tv/users/settings', () => new HttpResponse(null, { status: 401 })));
     expect(await theme()).toBeUndefined();
-    server.use(http.get('https://apiz.trakt.tv/users/settings', () => HttpResponse.json({ user: null })));
+    server.use(http.get('https://api.trakt.tv/users/settings', () => HttpResponse.json({ user: null })));
     expect(await theme()).toBeUndefined();
   });
 });

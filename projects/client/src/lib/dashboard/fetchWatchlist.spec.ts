@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchWatchlist } from './fetchWatchlist.ts';
 import { watchlistFixture } from './watchlistFixture.ts';
 
-const WATCHLIST = 'https://apiz.trakt.tv/users/me/watchlist';
+const WATCHLIST = 'https://api.trakt.tv/users/me/watchlist';
 const seen: Request[] = [];
 const server = setupServer();
 const datePreferences = { order: 'mdy', hour24: false, timeZone: 'UTC', weekStartDay: 0 } as const;

@@ -8,7 +8,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const URL_FOR = 'https://apiz.trakt.tv/lists/7';
+const URL_FOR = 'https://api.trakt.tv/lists/7';
 
 describe('fetchListPosters', () => {
   it("should read the list's first five posters with images", async () => {

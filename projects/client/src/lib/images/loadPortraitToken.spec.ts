@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadPortraitToken } from './loadPortraitToken.ts';
 
-const TOKEN = 'https://apiz.trakt.tv/portraits/token';
+const TOKEN = 'https://api.trakt.tv/portraits/token';
 const requests: URL[] = [];
 const server = setupServer(
   http.get(TOKEN, () => HttpResponse.json({ token: '1794787200-mac', expires_at: '2026-11-30T00:00:00.000Z' })),

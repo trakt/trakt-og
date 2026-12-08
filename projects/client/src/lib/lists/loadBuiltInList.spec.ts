@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { toProfileUser } from '../users/toProfileUser.ts';
 import { loadBuiltInList } from './loadBuiltInList.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const datePreferences = { order: 'mdy', hour24: false, timeZone: 'UTC', weekStartDay: 0 } as const;
 const seen: { url: URL; auth: string | null }[] = [];
 

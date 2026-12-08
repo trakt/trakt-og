@@ -5,7 +5,7 @@ import { fetchPrivateNote } from './fetchPrivateNote.ts';
 
 const seen: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/v3/users/me/notes/:type/:slug', ({ request }) => {
+  http.get('https://api.trakt.tv/v3/users/me/notes/:type/:slug', ({ request }) => {
     seen.push(request);
     return HttpResponse.json([
       { id: 8, notes: 'Rewatch it', created_at: null, updated_at: '2026-09-29T12:00:00.000Z', type: 'note' },
@@ -35,7 +35,7 @@ describe('fetchPrivateNote', () => {
 
   it('should come back null when the read fails', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/v3/users/me/notes/:type/:slug', () => new HttpResponse(null, { status: 401 })),
+      http.get('https://api.trakt.tv/v3/users/me/notes/:type/:slug', () => new HttpResponse(null, { status: 401 })),
     );
 
     expect(await fetchPrivateNote({ fetch, token: null, item: { type: 'show', id: 2, slug: 'y' } })).toBeNull();

@@ -5,7 +5,7 @@ import { workerUnauthorized } from '../../api/workerUnauthorized.ts';
 import { settingsRequest } from '../../settings/settingsRequest.ts';
 import { changeProgressView } from './changeProgressView.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());

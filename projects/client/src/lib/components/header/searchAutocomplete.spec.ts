@@ -12,13 +12,13 @@ const show = (trakt: number) => ({
 const hits = (count: number) => Array.from({ length: count }, (_, index) => show(index + 1));
 const seen: URL[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/search/:type', ({ request }) => {
+  http.get('https://api.trakt.tv/search/:type', ({ request }) => {
     const url = new URL(request.url);
     seen.push(url);
     const results = url.searchParams.get('query') === 'many' ? hits(50) : hits(6);
     return HttpResponse.json(results, { headers: { 'X-Pagination-Item-Count': String(results.length) } });
   }),
-  http.get('https://apiz.trakt.tv/search/:idType/:id', ({ request }) => {
+  http.get('https://api.trakt.tv/search/:idType/:id', ({ request }) => {
     seen.push(new URL(request.url));
     return HttpResponse.json(hits(2));
   }),

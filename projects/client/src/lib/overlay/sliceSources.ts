@@ -13,7 +13,7 @@ import { pickerCatalogSchema } from '../components/lists/pickerCatalogSchema.ts'
 import type { ListLabel } from './ListLabel.ts';
 import { toListMembership } from './listMembership.ts';
 
-/** GETs an apiz path (`/sync/...`) with the user's token. */
+/** GETs an API path (`/sync/...`) with the user's token. */
 export type ApiGet = (path: string) => Promise<Response>;
 
 type SliceSource<K extends keyof OverlaySlices> = {

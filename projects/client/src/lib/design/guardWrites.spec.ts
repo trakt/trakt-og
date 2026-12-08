@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { guardWrites } from './guardWrites.ts';
 
 const ORIGIN = 'https://og.example';
-const API = 'https://apiz.example/v3/users/me/notes/1';
+const API = 'https://api.example/v3/users/me/notes/1';
 
 function setup() {
   const fetch = vi.fn(() => Promise.resolve(new Response('real')));

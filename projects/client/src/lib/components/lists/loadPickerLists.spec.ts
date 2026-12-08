@@ -17,11 +17,11 @@ const list = (id: number, name: string, privacy: string, slug: string | null) =>
 function fixture() {
   let requests = 0;
   server.use(
-    http.get('https://apiz.trakt.tv/users/me/lists', () => {
+    http.get('https://api.trakt.tv/users/me/lists', () => {
       requests += 1;
       return HttpResponse.json([list(5, 'Mine', 'private', 'justin'), list(6, 'Also mine', 'public', null)]);
     }),
-    http.get('https://apiz.trakt.tv/users/me/lists/collaborations', () => {
+    http.get('https://api.trakt.tv/users/me/lists/collaborations', () => {
       requests += 1;
       return HttpResponse.json([list(12, 'Friday films', 'friends', 'friend')]);
     }),
@@ -32,7 +32,7 @@ describe('loadPickerLists', () => {
   it('should load every list with its privacy and owner in two requests, and membership across all pages', async () => {
     const catalogRequests = fixture();
     server.use(
-      http.get('https://apiz.trakt.tv/movies/1/listed', ({ request }) => {
+      http.get('https://api.trakt.tv/movies/1/listed', ({ request }) => {
         const page = new URL(request.url).searchParams.get('page');
         return HttpResponse.json(
           page === '1'
@@ -85,7 +85,7 @@ describe('loadPickerLists', () => {
     'should read %s list ids and leave the watchlist to the overlay',
     async (type) => {
       fixture();
-      server.use(http.get(`https://apiz.trakt.tv/v3/${type}s/1/me/lists`, () => HttpResponse.json([12])));
+      server.use(http.get(`https://api.trakt.tv/v3/${type}s/1/me/lists`, () => HttpResponse.json([12])));
       const result = await loadPickerLists({ fetch, target: { ...target, type } });
       expect(result.watchlisted).toBeUndefined();
       expect(result.lists.find(({ id }) => id === 12)?.selected).toBe(true);
@@ -94,8 +94,8 @@ describe('loadPickerLists', () => {
   it('should read a season’s lists from v2 when the client ID may not call v3', async () => {
     fixture();
     server.use(
-      http.get('https://apiz.trakt.tv/v3/seasons/:id/me/lists', () => new HttpResponse('Forbidden', { status: 403 })),
-      http.get('https://apiz.trakt.tv/seasons/9/listed', () =>
+      http.get('https://api.trakt.tv/v3/seasons/:id/me/lists', () => new HttpResponse('Forbidden', { status: 403 })),
+      http.get('https://api.trakt.tv/seasons/9/listed', () =>
         HttpResponse.json([
           { type: 'personal', ids: { trakt: 6 } },
           { type: 'watchlist', ids: { trakt: null } },
@@ -111,9 +111,9 @@ describe('loadPickerLists', () => {
 
   it('should fail when the lists do not load instead of silently offering an empty picker', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/me/lists', () => new HttpResponse(null, { status: 500 })),
-      http.get('https://apiz.trakt.tv/users/me/lists/collaborations', () => HttpResponse.json([])),
-      http.get('https://apiz.trakt.tv/movies/1/listed', () => HttpResponse.json([])),
+      http.get('https://api.trakt.tv/users/me/lists', () => new HttpResponse(null, { status: 500 })),
+      http.get('https://api.trakt.tv/users/me/lists/collaborations', () => HttpResponse.json([])),
+      http.get('https://api.trakt.tv/movies/1/listed', () => HttpResponse.json([])),
     );
     await expect(loadPickerLists({ fetch, target })).rejects.toThrow();
   });

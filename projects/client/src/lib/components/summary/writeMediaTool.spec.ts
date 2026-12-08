@@ -14,7 +14,7 @@ const report = { kind: 'report', target, reason: 'duplicate', message: '  Origin
 
 function respond(status: number, body?: unknown) {
   server.use(
-    http.post('https://apiz.trakt.tv/*', () =>
+    http.post('https://api.trakt.tv/*', () =>
       body === undefined ? new HttpResponse(null, { status }) : HttpResponse.json(body, { status }),
     ),
   );
@@ -50,7 +50,7 @@ describe('writeMediaTool', () => {
   it('should send only the API reason and trimmed message and accept an empty 201', async () => {
     let received: unknown;
     server.use(
-      http.post('https://apiz.trakt.tv/comments/7/report', async ({ request }) => {
+      http.post('https://api.trakt.tv/comments/7/report', async ({ request }) => {
         received = await request.json();
         expect(request.headers.get('trakt-api-key')).toBeTruthy();
         return new HttpResponse(null, { status: 201 });
@@ -64,7 +64,7 @@ describe('writeMediaTool', () => {
   it('should send a blank Too Short comment report', async () => {
     let received: unknown;
     server.use(
-      http.post('https://apiz.trakt.tv/comments/7/report', async ({ request }) => {
+      http.post('https://api.trakt.tv/comments/7/report', async ({ request }) => {
         received = await request.json();
         return new HttpResponse(null, { status: 201 });
       }),
@@ -76,7 +76,7 @@ describe('writeMediaTool', () => {
 
   it('should report a user by their slug at the users route', async () => {
     server.use(
-      http.post('https://apiz.trakt.tv/users/someone%20else/report', () => new HttpResponse(null, { status: 201 })),
+      http.post('https://api.trakt.tv/users/someone%20else/report', () => new HttpResponse(null, { status: 201 })),
     );
     expect(
       await writeMediaTool({
@@ -135,7 +135,7 @@ describe('writeMediaTool', () => {
   });
 
   it('should handle network failure', async () => {
-    server.use(http.post('https://apiz.trakt.tv/*', () => HttpResponse.error()));
+    server.use(http.post('https://api.trakt.tv/*', () => HttpResponse.error()));
     expect((await writeMediaTool({ fetch, action: report })).ok).toBe(false);
   });
 });

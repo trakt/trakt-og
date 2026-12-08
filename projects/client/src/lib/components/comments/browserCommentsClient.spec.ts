@@ -6,7 +6,7 @@ import { browserCommentsClient } from './browserCommentsClient.ts';
 vi.mock('../../auth/userManager.ts', () => ({
   userManager: () => ({ getUser: () => Promise.resolve({ access_token: 'fixture-token' }) }),
 }));
-const base = 'https://apiz.trakt.tv';
+const base = 'https://api.trakt.tv';
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());

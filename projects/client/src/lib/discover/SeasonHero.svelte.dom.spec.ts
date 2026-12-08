@@ -7,7 +7,7 @@ const loads = vi.hoisted(() => new Map<string, (ok: boolean) => void>());
 vi.mock('./canLoadImage.ts', () => ({
   canLoadImage: (url: string) => new Promise<boolean>((resolve) => loads.set(url, resolve)),
 }));
-vi.mock('#lib/api/apiEnvironment.ts', () => ({ apiEnvironment: () => ({}) }));
+vi.mock('$app/env/public', () => ({ PUBLIC_TRAKT_API: '' }));
 
 const pick = (id: number): SeasonPick => ({
   key: `show-${id}`,

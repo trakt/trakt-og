@@ -3,7 +3,7 @@ import { loadWatchlistExtras } from './loadWatchlistExtras.ts';
 describe('loadWatchlistExtras', () => {
   it('should gather seasons and episodes across every page', async () => {
     const result = await loadWatchlistExtras((path) => {
-      const url = new URL(path, 'https://apiz.trakt.tv');
+      const url = new URL(path, 'https://api.trakt.tv');
       const type = url.pathname.includes('seasons') ? 'season' : 'episode';
       const page = Number(url.searchParams.get('page'));
       return Promise.resolve(

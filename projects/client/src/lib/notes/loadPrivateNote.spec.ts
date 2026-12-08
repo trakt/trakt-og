@@ -5,14 +5,14 @@ import { loadPrivateNote } from './loadPrivateNote.ts';
 
 const seen: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/v3/users/me/notes/:type/:slug', ({ request }) => {
+  http.get('https://api.trakt.tv/v3/users/me/notes/:type/:slug', ({ request }) => {
     seen.push(request);
     return HttpResponse.json([
       { id: 7, notes: 'Favorite pick', created_at: null, updated_at: null, type: 'favorites' },
       { id: 8, notes: 'Rewatch it', created_at: null, updated_at: '2026-09-29T12:00:00.000Z', type: 'note' },
     ]);
   }),
-  http.get('https://apiz.trakt.tv/users/me/notes/people', ({ request }) => {
+  http.get('https://api.trakt.tv/users/me/notes/people', ({ request }) => {
     seen.push(request);
     return HttpResponse.json([
       {
@@ -70,10 +70,10 @@ describe('loadPrivateNote', () => {
   it('should read v2’s listing when the client ID may not call v3, skipping notes on plays', async () => {
     server.use(
       http.get(
-        'https://apiz.trakt.tv/v3/users/me/notes/:type/:slug',
+        'https://api.trakt.tv/v3/users/me/notes/:type/:slug',
         () => new HttpResponse('Forbidden', { status: 403 }),
       ),
-      http.get('https://apiz.trakt.tv/users/me/notes/movies', ({ request }) => {
+      http.get('https://api.trakt.tv/users/me/notes/movies', ({ request }) => {
         seen.push(request);
         const row = (type: string, id: number, notes: string) => ({
           type: 'movie',
@@ -91,7 +91,7 @@ describe('loadPrivateNote', () => {
 
   it('should read an episode or season note from its listing, without v3', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/me/notes/:type', ({ request, params }) => {
+      http.get('https://api.trakt.tv/users/me/notes/:type', ({ request, params }) => {
         seen.push(request);
         const type = params.type === 'episodes' ? 'episode' : 'season';
         return HttpResponse.json([
@@ -125,7 +125,7 @@ describe('loadPrivateNote', () => {
 
   it('should return null when the read fails', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/v3/users/me/notes/:type/:slug', () => new HttpResponse(null, { status: 401 })),
+      http.get('https://api.trakt.tv/v3/users/me/notes/:type/:slug', () => new HttpResponse(null, { status: 401 })),
     );
     expect(await loadPrivateNote({ fetch, token: 'stale', item: { type: 'movie', id: 1, slug: 'x' } })).toBeNull();
   });

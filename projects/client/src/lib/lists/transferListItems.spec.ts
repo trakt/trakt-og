@@ -68,9 +68,9 @@ const transfer = (options: Partial<Parameters<typeof transferListItems>[0]> = {}
     ...options,
   });
 };
-const add = 'https://apiz.trakt.tv/users/collaborator/lists/2/items';
+const add = 'https://api.trakt.tv/users/collaborator/lists/2/items';
 const reorder = `${add}/reorder`;
-const remove = 'https://apiz.trakt.tv/users/friend/lists/1/items/remove';
+const remove = 'https://api.trakt.tv/users/friend/lists/1/items/remove';
 function success() {
   server.use(
     http.post(add, async ({ request }) => {
@@ -161,7 +161,7 @@ describe('transferListItems', () => {
   });
   it('should clone metadata with link privacy made private and retain the created target on failure', async () => {
     server.use(
-      http.post('https://apiz.trakt.tv/users/me/lists', async ({ request }) => {
+      http.post('https://api.trakt.tv/users/me/lists', async ({ request }) => {
         expect(await request.json()).toEqual({
           name: 'Heist Night copy',
           description: 'A description',
@@ -178,7 +178,7 @@ describe('transferListItems', () => {
           },
         );
       }),
-      http.post('https://apiz.trakt.tv/users/me/lists/3/items', () =>
+      http.post('https://api.trakt.tv/users/me/lists/3/items', () =>
         HttpResponse.json({ message: 'Full' }, { status: 420 }),
       ),
     );
@@ -190,10 +190,10 @@ describe('transferListItems', () => {
   });
   it('should add and reorder a watchlist, with its own overlay slice', async () => {
     server.use(
-      http.post('https://apiz.trakt.tv/sync/watchlist', () =>
+      http.post('https://api.trakt.tv/sync/watchlist', () =>
         HttpResponse.json({ added: { movies: 1, shows: 1 }, existing: {} }),
       ),
-      http.post('https://apiz.trakt.tv/sync/watchlist/reorder', async ({ request }) => {
+      http.post('https://api.trakt.tv/sync/watchlist/reorder', async ({ request }) => {
         expect(await request.json()).toEqual({ rank: [22, 23, 21] });
         return HttpResponse.json({ updated: 3, skipped_ids: [] });
       }),
@@ -205,7 +205,7 @@ describe('transferListItems', () => {
   });
   it('should say the watchlist is full when it refuses the copy', async () => {
     server.use(
-      http.post('https://apiz.trakt.tv/sync/watchlist', () =>
+      http.post('https://api.trakt.tv/sync/watchlist', () =>
         HttpResponse.json(
           { error: 'list_item_limit_reached' },
           { status: 420, headers: { 'X-VIP-User': 'false', 'X-Account-Limit': '500' } },
@@ -220,7 +220,7 @@ describe('transferListItems', () => {
   it('should move from a watchlist through its sync removal and shared overlay helper', async () => {
     success();
     server.use(
-      http.post('https://apiz.trakt.tv/sync/watchlist/remove', async ({ request }) => {
+      http.post('https://api.trakt.tv/sync/watchlist/remove', async ({ request }) => {
         const body = await request.json();
         expect(body).toEqual({
           movies: [{ ids: { trakt: 100 } }],

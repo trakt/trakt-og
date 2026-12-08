@@ -47,7 +47,7 @@ A new app is a Standard app. The setup below is ready for one, and doesn't need 
    bun run client:setup <your client id>
    ```
 
-   It creates `projects/client/.env.development` from `.env.example`, which points og at `api.trakt.tv` for a Standard app (`PUBLIC_TRAKT_API=standard`), and adds your client ID. Run it again to change the ID. It also copies `.dev.vars.example` to `.dev.vars`, which opens every page locally and leaves the optional keys empty. With a Premium app, you can set `PUBLIC_TRAKT_API=production` in `.env.development` to use `apiz.trakt.tv`.
+   It creates `projects/client/.env.development` from `.env.example`, which points og at `api.trakt.tv` for a Standard app (`PUBLIC_TRAKT_API=standard`), and adds your client ID. Run it again to change the ID. It also copies `.dev.vars.example` to `.dev.vars`, which opens every page locally and leaves the optional keys empty.
 
 4. **Start the dev server**
 
@@ -63,7 +63,7 @@ A new app is a Standard app. The setup below is ready for one, and doesn't need 
 | ------------------ | ---------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TRAKT_CLIENT_ID`  | `projects/client/.env.development` | Yes                         | Your Trakt app's client ID. It's inlined into the bundle at build time, like trakt-web. A shell export overrides the file.                                                                                                                          |
 | `TRAKT_CLIENT_ID`  | `projects/client/.env.production`  | For local production builds | The og.trakt.tv app's ID, used by `client:build`.                                                                                                                                                                                                   |
-| `PUBLIC_TRAKT_API` | Shell or `.env.development`        | Set by the example          | `standard`, the example's, talks to `https://api.trakt.tv`, for Standard apps. `production`, the default when unset and og.trakt.tv's, talks to `https://apiz.trakt.tv`, for Premium apps. `local` talks to a local API at `http://localhost:8787`. |
+| `PUBLIC_TRAKT_API` | Shell or `.env.development`        | Set by the example          | `standard`, the example's, runs og as a Standard app. `production`, the default when unset and og.trakt.tv's, runs it as one of Trakt's own apps. Both talk to `https://api.trakt.tv`. `local` talks to a local API at `http://localhost:8787`. |
 | `KLIPY_API_KEY`    | `projects/client/.dev.vars`        | No                          | Turns on the GIF picker in comment composers.                                                                                                                                                                                                       |
 | `GITHUB_TOKEN`     | `projects/client/.dev.vars`        | No                          | A read-only GitHub token for the about page's GitHub reads, for the higher rate limit.                                                                                                                                                              |
 
@@ -71,7 +71,7 @@ A new app is a Standard app. The setup below is ready for one, and doesn't need 
 
 ## Standard and Premium apps
 
-The Trakt API serves Standard apps on `https://api.trakt.tv` and Premium apps on `https://apiz.trakt.tv`. `.env.example` sets `PUBLIC_TRAKT_API=standard` for a Standard app. In dev, og logs a hint when apiz refuses your client ID.
+Every app uses `https://api.trakt.tv`. What an app may call depends on its tier. `.env.example` sets `PUBLIC_TRAKT_API=standard` for a Standard app.
 
 Some routes are only open to Trakt's own apps, so neither a Standard nor a Premium app can load them. og hides what's built on them and says so once in the browser console. The rest of the page works:
 - Where to Watch, under the poster, and the Watch now buttons that open it.

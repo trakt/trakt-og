@@ -26,22 +26,22 @@ const missing = () =>
 
 const requests: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/comments/:id', ({ request, params }) => {
+  http.get('https://api.trakt.tv/comments/:id', ({ request, params }) => {
     requests.push(request);
     return HttpResponse.json(comment(Number(params.id)));
   }),
-  http.get('https://apiz.trakt.tv/comments/:id/item', ({ request }) => {
+  http.get('https://api.trakt.tv/comments/:id/item', ({ request }) => {
     requests.push(request);
     return HttpResponse.json(item);
   }),
-  http.get('https://apiz.trakt.tv/comments/:id/replies', ({ request }) => {
+  http.get('https://api.trakt.tv/comments/:id/replies', ({ request }) => {
     requests.push(request);
     return HttpResponse.json([comment(11, 10), comment(12, 10)], {
       headers: { 'X-Pagination-Page': '1', 'X-Pagination-Page-Count': '1' },
     });
   }),
   // Watch Now: the sidebar renders without it.
-  http.get('https://apiz.trakt.tv/*', () => new HttpResponse(null, { status: 404 })),
+  http.get('https://api.trakt.tv/*', () => new HttpResponse(null, { status: 404 })),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
@@ -89,7 +89,7 @@ describe('loadComment', () => {
   });
 
   it("should send a reply to its parent's page at its anchor", async () => {
-    server.use(http.get('https://apiz.trakt.tv/comments/:id', () => HttpResponse.json(comment(11, 10))));
+    server.use(http.get('https://api.trakt.tv/comments/:id', () => HttpResponse.json(comment(11, 10))));
     const thrown = await failure(load('11'));
     expect(isRedirect(thrown) && [thrown.status, thrown.location]).toEqual([302, '/comments/10#comment-11']);
   });
@@ -98,28 +98,28 @@ describe('loadComment', () => {
     expect(await status(load('abc'))).toBe(404);
     expect(requests).toHaveLength(0);
 
-    server.use(http.get('https://apiz.trakt.tv/comments/:id', missing), http.get(/\/comments\/\d+\/item/, missing));
+    server.use(http.get('https://api.trakt.tv/comments/:id', missing), http.get(/\/comments\/\d+\/item/, missing));
     expect(await status(load())).toBe(404);
 
     server.resetHandlers();
-    server.use(http.get('https://apiz.trakt.tv/comments/:id', () => HttpResponse.json({})));
+    server.use(http.get('https://api.trakt.tv/comments/:id', () => HttpResponse.json({})));
     expect(await status(load())).toBe(404);
 
     server.resetHandlers();
-    server.use(http.get('https://apiz.trakt.tv/comments/:id/item', () => HttpResponse.json({ type: 'list' })));
+    server.use(http.get('https://api.trakt.tv/comments/:id/item', () => HttpResponse.json({ type: 'list' })));
     expect(await status(load())).toBe(404);
   });
 
   it('should report failures and an invalid item as 502s', async () => {
-    server.use(http.get('https://apiz.trakt.tv/comments/:id', () => new HttpResponse(null, { status: 503 })));
+    server.use(http.get('https://api.trakt.tv/comments/:id', () => new HttpResponse(null, { status: 503 })));
     expect(await status(load())).toBe(502);
 
     server.resetHandlers();
-    server.use(http.get('https://apiz.trakt.tv/comments/:id/item', () => HttpResponse.json({ movie: 1 })));
+    server.use(http.get('https://api.trakt.tv/comments/:id/item', () => HttpResponse.json({ movie: 1 })));
     expect(await status(load())).toBe(502);
 
     server.resetHandlers();
-    server.use(http.get('https://apiz.trakt.tv/comments/:id/replies', () => new HttpResponse(null, { status: 500 })));
+    server.use(http.get('https://api.trakt.tv/comments/:id/replies', () => new HttpResponse(null, { status: 500 })));
     expect(await status(load())).toBe(502);
   });
 });

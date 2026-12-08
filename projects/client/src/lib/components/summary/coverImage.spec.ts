@@ -56,7 +56,7 @@ describe('setCoverImage', () => {
   it('should send the item as the cover', async () => {
     let body: unknown;
     server.use(
-      http.put('https://apiz.trakt.tv/users/set_cover', async ({ request }) => {
+      http.put('https://api.trakt.tv/users/set_cover', async ({ request }) => {
         body = await request.json();
         return new HttpResponse(null, { status: 204 });
       }),
@@ -67,7 +67,7 @@ describe('setCoverImage', () => {
   });
 
   it('should explain a VIP-only refusal', async () => {
-    server.use(http.put('https://apiz.trakt.tv/users/set_cover', () => new HttpResponse(null, { status: 403 })));
+    server.use(http.put('https://api.trakt.tv/users/set_cover', () => new HttpResponse(null, { status: 403 })));
     expect(await setCoverImage({ fetch, type: 'movie', id: 1 })).toEqual({
       ok: false,
       message: 'This action requires VIP membership.',
@@ -75,7 +75,7 @@ describe('setCoverImage', () => {
   });
 
   it('should fail softly on any other error', async () => {
-    server.use(http.put('https://apiz.trakt.tv/users/set_cover', () => new HttpResponse(null, { status: 500 })));
+    server.use(http.put('https://api.trakt.tv/users/set_cover', () => new HttpResponse(null, { status: 500 })));
     expect((await setCoverImage({ fetch, type: 'movie', id: 1 })).ok).toBe(false);
   });
 });

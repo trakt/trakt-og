@@ -6,14 +6,14 @@ import { workerUnauthorized } from './workerUnauthorized.ts';
 
 const seen: Headers[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/movies/:id', ({ request }) => {
+  http.get('https://api.trakt.tv/movies/:id', ({ request }) => {
     seen.push(request.headers);
     return HttpResponse.json({ title: 'TRON: Legacy' });
   }),
   http.get('http://localhost:8787/movies/:id', () => HttpResponse.json({ title: 'local' })),
-  http.get('https://apiz.trakt.tv/sync/progress/up_next', () => workerUnauthorized()),
-  http.get('https://apiz.trakt.tv/shows/:id/seasons/:season/stats', ({ params }) => HttpResponse.json(params)),
-  http.get('https://apiz.trakt.tv/shows/:id/seasons/:season/episodes/:episode/stats', ({ params }) =>
+  http.get('https://api.trakt.tv/sync/progress/up_next', () => workerUnauthorized()),
+  http.get('https://api.trakt.tv/shows/:id/seasons/:season/stats', ({ params }) => HttpResponse.json(params)),
+  http.get('https://api.trakt.tv/shows/:id/seasons/:season/episodes/:episode/stats', ({ params }) =>
     HttpResponse.json(params),
   ),
 );

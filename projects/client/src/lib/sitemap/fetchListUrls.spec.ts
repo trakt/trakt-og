@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchListUrls } from './fetchListUrls.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const seen: URL[] = [];
 
 const row = (type: 'official' | 'personal', trakt: number) => ({

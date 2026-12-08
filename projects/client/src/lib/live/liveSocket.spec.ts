@@ -7,7 +7,7 @@ import { liveSocket } from './liveSocket.ts';
 
 let director = true;
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/users/settings', () =>
+  http.get('https://api.trakt.tv/users/settings', () =>
     HttpResponse.json({ user: { username: 'sean', vip: true, director, ids: { slug: 'sean' } } }),
   ),
 );

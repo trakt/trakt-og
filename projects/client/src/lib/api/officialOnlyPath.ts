@@ -8,6 +8,6 @@ const OFFICIAL_ONLY = [
 
 /**
  * Whether the API keeps `pathname` (`/movies/fight-club-1999/watchnow/us`) for Trakt's own apps. Any other client ID,
- * Premium included, gets a 403 there on either host.
+ * Premium included, gets a 403 there.
  */
 export const officialOnlyPath = (pathname: string) => OFFICIAL_ONLY.some((pattern) => pattern.test(pathname));

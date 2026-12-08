@@ -4,9 +4,9 @@ import { liveConfig } from './liveConfig.ts';
 describe('liveConfig', () => {
   it('should read back what it wrote', () => {
     const headers = new Headers();
-    liveConfig.write(headers, { apiKey: 'key', environment: 'https://apiz.trakt.tv' });
+    liveConfig.write(headers, { apiKey: 'key', environment: 'https://api.trakt.tv' });
 
-    expect(liveConfig.read(headers)).toEqual({ apiKey: 'key', environment: 'https://apiz.trakt.tv' });
+    expect(liveConfig.read(headers)).toEqual({ apiKey: 'key', environment: 'https://api.trakt.tv' });
   });
 
   it('should refuse missing settings or an API base that is not https or localhost', () => {

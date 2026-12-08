@@ -5,7 +5,7 @@ import { workerUnauthorized } from '../api/workerUnauthorized.ts';
 import { dashboardFrameFixture } from './dashboardFrameFixture.ts';
 import { loadDashboard } from './loadDashboard.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const profile = {
   username: 'tester',
   private: false,

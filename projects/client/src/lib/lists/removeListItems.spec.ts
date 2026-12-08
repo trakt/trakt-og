@@ -9,7 +9,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const endpoint = 'https://apiz.trakt.tv/users/sean/lists/7/items/remove';
+const endpoint = 'https://api.trakt.tv/users/sean/lists/7/items/remove';
 const notify = { error: vi.fn() };
 const remove = () =>
   removeListItems({

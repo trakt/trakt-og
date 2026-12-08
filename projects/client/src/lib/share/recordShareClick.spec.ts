@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { recordShareArrival, recordShareClick } from './recordShareClick.ts';
 
-const CLICK = 'https://apiz.trakt.tv/v3/shares/click';
+const CLICK = 'https://api.trakt.tv/v3/shares/click';
 const click = { code: 'Ab12Cd34Ef56', url: 'https://og.trakt.tv/movies/tron-1982?share=Ab12Cd34Ef56' };
 const sent: unknown[] = [];
 const server = setupServer();

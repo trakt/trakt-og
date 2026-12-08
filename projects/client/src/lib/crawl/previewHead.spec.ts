@@ -22,7 +22,7 @@ const TRON = {
 function movieApi() {
   const reads: string[] = [];
   server.use(
-    http.get('https://apiz.trakt.tv/movies/:id', ({ request }) => {
+    http.get('https://api.trakt.tv/movies/:id', ({ request }) => {
       reads.push(new URL(request.url).pathname);
       return HttpResponse.json(TRON);
     }),

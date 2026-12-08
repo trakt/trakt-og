@@ -7,16 +7,16 @@ import { loadMovieReleases } from './loadMovieReleases.ts';
 const movie = { title: 'Fight Club', year: 1999, ids: { trakt: 1, slug: 'fight-club-1999' }, country: 'us' };
 const requests: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/movies/:id', ({ request }) => {
+  http.get('https://api.trakt.tv/movies/:id', ({ request }) => {
     requests.push(request);
     return HttpResponse.json(movie);
   }),
-  http.get('https://apiz.trakt.tv/movies/:id/releases', ({ request }) => {
+  http.get('https://api.trakt.tv/movies/:id/releases', ({ request }) => {
     requests.push(request);
     return HttpResponse.json([{ country: 'us', release_date: '1999-10-15', release_type: 'limited' }]);
   }),
   // Watch Now: the sidebar renders without it.
-  http.get('https://apiz.trakt.tv/*', () => new HttpResponse(null, { status: 404 })),
+  http.get('https://api.trakt.tv/*', () => new HttpResponse(null, { status: 404 })),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
@@ -53,11 +53,11 @@ describe('loadMovieReleases', () => {
   it('should ask for Watch Now while the movie is still loading', async () => {
     const watchNow = Promise.withResolvers<void>();
     server.use(
-      http.get('https://apiz.trakt.tv/movies/:id', async () => {
+      http.get('https://api.trakt.tv/movies/:id', async () => {
         await watchNow.promise;
         return HttpResponse.json(movie);
       }),
-      http.get('https://apiz.trakt.tv/movies/:id/watchnow/:country', () => {
+      http.get('https://api.trakt.tv/movies/:id/watchnow/:country', () => {
         watchNow.resolve();
         return new HttpResponse(null, { status: 404 });
       }),
@@ -69,16 +69,16 @@ describe('loadMovieReleases', () => {
     expect(isRedirect(thrown) && thrown.location).toBe('/movies/fight-club-1999/releases');
   });
   it('should distinguish a missing movie from a failed release service', async () => {
-    server.use(http.get('https://apiz.trakt.tv/movies/:id', () => new HttpResponse(null, { status: 404 })));
+    server.use(http.get('https://api.trakt.tv/movies/:id', () => new HttpResponse(null, { status: 404 })));
     const missing = await failure(load());
     expect(isHttpError(missing) && missing.status).toBe(404);
     server.resetHandlers();
-    server.use(http.get('https://apiz.trakt.tv/movies/:id/releases', () => new HttpResponse(null, { status: 500 })));
+    server.use(http.get('https://api.trakt.tv/movies/:id/releases', () => new HttpResponse(null, { status: 500 })));
     const failed = await failure(load());
     expect(isHttpError(failed) && failed.status).toBe(502);
   });
   it('should expose an empty release list for the accessible empty state', async () => {
-    server.use(http.get('https://apiz.trakt.tv/movies/:id/releases', () => HttpResponse.json([])));
+    server.use(http.get('https://api.trakt.tv/movies/:id/releases', () => HttpResponse.json([])));
     expect((await load()).releases.countries).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { plainTextErrorFetch } from './plainTextErrorFetch.ts';
 
 const JSON_TYPE = 'application/json; charset=utf-8';
-const answer = (response: Response) => plainTextErrorFetch(() => Promise.resolve(response))('https://apiz.trakt.tv/x');
+const answer = (response: Response) => plainTextErrorFetch(() => Promise.resolve(response))('https://api.trakt.tv/x');
 
 describe('plainTextErrorFetch', () => {
   it("should relabel the worker's plain-text error body as text, keeping the status and headers", async () => {

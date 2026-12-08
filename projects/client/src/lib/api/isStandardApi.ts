@@ -1,7 +1,7 @@
-import { apiEnvironment } from './apiEnvironment.ts';
+import { PUBLIC_TRAKT_API } from '$app/env/public';
 
 /**
- * og talks to api.trakt.tv for a Standard app (`PUBLIC_TRAKT_API=standard`), which may never call Official-only
- * routes. Features built on them hide up front instead of failing.
+ * Whether og runs as a Standard app (`PUBLIC_TRAKT_API=standard`), which may never call Official-only routes.
+ * Features built on them hide up front instead of failing.
  */
-export const isStandardApi = () => apiEnvironment() === apiEnvironment('standard');
+export const isStandardApi = () => PUBLIC_TRAKT_API === 'standard';

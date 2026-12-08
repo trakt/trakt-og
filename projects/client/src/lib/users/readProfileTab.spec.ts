@@ -44,7 +44,7 @@ describe('util: readProfileTab', () => {
         frame: later(VISIBLE),
         read: async ({ fetch: send, token }) => {
           reads.push(token);
-          await send('https://apiz.trakt.tv/users/tester/history');
+          await send('https://api.trakt.tv/users/tester/history');
           return token ?? 'anonymous';
         },
       });
@@ -61,7 +61,7 @@ describe('util: readProfileTab', () => {
         return later(new Response());
       };
       const read = async ({ fetch: send }: { fetch: typeof globalThis.fetch }) => {
-        await send('https://apiz.trakt.tv/users/tester/history');
+        await send('https://api.trakt.tv/users/tester/history');
         throw new Error('cancelled');
       };
       expect(await readProfileTab({ fetch, token: 'abc', frame: later(LOCKED), read })).toEqual({

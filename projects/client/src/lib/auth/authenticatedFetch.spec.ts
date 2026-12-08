@@ -14,7 +14,7 @@ describe('authenticatedFetch', () => {
     const { manager } = fakeUserManager({ current: fakeUser('abc', 3600) });
     const baseFetch = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null)));
 
-    await authenticatedFetch({ manager, baseFetch })('https://apiz.trakt.tv/x');
+    await authenticatedFetch({ manager, baseFetch })('https://api.trakt.tv/x');
 
     expect(bearerOf(baseFetch.mock.calls.at(0))).toBe('Bearer abc');
   });
@@ -29,7 +29,7 @@ describe('authenticatedFetch', () => {
       .mockResolvedValueOnce(new Response(null, { status: 401 }))
       .mockResolvedValueOnce(new Response(null, { status: 200 }));
 
-    const response = await authenticatedFetch({ manager, baseFetch })('https://apiz.trakt.tv/x');
+    const response = await authenticatedFetch({ manager, baseFetch })('https://api.trakt.tv/x');
 
     expect(response.status).toBe(200);
     expect(baseFetch).toHaveBeenCalledTimes(2);
@@ -43,7 +43,7 @@ describe('authenticatedFetch', () => {
     });
     const baseFetch = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 401 })));
 
-    const response = await authenticatedFetch({ manager, baseFetch })('https://apiz.trakt.tv/x');
+    const response = await authenticatedFetch({ manager, baseFetch })('https://api.trakt.tv/x');
 
     expect(response.status).toBe(401);
     expect(baseFetch).toHaveBeenCalledTimes(1);
@@ -57,9 +57,9 @@ describe('authenticatedFetch', () => {
     const baseFetch = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 401 })));
     const fetchAsViewer = authenticatedFetch({ manager: fake.manager, baseFetch });
 
-    await fetchAsViewer('https://apiz.trakt.tv/x');
+    await fetchAsViewer('https://api.trakt.tv/x');
     fake.getUser.mockResolvedValue(fakeUser('renewed', 3600));
-    const response = await fetchAsViewer('https://apiz.trakt.tv/x');
+    const response = await fetchAsViewer('https://api.trakt.tv/x');
 
     expect(response.status).toBe(401);
     expect(fake.signinSilent).toHaveBeenCalledTimes(1);
@@ -74,10 +74,10 @@ describe('authenticatedFetch', () => {
     const baseFetch = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 401 })));
     const fetchAsViewer = authenticatedFetch({ manager: fake.manager, baseFetch });
 
-    await fetchAsViewer('https://apiz.trakt.tv/x');
+    await fetchAsViewer('https://api.trakt.tv/x');
     fake.getUser.mockResolvedValue(fakeUser('renewed', 0));
     fake.signinSilent.mockResolvedValue(fakeUser('next', 3600));
-    await fetchAsViewer('https://apiz.trakt.tv/x');
+    await fetchAsViewer('https://api.trakt.tv/x');
 
     expect(fake.signinSilent).toHaveBeenCalledTimes(2);
   });
@@ -86,7 +86,7 @@ describe('authenticatedFetch', () => {
     const fake = fakeUserManager({});
     const baseFetch = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 401 })));
 
-    await authenticatedFetch({ manager: fake.manager, baseFetch })('https://apiz.trakt.tv/x');
+    await authenticatedFetch({ manager: fake.manager, baseFetch })('https://api.trakt.tv/x');
 
     expect(bearerOf(baseFetch.mock.calls.at(0))).toBeNull();
     expect(fake.signinSilent).not.toHaveBeenCalled();

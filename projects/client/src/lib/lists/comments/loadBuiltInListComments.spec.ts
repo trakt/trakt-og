@@ -20,7 +20,7 @@ const comment = (id: number, slug: string) => ({
   user_stats: { play_count: 0, completed_count: 0 },
 });
 const server = setupServer(
-  http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/(watchlist|favorites)\/comments\//, ({ request }) => {
+  http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/(watchlist|favorites)\/comments\//, ({ request }) => {
     seen.push(request);
     return HttpResponse.json([comment(1, 'reader'), comment(2, 'writer')], {
       headers: {
@@ -31,7 +31,7 @@ const server = setupServer(
       },
     });
   }),
-  http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/(watchlist|favorites)\/all\/rank\/asc/, ({ request }) => {
+  http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/(watchlist|favorites)\/all\/rank\/asc/, ({ request }) => {
     seen.push(request);
     return HttpResponse.json([
       {
@@ -105,7 +105,7 @@ describe('loadBuiltInListComments', () => {
     ]) {
       server.use(
         http.get(
-          'https://apiz.trakt.tv/users/tester/watchlist/comments/likes',
+          'https://api.trakt.tv/users/tester/watchlist/comments/likes',
           () => new HttpResponse(null, { status }),
         ),
       );
@@ -114,7 +114,7 @@ describe('loadBuiltInListComments', () => {
   });
   it('should return an empty list and no item id when there are no comments', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/tester/watchlist/comments/likes', () =>
+      http.get('https://api.trakt.tv/users/tester/watchlist/comments/likes', () =>
         HttpResponse.json([], {
           headers: { 'X-Pagination-Item-Count': '0', 'X-Pagination-Page-Count': '1' },
         }),
@@ -124,7 +124,7 @@ describe('loadBuiltInListComments', () => {
   });
   it('should render no private comments on a stale token and cap oversized page sizes', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/tester/watchlist/comments/likes', ({ request }) => {
+      http.get('https://api.trakt.tv/users/tester/watchlist/comments/likes', ({ request }) => {
         seen.push(request);
         // The worker's 401 is plain text under a JSON content type.
         return request.headers.has('authorization')

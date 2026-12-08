@@ -17,14 +17,14 @@ const paths = {
   dvd: 'dvd',
 } as const;
 
-/** Subscriptions always use apiz, without OAuth headers, dates or the calendar page's filters. */
+/** Subscriptions always use the API, without OAuth headers, dates or the calendar page's filters. */
 export function calendarFeedUrls(settings: unknown): Readonly<Record<string, string | null>> {
   const parsed = feedSettings.safeParse(settings);
   const token = parsed.success && parsed.data.user.vip ? parsed.data.account.token : null;
   return Object.fromEntries(
     Object.entries(paths).map(([slug, path]) => [
       slug,
-      token ? `https://apiz.trakt.tv/calendars/my/${path}.ics?${new URLSearchParams({ slurm: token })}` : null,
+      token ? `https://api.trakt.tv/calendars/my/${path}.ics?${new URLSearchParams({ slurm: token })}` : null,
     ]),
   );
 }

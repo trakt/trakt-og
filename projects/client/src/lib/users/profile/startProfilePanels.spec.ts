@@ -10,7 +10,7 @@ import { toProfileUser } from '../toProfileUser.ts';
 import { profileBoxesVersion } from './boxes/profileBoxes.ts';
 import { startProfilePanels } from './startProfilePanels.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const now = new Date('2026-09-29T15:00:00Z');
 const seen: Request[] = [];
 
@@ -51,7 +51,7 @@ const play = (id: number) => ({
 });
 
 const server = setupServer(
-  http.get(/^https:\/\/apiz\.trakt\.tv\//, ({ request }) => {
+  http.get(/^https:\/\/api\.trakt\.tv\//, ({ request }) => {
     seen.push(request);
     const { pathname, searchParams } = new URL(request.url);
     if (pathname === '/users/tester/watched/movies' && searchParams.get('limit') !== '1') {

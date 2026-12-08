@@ -6,7 +6,7 @@ import { workerUnauthorized } from '../../api/workerUnauthorized.ts';
 import { createOverlay } from '../../overlay/createOverlay.svelte.ts';
 import { changeVisibility } from './changeVisibility.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const AT = '2026-09-29T12:00:00.000Z';
 const target = { type: 'show' as const, id: 1, title: 'Breaking Bad' };
 const server = setupServer();

@@ -26,7 +26,7 @@ function refusedTokens(manager: UserManager): Set<string> {
 }
 
 /**
- * Browser fetch for apiz that sends the stored user's Bearer token. A 401 renews the token and retries once, unless a
+ * Browser fetch for the API that sends the stored user's Bearer token. A 401 renews the token and retries once, unless a
  * renewed token that hasn't expired was refused already.
  * Pass it to `api({ fetch })` or `rawApiFetch({ fetch })` without a `token`.
  */

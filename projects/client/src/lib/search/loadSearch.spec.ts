@@ -7,14 +7,14 @@ import { loadSearch } from './loadSearch.ts';
 const SHOW = { title: 'Breaking Bad', year: 2008, ids: { trakt: 1388, slug: 'breaking-bad' } };
 const seen: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/search/:type', ({ request }) => {
+  http.get('https://api.trakt.tv/search/:type', ({ request }) => {
     seen.push(request);
     if (request.headers.get('authorization') === 'Bearer stale') return new HttpResponse(null, { status: 401 });
     return HttpResponse.json([{ score: 1, type: 'show', show: SHOW }], {
       headers: { 'X-Pagination-Page': '2', 'X-Pagination-Page-Count': '3', 'X-Pagination-Item-Count': '80' },
     });
   }),
-  http.get('https://apiz.trakt.tv/search/:idType/:id', ({ params }) =>
+  http.get('https://api.trakt.tv/search/:idType/:id', ({ params }) =>
     HttpResponse.json(params.id === 'tt0903747' ? [{ score: 1, type: 'show', show: SHOW }] : []),
   ),
 );
@@ -59,7 +59,7 @@ describe('loadSearch', () => {
 
   it('should cap public search limits at 50', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/search/:type', ({ request }) => {
+      http.get('https://api.trakt.tv/search/:type', ({ request }) => {
         seen.push(request);
         return HttpResponse.json([{ type: 'show', show: SHOW }], {
           headers: {
@@ -110,7 +110,7 @@ describe('loadSearch', () => {
 
   it('should validate API Hide results before mapping them', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/search/:type', () =>
+      http.get('https://api.trakt.tv/search/:type', () =>
         HttpResponse.json([{ type: 'show', show: { title: 'Bad' } }], { headers: { 'X-Runtime': '0.01' } }),
       ),
     );
@@ -150,8 +150,8 @@ describe('loadSearch', () => {
     };
     const lists = (path: string) => {
       server.use(
-        http.get('https://apiz.trakt.tv/lists/popular', popular),
-        http.get('https://apiz.trakt.tv/lists/popular/:type', popular),
+        http.get('https://api.trakt.tv/lists/popular', popular),
+        http.get('https://api.trakt.tv/lists/popular/:type', popular),
       );
       return search(path, { type: 'lists' });
     };
@@ -179,7 +179,7 @@ describe('loadSearch', () => {
     });
 
     it('should turn a failed browse into a 502', async () => {
-      server.use(http.get('https://apiz.trakt.tv/lists/popular/:type', () => new HttpResponse(null, { status: 500 })));
+      server.use(http.get('https://api.trakt.tv/lists/popular/:type', () => new HttpResponse(null, { status: 500 })));
       expect(await thrownBy(search('/search/lists?type=personal', { type: 'lists' }))).toBe(502);
     });
   });
@@ -198,7 +198,7 @@ describe('loadSearch', () => {
 
   it('should reject malformed successful responses at the boundary', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/search/:type', () =>
+      http.get('https://api.trakt.tv/search/:type', () =>
         HttpResponse.json([{ type: 'show', show: { title: 'Bad' } }]),
       ),
     );
@@ -206,7 +206,7 @@ describe('loadSearch', () => {
   });
 
   it('should turn an API failure into a 502', async () => {
-    server.use(http.get('https://apiz.trakt.tv/search/:type', () => new HttpResponse(null, { status: 500 })));
+    server.use(http.get('https://api.trakt.tv/search/:type', () => new HttpResponse(null, { status: 500 })));
     expect(await thrownBy(search('/search?query=bad'))).toBe(502);
   });
 

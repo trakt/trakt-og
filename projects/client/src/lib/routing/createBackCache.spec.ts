@@ -3,7 +3,7 @@ import { createBackCache, isWholeData, pageOf } from './createBackCache.ts';
 
 const ORIGIN = 'https://og.example';
 const DATA = `${ORIGIN}/discover/__data.json?x-sveltekit-invalidated=01`;
-const API = 'https://apiz.example/sync/history';
+const API = 'https://api.example/sync/history';
 const BODY = '{"type":"data","nodes":[{"type":"skip"},{"type":"data","data":[{}],"uses":{}}]}\n';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve));

@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { api } from '../../api/api.ts';
 import { commentsClient } from './commentsClient.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const pages = (page: number, total: number) => ({
   'X-Pagination-Page': String(page),
   'X-Pagination-Page-Count': String(total),

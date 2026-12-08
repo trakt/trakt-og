@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchSchedule } from './fetchSchedule.ts';
 import { scheduleFixture } from './scheduleFixture.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const NOW = new Date('2026-09-30T08:00:00Z');
 const seen: URL[] = [];
 const server = setupServer();

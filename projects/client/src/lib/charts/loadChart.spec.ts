@@ -8,14 +8,14 @@ import { loadChart } from './loadChart.ts';
 const SHOW = { title: 'Severance', year: 2022, ids: { trakt: 1, slug: 'severance' }, first_aired: '2022-02-18' };
 const seen: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/shows/recommendations', ({ request }) => {
+  http.get('https://api.trakt.tv/shows/recommendations', ({ request }) => {
     seen.push(request);
     return HttpResponse.json([{ show: SHOW, score: 1, sources: [] }], {
       headers: { 'X-Pagination-Page': '1', 'X-Pagination-Page-Count': '3' },
     });
   }),
   // Trending's Live now asks the movies chart too.
-  http.get('https://apiz.trakt.tv/movies/trending', () => HttpResponse.json([])),
+  http.get('https://api.trakt.tv/movies/trending', () => HttpResponse.json([])),
 );
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
@@ -64,7 +64,7 @@ describe('loadChart recommendations', () => {
   });
 
   it("should cut the chart's pages from one request: 38 on the first, then 36 each", async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/recommendations', () => HttpResponse.json(shows(100))));
+    server.use(http.get('https://api.trakt.tv/shows/recommendations', () => HttpResponse.json(shows(100))));
 
     const first = await recommendations('fake-token', '');
     const second = await recommendations('fake-token', '?page=2');
@@ -79,7 +79,7 @@ describe('loadChart recommendations', () => {
   });
 
   it('should keep a page past the end empty, on the last page', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/recommendations', () => HttpResponse.json(shows(40))));
+    server.use(http.get('https://api.trakt.tv/shows/recommendations', () => HttpResponse.json(shows(40))));
 
     const data = await recommendations('fake-token', '?page=9');
 
@@ -89,7 +89,7 @@ describe('loadChart recommendations', () => {
 
   it('should ask Coming Soon for its 100 titles, without filters or ignores', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/shows/recommendations/anticipated', ({ request }) => {
+      http.get('https://api.trakt.tv/shows/recommendations/anticipated', ({ request }) => {
         seen.push(request);
         return HttpResponse.json(shows(100).map((row) => ({ ...row, released: null })));
       }),
@@ -118,7 +118,7 @@ describe('loadChart recommendations', () => {
 
   it("should keep each pick's sources for its Why this?", async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/shows/recommendations', () =>
+      http.get('https://api.trakt.tv/shows/recommendations', () =>
         HttpResponse.json([
           {
             show: SHOW,
@@ -164,7 +164,7 @@ describe('loadChart recommendations', () => {
   });
 
   it('should keep the page and flag the recommendations when the API fails', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/recommendations', () => new HttpResponse(null, { status: 500 })));
+    server.use(http.get('https://api.trakt.tv/shows/recommendations', () => new HttpResponse(null, { status: 500 })));
     const data = await recommendations('fake-token');
 
     expect(data.failed).toBe(true);
@@ -173,7 +173,7 @@ describe('loadChart recommendations', () => {
 
   it('should flag the recommendations when the body is not a list of shows and movies', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/shows/recommendations', () => HttpResponse.json([{ show: { title: 1 } }])),
+      http.get('https://api.trakt.tv/shows/recommendations', () => HttpResponse.json([{ show: { title: 1 } }])),
     );
     const data = await recommendations('fake-token');
 
@@ -187,7 +187,7 @@ describe('loadChart recommendations', () => {
   });
 
   it('should send a viewer whose token stopped working to sign in', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/recommendations', () => new HttpResponse(null, { status: 401 })));
+    server.use(http.get('https://api.trakt.tv/shows/recommendations', () => new HttpResponse(null, { status: 401 })));
     expect(await redirectOf(recommendations('stale'))).toBe(
       '/signin?redirect_to=%2Fshows%2Frecommendations%3Fpage%3D2',
     );
@@ -214,7 +214,7 @@ describe('loadChart hide menu', () => {
   };
 
   it('should ask the API to drop watched and watchlisted items with the token', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/trending', ({ request }) => respond(request)));
+    server.use(http.get('https://api.trakt.tv/shows/trending', ({ request }) => respond(request)));
     const data = await trending('fake-token', 'watched,watchlisted,rated');
 
     const request = seen.at(0);
@@ -225,7 +225,7 @@ describe('loadChart hide menu', () => {
   });
 
   it("should start the sidebar collapsed when SidebarFrame's cookie says so", async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/trending', ({ request }) => respond(request)));
+    server.use(http.get('https://api.trakt.tv/shows/trending', ({ request }) => respond(request)));
     const data = await loadChart({
       fetch: globalThis.fetch,
       token: null,
@@ -240,14 +240,14 @@ describe('loadChart hide menu', () => {
   });
 
   it('should keep the public request when the API has nothing to drop', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/trending', ({ request }) => respond(request)));
+    server.use(http.get('https://api.trakt.tv/shows/trending', ({ request }) => respond(request)));
     await trending('fake-token', 'rated');
 
     expect(seen.at(0)?.headers.get('authorization')).toBeNull();
   });
 
   it('should fall back to the public chart when the token stopped working', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/trending', ({ request }) => respond(request)));
+    server.use(http.get('https://api.trakt.tv/shows/trending', ({ request }) => respond(request)));
     const data = await trending('stale', 'watched');
 
     expect(seen.map((request) => request.headers.get('authorization'))).toEqual(['Bearer stale', null]);
@@ -267,10 +267,10 @@ describe('loadChart live now', () => {
 
   it("should load trending's Live now from both charts", async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/shows/trending', () =>
+      http.get('https://api.trakt.tv/shows/trending', () =>
         HttpResponse.json([{ watchers: 3, show: SHOW }], { headers: { 'X-Trending-User-Count': '6473' } }),
       ),
-      http.get('https://apiz.trakt.tv/movies/trending', () =>
+      http.get('https://api.trakt.tv/movies/trending', () =>
         HttpResponse.json([], { headers: { 'X-Trending-User-Count': '2494' } }),
       ),
     );
@@ -309,7 +309,7 @@ describe('loadChart advanced filters', () => {
   // Filtered, the unfiltered size loads alongside (one row), so the chart's own request is the other one.
   const chartRequest = () => seen.find((request) => new URL(request.url).searchParams.get('limit') !== '1');
   const chart = () =>
-    http.get('https://apiz.trakt.tv/shows/watched/monthly', ({ request }) => {
+    http.get('https://api.trakt.tv/shows/watched/monthly', ({ request }) => {
       seen.push(request);
       return HttpResponse.json([{ watcher_count: 3, play_count: 4, show: SHOW }]);
     });
@@ -338,7 +338,7 @@ describe('loadChart advanced filters', () => {
 
   it('should load the unfiltered size alongside, so the sidebar counts "12 of 735"', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/shows/watched/monthly', ({ request }) => {
+      http.get('https://api.trakt.tv/shows/watched/monthly', ({ request }) => {
         seen.push(request);
         const filtered = new URL(request.url).searchParams.has('genres');
         return HttpResponse.json([{ watcher_count: 3, play_count: 4, show: SHOW }], {
@@ -365,7 +365,7 @@ describe('loadChart advanced filters', () => {
   it("should filter watch now with the token and load the picked services for the viewer's country", async () => {
     server.use(
       chart(),
-      http.get('https://apiz.trakt.tv/watchnow/sources/gb', () =>
+      http.get('https://api.trakt.tv/watchnow/sources/gb', () =>
         HttpResponse.json([
           {
             gb: [
@@ -399,7 +399,7 @@ describe('loadChart pages', () => {
     });
   // A chart of 738 shows, each titled by its place.
   const chart = () =>
-    http.get('https://apiz.trakt.tv/shows/popular', ({ request }) => {
+    http.get('https://api.trakt.tv/shows/popular', ({ request }) => {
       seen.push(request);
       const params = new URL(request.url).searchParams;
       const [page, limit] = [Number(params.get('page')), Number(params.get('limit'))];

@@ -18,7 +18,7 @@ const client = api({ fetch: (...args: Parameters<typeof globalThis.fetch>) => gl
 describe('util: sumTrendingWatchers', () => {
   it('should read the filtered chart whole and add up its pages', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/shows/trending', ({ request }) => {
+      http.get('https://api.trakt.tv/shows/trending', ({ request }) => {
         const url = new URL(request.url);
         seen.push(url);
         const users = url.searchParams.get('page') === '1' ? 1200 : 40;
@@ -41,7 +41,7 @@ describe('util: sumTrendingWatchers', () => {
   });
 
   it("should give null when the chart's first page doesn't load", async () => {
-    server.use(http.get('https://apiz.trakt.tv/movies/trending', () => new HttpResponse(null, { status: 500 })));
+    server.use(http.get('https://api.trakt.tv/movies/trending', () => new HttpResponse(null, { status: 500 })));
 
     expect(await sumTrendingWatchers({ client, type: 'movies' })).toBeNull();
   });

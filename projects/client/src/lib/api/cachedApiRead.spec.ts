@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { cachedApiRead } from './cachedApiRead.ts';
 import type { ResponseCache } from './ResponseCache.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const ORIGIN = 'https://og.trakt.tv';
 
 type Kept = { status: number; headers: [string, string][]; body: string };
@@ -99,16 +99,16 @@ describe('util: cachedApiRead', () => {
 
     expect(load).toHaveBeenCalledOnce();
     expect([...kept.keys()]).toEqual([
-      `${ORIGIN}/_cache/api/${TRAKT_CLIENT_ID}/apiz.trakt.tv/movies/trending?extended=full%2Cimages&limit=20`,
+      `${ORIGIN}/_cache/api/${TRAKT_CLIENT_ID}/api.trakt.tv/movies/trending?extended=full%2Cimages&limit=20`,
     ]);
   });
 
-  it('should keep the Standard API apart from production', async () => {
+  it('should keep a local API apart from the real one', async () => {
     const { cache } = memoryCache();
     const load = loader();
 
     await read({ cache, load, path: '/movies/trending' });
-    await read({ cache, load, path: '/movies/trending', base: 'https://api.trakt.tv' });
+    await read({ cache, load, path: '/movies/trending', base: 'http://localhost:8787' });
 
     expect(load).toHaveBeenCalledTimes(2);
   });

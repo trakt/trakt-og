@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { rawApiFetch } from '../api/rawApiFetch.ts';
 import { sliceSources } from './sliceSources.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const seen: string[] = [];
 const server = setupServer();
 const get = (path: string) => rawApiFetch({ path, token: 't' });

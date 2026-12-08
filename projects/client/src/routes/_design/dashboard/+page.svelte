@@ -175,7 +175,7 @@ const recentPlays = $derived(
   // The fixture's week, through the real fetchers: the worker answers each window with its rows.
   const socialNow = new Date();
   const socialWorker = (input: Request | URL | string) => {
-    const url = new URL(input instanceof Request ? input.url : input, 'https://apiz.trakt.tv');
+    const url = new URL(input instanceof Request ? input.url : input, 'https://api.trakt.tv');
     const start = Date.parse(url.searchParams.get('start_at') ?? '');
     const end = Date.parse(url.searchParams.get('end_at') ?? '');
     const rows = socialFeedFixture.rows(socialNow).filter(({ activity_at }) => {

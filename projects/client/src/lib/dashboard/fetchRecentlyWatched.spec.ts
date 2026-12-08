@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchRecentlyWatched } from './fetchRecentlyWatched.ts';
 import { recentlyWatchedFixture } from './recentlyWatchedFixture.ts';
 
-const HISTORY = 'https://apiz.trakt.tv/sync/history';
+const HISTORY = 'https://api.trakt.tv/sync/history';
 const seen: Request[] = [];
 const server = setupServer();
 const datePreferences = { order: 'mdy', hour24: false, timeZone: 'UTC', weekStartDay: 0 } as const;

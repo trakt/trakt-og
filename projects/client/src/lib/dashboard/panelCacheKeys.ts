@@ -16,6 +16,12 @@ const watched = ({ movies, episodes, shows }: LastActivitiesResponse) => [
   shows?.dropped_at,
 ];
 
+/** A closed month's plays move only when plays are added to it or taken out, which moves the watched stamps. */
+export const recapMonthsKey = (
+  activities: LastActivitiesResponse,
+  closed: readonly { start: string; end: string }[],
+) => [...watched(activities), closed];
+
 export const upNextKey = (activities: LastActivitiesResponse, settings: DashboardSettings['upNext']) => [
   ...watched(activities),
   settings,

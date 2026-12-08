@@ -71,9 +71,14 @@ export class SocialCircle {
     return request;
   }
 
+  /** The week, for Hot in Your Network, once the feed lands and the viewer follows anyone. */
+  loadWeek(): void {
+    this.feed.then(({ follows }) => (follows ? this.load('week') : undefined)).catch(() => {});
+  }
+
   /**
-   * Once the feed lands and the viewer follows anyone: who's watching, now and every 2 minutes while visible, and the
-   * week, for Hot in Your Network. The clock runs from the start. Returns the stop.
+   * Once the feed lands and the viewer follows anyone: who's watching, now and every 2 minutes while visible. The
+   * clock runs from the start. Returns the stop.
    */
   start(): () => void {
     let stopPolling = () => {};
@@ -88,7 +93,6 @@ export class SocialCircle {
             this.now = new Date();
           },
         });
-        return this.load('week');
       })
       .catch(() => {});
     const clock = setInterval(() => (this.now = new Date()), CLOCK_MS);

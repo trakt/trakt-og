@@ -13,7 +13,7 @@ import { fetchRecentlyWatched } from './fetchRecentlyWatched.ts';
 import { fetchRecommendations } from './fetchRecommendations.ts';
 import { fetchSchedule } from './fetchSchedule.ts';
 import { fetchSocialFeed } from './fetchSocialFeed.ts';
-import { fetchUpNext } from './fetchUpNext.ts';
+import { fetchUpNext, type UpNextTicks } from './fetchUpNext.ts';
 import { fetchWatchlist } from './fetchWatchlist.ts';
 import { dailyKey, recentlyWatchedKey, upNextKey, watchlistKey } from './panelCacheKeys.ts';
 
@@ -36,6 +36,8 @@ type Params = {
   /** A saved panel shows at once; when your activity has moved since, its fresh read arrives here. */
   onUpdate: (panels: Partial<DashboardPanels>) => void;
   now: Date;
+  /** The Up Next ticks read so far, which a later read of Up Next reuses for shows whose progress hasn't moved. */
+  upNextTicks?: UpNextTicks;
 };
 
 /** What the server renders, and the browser until its reads start: a panel's placeholder, which never resolves. */
@@ -72,6 +74,7 @@ export function startDashboardPanels({
   activities,
   onUpdate,
   now,
+  upNextTicks,
 }: Params): DashboardPanels {
   const { hidden } = dashboard;
   const client = api({ fetch });
@@ -99,7 +102,7 @@ export function startDashboardPanels({
         'recaps',
         MAX_AGE_MS,
         (latest) => dailyKey(latest, datePreferences, now),
-        () => fetchRecapRibbon({ client, slug, timeZone: datePreferences.timeZone, now }),
+        () => fetchRecapRibbon({ client, slug, timeZone: datePreferences.timeZone, now, activities }),
       ),
     ),
     upNext: unless(hidden.upNext, () =>
@@ -108,7 +111,7 @@ export function startDashboardPanels({
         'up-next',
         UP_NEXT_MAX_AGE_MS,
         (latest) => upNextKey(latest, dashboard.upNext),
-        () => fetchUpNext({ api: client, username: slug, settings: dashboard.upNext, fetch }),
+        () => fetchUpNext({ api: client, username: slug, settings: dashboard.upNext, fetch, ticks: upNextTicks }),
       ),
     ),
     schedule: unless(hidden.schedule, () =>

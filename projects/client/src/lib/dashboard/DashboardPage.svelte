@@ -34,7 +34,7 @@ import { fetchRecapSplit } from '#lib/dashboard/fetchRecapSplit.ts';
 import { fetchRecommendations } from '#lib/dashboard/fetchRecommendations.ts';
 import { fetchSchedule } from '#lib/dashboard/fetchSchedule.ts';
 import { fetchRecentlyWatched } from '#lib/dashboard/fetchRecentlyWatched.ts';
-import { fetchUpNext } from '#lib/dashboard/fetchUpNext.ts';
+import { fetchUpNext, type UpNextTicks } from '#lib/dashboard/fetchUpNext.ts';
 import { fetchPinnedList } from '#lib/dashboard/fetchPinnedList.ts';
 import { fetchPinnedListStats } from '#lib/dashboard/fetchPinnedListStats.ts';
 import { fetchWatchlist } from '#lib/dashboard/fetchWatchlist.ts';
@@ -50,7 +50,9 @@ import {
   pendingDashboardPanels,
   startDashboardPanels,
 } from '#lib/dashboard/startDashboardPanels.ts';
+import { playsAreFresh } from '#lib/dashboard/playsAreFresh.ts';
 import { refreshOnReturn } from '#lib/dashboard/refreshOnReturn.ts';
+import { overlay } from '#lib/overlay/overlay.ts';
 import { toStatsPanel } from '#lib/dashboard/toStatsPanel.ts';
 import type { loadDashboard } from '#lib/dashboard/loadDashboard.ts';
 import type { DatePreferences } from '#lib/settings/DatePreferences.ts';
@@ -85,31 +87,52 @@ function loadSchedule({ filter, movies }: Pick<DashboardSettings['schedule'], 'f
 // swaps in later, unless a newer start has replaced this one.
 let panels = $state.raw<DashboardPanels>(untrack(() => pendingDashboardPanels({ dashboard: data.dashboard, welcome })));
 let started = 0;
+const upNextTicks: UpNextTicks = new Map();
+const watchedSlices = () => [overlay.slices().watchedShows, overlay.slices().watchedMovies];
+let playsReadAt = 0;
+let playsSeen = watchedSlices();
+// Reloading the dashboard's data (`invalidateAll`) hands over new objects with the same contents, which shouldn't
+// restart every panel, so the effect follows what the panels read by value.
+const following = $derived(data.stats?.network?.following ?? null);
+const inputs = $derived(
+  JSON.stringify([username, data.dashboard, data.datePreferences, data.settings, following, welcome]),
+);
 $effect(() => {
-  const start = ++started;
-  panels = startDashboardPanels({
-    fetch: viewerFetch(),
-    slug: username,
-    dashboard: data.dashboard,
-    datePreferences: data.datePreferences,
-    settings: data.settings,
-    following: data.stats?.network?.following ?? null,
-    welcome,
-    activities: lastActivities.read,
-    onUpdate: (fresh) => {
-      if (start === started) panels = { ...panels, ...fresh };
-    },
-    now: new Date(),
+  void inputs;
+  untrack(() => {
+    const start = ++started;
+    playsReadAt = Date.now();
+    playsSeen = watchedSlices();
+    panels = startDashboardPanels({
+      fetch: viewerFetch(),
+      slug: username,
+      dashboard: data.dashboard,
+      datePreferences: data.datePreferences,
+      settings: data.settings,
+      following,
+      welcome,
+      activities: lastActivities.read,
+      onUpdate: (fresh) => {
+        if (start === started) panels = { ...panels, ...fresh };
+      },
+      now: new Date(),
+      upNextTicks,
+    });
   });
 });
 
 // Up Next and Recently Watched catch up with plays from elsewhere (a scrobble, another app): when you come back to the
 // tab, and when what you were watching ends. They read fresh, past the saved copy, and each swaps in once it has
-// loaded, so a panel never blanks.
-function refreshPlays() {
+// loaded, so a panel never blanks. Coming back within 5 minutes of the last read leaves them alone unless a play was
+// written here or the overlay saw your activity move; what you were watching ending always reads.
+function refreshPlays(ended = false) {
+  const moved = watchedSlices().some((slice, i) => slice !== playsSeen[i]);
+  if (!ended && playsAreFresh({ readAt: playsReadAt, now: Date.now(), moved })) return;
+  playsReadAt = Date.now();
+  playsSeen = watchedSlices();
   const fetch = viewerFetch();
   if (panels.upNext) {
-    fetchUpNext({ api: api({ fetch }), username, settings: data.dashboard.upNext, fetch })
+    fetchUpNext({ api: api({ fetch }), username, settings: data.dashboard.upNext, fetch, ticks: upNextTicks })
       .then((items) => (panels = { ...panels, upNext: Promise.resolve(items) }), () => {});
   }
   if (panels.recentlyWatched) {
@@ -118,14 +141,14 @@ function refreshPlays() {
   }
 }
 
-$effect(() => refreshOnReturn({ refresh: refreshPlays }));
+$effect(() => refreshOnReturn({ refresh: () => refreshPlays() }));
 
 let wasPlaying: string | null | undefined;
 $effect(() => {
   const playing = viewerWatching.current === undefined ? undefined : (viewerWatching.current?.href ?? null);
   const ended = !!wasPlaying && playing !== undefined && playing !== wasPlaying;
   wasPlaying = playing;
-  if (ended) untrack(refreshPlays);
+  if (ended) untrack(() => refreshPlays(true));
 });
 
 // Without the API's stats, the browser counts them from your whole watched lists, starting from the loader's counts,
@@ -150,7 +173,12 @@ $effect(() => {
 const stats = $derived(data.stats ?? (data.countedStats ? (countedStats ?? PENDING) : null));
 
 // A recap month's hover card splits its plays from the browser, the first time it opens.
-const loadRecapSplit = (span: RecapSpan) => fetchRecapSplit({ client: api({ fetch: viewerFetch() }), span });
+const loadRecapSplit = (span: RecapSpan) =>
+  fetchRecapSplit({
+    client: api({ fetch: viewerFetch() }),
+    span,
+    cache: { activities: lastActivities.read, user: username },
+  });
 
 const { track: trackDiscoverMode } = useTrack(AnalyticsEvent.DiscoverMode);
 
@@ -258,12 +286,16 @@ const social = $derived(
   feed
     ? new SocialCircle({
         feed,
-        datePreferences: data.datePreferences,
-        following: data.stats?.network?.following ?? null,
+        datePreferences: untrack(() => data.datePreferences),
+        following,
       })
     : null,
 );
 $effect(() => social?.start());
+const hotShown = $derived(dashboardPrefs.isShown(layout, 'hotInNetwork'));
+$effect(() => {
+  if (hotShown) social?.loadWeek();
+});
 
 const readOf = (section: DashboardSection) => {
   if (isPinKey(section)) return panels.pinned[section];

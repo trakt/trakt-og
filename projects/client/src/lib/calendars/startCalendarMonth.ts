@@ -10,7 +10,7 @@ import type { CalendarItem } from './calendarDays.ts';
 import { calendarRanges } from './calendarRanges.ts';
 import type { CalendarWindow } from './calendarWindow.ts';
 import { fetchCalendar } from './fetchCalendar.ts';
-import { fetchHiddenCalendar } from './fetchHiddenCalendar.ts';
+import { fetchHiddenCalendar, NOTHING_HIDDEN } from './fetchHiddenCalendar.ts';
 import type { MyCalendar } from './myCalendars.ts';
 import { type CalendarMonthData, toCalendarMonth } from './toCalendarMonth.ts';
 import { dayIn } from '../utils/dayIn.ts';
@@ -40,7 +40,7 @@ type Params = {
  * Reads the viewer's month from the browser with their own token: the calendar's entries, the unfiltered totals when
  * filters apply, and the hidden list. This month, the one a calendar opens on, is kept between visits and shown at once,
  * then checked against `last_activities`. Any other month stays in memory for a few minutes (`recentReads`), so paging
- * back and forth reads it once, and any write lets go of it. A failed read rejects, so the page shows its failure state.
+ * back and forth reads it once, and the hidden list is read once for every month. Any write lets go of both. A failed read rejects, so the page shows its failure state.
  */
 export function startCalendarMonth({
   fetch,
@@ -69,12 +69,22 @@ export function startCalendarMonth({
     });
   };
 
+  // Every month needs the same list, so it's read once for all of them. A failed read isn't kept.
+  const readHidden = () =>
+    memory
+      .read(`hidden-calendar:${user}`, async () => {
+        const hidden = await fetchHiddenCalendar({ fetch, token: null });
+        if (hidden === NOTHING_HIDDEN) throw new Error('The hidden list did not load.');
+        return hidden;
+      })
+      .catch(() => NOTHING_HIDDEN);
+
   const shape = calendarShape({ slug, start: window.start, query, timeZone, hideSpecials });
   const read = async () => {
     const [items, unfilteredItems, hidden] = await Promise.all([
       readItems(query),
       hasAdvancedFilters(filters) ? readItems({}) : undefined,
-      fetchHiddenCalendar({ fetch, token: null }),
+      readHidden(),
     ]);
     return toCalendarMonth({ items, unfilteredItems, hidden, hideSpecials, filters, dates: window.dates, timeZone });
   };

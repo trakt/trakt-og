@@ -223,6 +223,54 @@ describe('sectionsClient', () => {
     expect(await client(false).relatedPeople(card)).toEqual([{ id: 5, name: 'Bob 59660' }]);
   });
 
+  it("should ask for a related card's people once, however often it is shown", async () => {
+    const asked: string[] = [];
+    server.use(
+      http.get(`${API}/movies/:id/people`, ({ params }) => {
+        asked.push(String(params.id));
+        return HttpResponse.json({
+          cast: [{ person: { ids: { trakt: 5, slug: 'bob' }, name: 'Bob' }, characters: [] }],
+        });
+      }),
+    );
+    const card = {
+      type: 'movie',
+      id: 2,
+      href: '/movies/deadpool-2-2018',
+      title: 'Deadpool 2',
+      released: true,
+      subgenres: [],
+    } as const;
+    const sections = client(false);
+    const [first, second] = await Promise.all([sections.relatedPeople(card), sections.relatedPeople(card)]);
+    expect(await sections.relatedPeople(card)).toEqual(first);
+    expect(second).toEqual(first);
+    expect(asked).toEqual(['2']);
+  });
+
+  it("should ask again for a card's people after a failure", async () => {
+    let calls = 0;
+    server.use(
+      http.get(`${API}/movies/:id/people`, () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({}, { status: 500 })
+          : HttpResponse.json({ cast: [{ person: { ids: { trakt: 5, slug: 'bob' }, name: 'Bob' }, characters: [] }] });
+      }),
+    );
+    const card = {
+      type: 'movie',
+      id: 2,
+      href: '/movies/deadpool-2-2018',
+      title: 'Deadpool 2',
+      released: true,
+      subgenres: [],
+    } as const;
+    const sections = client(false);
+    expect(await sections.relatedPeople(card)).toBeNull();
+    expect(await sections.relatedPeople(card)).toEqual([{ id: 5, name: 'Bob' }]);
+  });
+
   it("should come back null when a card's people fail", async () => {
     server.use(http.get(`${API}/movies/:id/people`, () => HttpResponse.json({}, { status: 500 })));
     const card = {

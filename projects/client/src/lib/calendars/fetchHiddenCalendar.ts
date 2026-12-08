@@ -4,7 +4,8 @@ import { hiddenCalendarSchema } from './hiddenCalendarSchema.ts';
 /** The shows and movies the viewer hid from the calendar, by Trakt id. */
 export type HiddenCalendar = { shows: ReadonlySet<number>; movies: ReadonlySet<number> };
 
-const NOTHING_HIDDEN: HiddenCalendar = { shows: new Set(), movies: new Set() };
+/** What a failed read comes back as, so a caller can tell it from a viewer who hid nothing. */
+export const NOTHING_HIDDEN: HiddenCalendar = { shows: new Set(), movies: new Set() };
 
 // API has no cap on this route's limit, so one page holds every hidden item.
 const LIMIT = 10_000;

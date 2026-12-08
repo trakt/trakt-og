@@ -1,4 +1,5 @@
 import { api } from '../api/api.ts';
+import { apiQueue } from '../api/apiQueue.ts';
 import { type SectionsClient, sectionsClient } from './sectionsClient.ts';
 import { viewerFetch } from '../auth/viewerFetch.ts';
 
@@ -15,6 +16,7 @@ export function browserSectionsClient(signedIn: boolean): SectionsClient {
   const signedInFetch = viewerFetch();
   const client = sectionsClient({
     anonymous: api(),
+    people: api({ fetch: (input, init) => apiQueue.run(() => globalThis.fetch(input, init)) }),
     viewer: api({ fetch: signedInFetch }),
     viewerFetch: signedInFetch,
     signedIn,

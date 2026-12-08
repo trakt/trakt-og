@@ -132,6 +132,33 @@ describe('startCalendarMonth', () => {
     expect(seen.find((r) => r.url.includes('/users/hidden/calendar'))).toBeDefined();
   });
 
+  it('should read the hidden list once for every month', async () => {
+    const shared = createRecentReads();
+    await start({ memory: shared });
+    await start({ memory: shared, start: '2026-10-01' });
+    await start({ memory: shared, start: '2026-08-01' });
+
+    expect(seen.filter((r) => r.url.includes('/users/hidden/calendar'))).toHaveLength(1);
+  });
+
+  it('should read the hidden list again after a write lets go of the kept reads', async () => {
+    const shared = createRecentReads();
+    await start({ memory: shared });
+    shared.forget();
+    await start({ memory: shared, start: '2026-10-01' });
+
+    expect(seen.filter((r) => r.url.includes('/users/hidden/calendar'))).toHaveLength(2);
+  });
+
+  it('should not keep a failed hidden read', async () => {
+    const shared = createRecentReads();
+    server.use(http.get(`${API}/users/hidden/calendar`, () => HttpResponse.json({}, { status: 500 })));
+    expect(keys((await start({ memory: shared })).days).toSorted()).toEqual(['1s0', '1s1', '2s1', 'm7', 'm8']);
+
+    server.resetHandlers();
+    expect(keys((await start({ memory: shared, hideSpecials: true })).days)).toEqual(['m7', '1s1']);
+  });
+
   it('should drop specials only with the setting on', async () => {
     expect(keys((await start({ slug: 'shows', hideSpecials: true })).days)).toEqual(['1s1']);
   });

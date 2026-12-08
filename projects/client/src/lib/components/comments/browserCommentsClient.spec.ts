@@ -50,4 +50,36 @@ describe('browserCommentsClient', () => {
     expect(freshInits).toEqual(['no-store']);
     fetched.mockRestore();
   });
+
+  it("should read a comment's public summary once, and again after a write re-reads it", async () => {
+    const reads: boolean[] = [];
+    server.use(
+      http.get(`${base}/comments/3/reactions/summary`, ({ request }) => {
+        reads.push(new URL(request.url).searchParams.has('og_reaction'));
+        return HttpResponse.json({ reaction_count: 1, user_count: 1, distribution: {} });
+      }),
+    );
+    const client = browserCommentsClient();
+    await Promise.all([client.reactionSummary(3), client.reactionSummary(3)]);
+    await client.reactionSummary(3);
+    expect(reads).toEqual([false]);
+    await client.reactionSummary(3, true);
+    await client.reactionSummary(3);
+    expect(reads).toEqual([false, true, false]);
+  });
+
+  it('should not keep a summary that failed to load', async () => {
+    let calls = 0;
+    server.use(
+      http.get(`${base}/comments/4/reactions/summary`, () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({}, { status: 500 })
+          : HttpResponse.json({ reaction_count: 0, user_count: 0, distribution: {} });
+      }),
+    );
+    const client = browserCommentsClient();
+    expect(await client.reactionSummary(4)).toBeUndefined();
+    expect(await client.reactionSummary(4)).toEqual({ reaction_count: 0, user_count: 0, distribution: {} });
+  });
 });

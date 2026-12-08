@@ -17,6 +17,7 @@ import { summaryListSchema } from './summaryListSchema.ts';
 import { type ListTab, toListTabs } from './toListTabs.ts';
 import { toVideoCards, type VideoCard } from '../videos/toVideoCards.ts';
 import { okBody } from '../api/okBody.ts';
+import { createRecentReads } from '../api/recentReads.ts';
 
 type Api = ReturnType<typeof api>;
 
@@ -27,6 +28,8 @@ const RELATED_LIMIT = 18;
 const POPULAR_LIMIT = 7;
 // The worker's page cap, so one call covers every followed member OG listed.
 const SOCIAL_LIMIT = 250;
+// Related cards across a few pages of a title's band, kept so a card seen twice is asked for once.
+const PEOPLE_KEPT = 100;
 
 // `/users/me/following` rows, checked at the boundary: only the slug picks out followed members watching now.
 const followingSchema = z.array(z.object({ user: z.object({ ids: z.object({ slug: z.string().nullish() }) }) }));
@@ -40,6 +43,8 @@ export type CommentTab = {
 type SectionsClientParams = {
   /** Public calls, without the viewer's token: they stay cacheable and a stale token can't 401 them. */
   anonymous: Api;
+  /** The public people reads, one per related card, which the browser sends through the API queue. */
+  people?: Api;
   /** Calls about the viewer, or filtered for them (blocked members' comments). */
   viewer: Api;
   /** The same fetch as `viewer`, for the routes `@trakt/api` has no contract for. */
@@ -82,11 +87,14 @@ const ownListRows = (body: unknown) =>
  */
 export function sectionsClient({
   anonymous,
+  people: peopleApi = anonymous,
   viewer,
   viewerFetch,
   signedIn,
   now = () => new Date(),
 }: SectionsClientParams): SectionsClient {
+  // Public data, so it outlasts a viewer switch. A failed read is dropped, so the next ask tries again.
+  const peopleReads = createRecentReads({ max: PEOPLE_KEPT });
   const raw = async <T>(path: string, parse: (body: unknown) => T | null): Promise<T | null> => {
     if (!signedIn) return null;
     const response = await rawApiFetch({ fetch: viewerFetch, path }).catch(() => null);
@@ -277,11 +285,15 @@ export function sectionsClient({
 
     relatedPeople: async (card) => {
       const params = { id: String(card.id) };
-      const people =
-        card.type === 'movie'
-          ? await okBody(anonymous.movies.people({ params, query: {} }))
-          : await okBody(anonymous.shows.people({ params, query: {} }));
-      return people ? toRelatedPeople(people) : null;
+      const read = async () => {
+        const people =
+          card.type === 'movie'
+            ? await okBody(peopleApi.movies.people({ params, query: {} }))
+            : await okBody(peopleApi.shows.people({ params, query: {} }));
+        if (!people) throw new Error(`${card.type} ${card.id} people did not load`);
+        return toRelatedPeople(people);
+      };
+      return peopleReads.read(`${card.type}:${card.id}`, read).catch(() => null);
     },
 
     videos: async (media) => {

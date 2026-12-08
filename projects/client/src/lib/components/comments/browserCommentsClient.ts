@@ -1,6 +1,11 @@
 import { api } from '../../api/api.ts';
+import { apiQueue } from '../../api/apiQueue.ts';
+import { createRecentReads } from '../../api/recentReads.ts';
 import { type CommentsClient, commentsClient } from './commentsClient.ts';
 import { viewerFetch } from '../../auth/viewerFetch.ts';
+
+const SUMMARY_KEPT_MS = 60_000;
+const SUMMARIES_KEPT = 200;
 
 let client: CommentsClient | undefined;
 
@@ -8,6 +13,11 @@ let client: CommentsClient | undefined;
 export function browserCommentsClient(): CommentsClient {
   if (!client) {
     const reads = commentsClient(api({ fetch: globalThis.fetch }));
+    const queuedReads = commentsClient(
+      api({ fetch: (input, init) => apiQueue.run(() => globalThis.fetch(input, init)) }),
+    );
+    // Public totals, so they outlast a viewer switch. A write's fresh read replaces them.
+    const summaries = createRecentReads({ ttlMs: SUMMARY_KEPT_MS, max: SUMMARIES_KEPT });
     const fetch = viewerFetch();
     const writes = commentsClient(api({ fetch }), fetch);
     // The summary is publicly cached for one minute in the browser and three at the worker. A post-write
@@ -24,7 +34,19 @@ export function browserCommentsClient(): CommentsClient {
     client = {
       ...writes,
       replies: reads.replies,
-      reactionSummary: (id, fresh = false) => (fresh ? freshReads : reads).reactionSummary(id),
+      reactionSummary: (id, fresh = false) => {
+        if (fresh) {
+          summaries.forget();
+          return freshReads.reactionSummary(id);
+        }
+        return summaries
+          .read(`${id}`, async () => {
+            const summary = await queuedReads.reactionSummary(id);
+            if (!summary) throw new Error(`/comments/${id}/reactions/summary did not load`);
+            return summary;
+          })
+          .catch(() => undefined);
+      },
     };
   }
 

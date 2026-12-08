@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { RATE_LIMITED_NOTICE } from '#lib/api/RATE_LIMITED_NOTICE.ts';
+import { rateLimitPause } from '#lib/api/rateLimitPause.ts';
 import { toast } from './toast.svelte.ts';
 
 describe('store: toast', () => {
@@ -25,5 +27,27 @@ describe('store: toast', () => {
     toast.dismiss(newest?.id ?? -1);
 
     expect(toast.list).toEqual([oldest]);
+  });
+
+  describe('while the API is rate limiting the viewer', () => {
+    afterEach(() => rateLimitPause.start('0', 0));
+
+    it('should say so on an error', () => {
+      rateLimitPause.start('30');
+      toast.error("Doh! We couldn't save this smart list.");
+
+      expect(toast.list[0]?.message).toBe(`Doh! We couldn't save this smart list. ${RATE_LIMITED_NOTICE}`);
+    });
+
+    it('should not say it twice, or on a success', () => {
+      rateLimitPause.start('30');
+      toast.error(`Doh! ${RATE_LIMITED_NOTICE} Try again in a few minutes.`);
+      toast.success('Added to your watchlist.');
+
+      expect(toast.list.slice(0, 2).map(({ message }) => message)).toEqual([
+        'Added to your watchlist.',
+        `Doh! ${RATE_LIMITED_NOTICE} Try again in a few minutes.`,
+      ]);
+    });
   });
 });

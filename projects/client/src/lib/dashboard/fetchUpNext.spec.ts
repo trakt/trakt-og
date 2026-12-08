@@ -5,7 +5,7 @@ import { api } from '../api/api.ts';
 import { workerUnauthorized } from '../api/workerUnauthorized.ts';
 import { upNextFixture } from '../progress/upNextFixture.ts';
 import type { DashboardSettings } from './DashboardSettings.ts';
-import { fetchUpNext } from './fetchUpNext.ts';
+import { fetchUpNext, type UpNextTicks } from './fetchUpNext.ts';
 import { toDashboardSettings } from './toDashboardSettings.ts';
 
 const API = 'https://api.trakt.tv';
@@ -225,6 +225,36 @@ describe('fetchUpNext', () => {
       expect(rewatch?.ticks).toBeUndefined();
       expect(rewatch?.fullProgress?.completed).toBe(118);
       expect(progressCalls()).toHaveLength(items.length);
+    });
+
+    it("should not read a show's progress again while it hasn't moved", async () => {
+      server.use(answer(), showProgress);
+      const ticks: UpNextTicks = new Map();
+      const read = () => fetchUpNext({ api: api({ token: 'abc' }), username: 'sean', settings: defaults, ticks });
+
+      await read();
+      const first = progressCalls().filter(({ pathname }) => pathname === '/shows/1388/progress/watched');
+      const items = await read();
+      const second = progressCalls().filter(({ pathname }) => pathname === '/shows/1388/progress/watched');
+
+      expect(first).toHaveLength(1);
+      expect(second).toHaveLength(1);
+      expect(items.find(({ showId }) => showId === 1388)?.ticks).toEqual([true, true, false, true]);
+    });
+
+    it('should read a show again once its progress moved', async () => {
+      const moved = upNextFixture.entries.map((entry) =>
+        entry.show.ids.trakt === 1388 ? { ...entry, progress: { ...entry.progress, completed: 9 } } : entry,
+      );
+      server.use(answer(), showProgress);
+      const ticks: UpNextTicks = new Map();
+      await fetchUpNext({ api: api({ token: 'abc' }), username: 'sean', settings: defaults, ticks });
+
+      server.use(http.get(UP_NEXT, () => HttpResponse.json(moved)));
+      await fetchUpNext({ api: api({ token: 'abc' }), username: 'sean', settings: defaults, ticks });
+
+      const calls = progressCalls().filter(({ pathname }) => pathname === '/shows/1388/progress/watched');
+      expect(calls).toHaveLength(2);
     });
 
     it('should only ask for the rewatch with the standard bar', async () => {

@@ -19,7 +19,12 @@ type FetchUpNextParams = {
   settings?: DashboardSettings['upNext'];
   /** For the public season posters, which go without the token. Left out, the global fetch. */
   fetch?: typeof globalThis.fetch;
+  /** The ticks read so far, so a show whose progress hasn't moved isn't read again. Left out, every show is read. */
+  ticks?: UpNextTicks;
 };
+
+/** Each show's ticks by its Trakt id, with the progress they were read at. */
+export type UpNextTicks = Map<number, { readonly progress: string; readonly ticks: readonly boolean[] }>;
 
 type Query = { sort_by: string; sort_how: 'asc' | 'desc'; limit: number; watchnow?: 'favorites' };
 
@@ -79,6 +84,19 @@ export async function fetchUpNextTicks(client: Client, entry: UpNextEntry): Prom
   return response.body.seasons.flatMap((season) => season.episodes.map(({ completed }) => completed));
 }
 
+const progressOf = ({ progress }: UpNextEntry) =>
+  JSON.stringify([progress.aired, progress.completed, progress.last_watched_at, progress.next_episode]);
+
+async function keptTicks(client: Client, entry: UpNextEntry, kept: UpNextTicks) {
+  const progress = progressOf(entry);
+  const known = kept.get(entry.show.ids.trakt);
+  if (known?.progress === progress) return known.ticks;
+
+  const ticks = await fetchUpNextTicks(client, entry);
+  if (ticks) kept.set(entry.show.ids.trakt, { progress, ticks });
+  return ticks;
+}
+
 /**
  * The viewer's Up Next cards in their saved sort. The endpoint always answers for the token's owner. With
  * "only favorites", only shows streaming on their favorite services. Unstarted watchlisted shows only with Progress's
@@ -91,6 +109,7 @@ export async function fetchUpNext({
   username,
   settings = toDashboardSettings({ settings: null }).upNext,
   fetch = globalThis.fetch,
+  ticks: kept,
 }: FetchUpNextParams): Promise<readonly OnDeckItem[]> {
   const { query, sorted } = request(settings);
   const fetched = (await upNext(client, query)).filter(
@@ -108,7 +127,9 @@ export async function fetchUpNext({
       ),
     ),
     settings.poster === 'season' ? fetchSeasonPosters({ fetch, episodes }) : undefined,
-    settings.simpleProgress ? [] : Promise.all(entries.map((entry) => fetchUpNextTicks(client, entry))),
+    settings.simpleProgress
+      ? []
+      : Promise.all(entries.map((entry) => (kept ? keptTicks(client, entry, kept) : fetchUpNextTicks(client, entry)))),
   ]);
 
   return entries.flatMap((entry, i) => {

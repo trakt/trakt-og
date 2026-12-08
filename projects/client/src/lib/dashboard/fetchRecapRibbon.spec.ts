@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { LastActivitiesResponse } from '@trakt/api';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { api } from '../api/api.ts';
 import { fetchRecapRibbon } from './fetchRecapRibbon.ts';
 
@@ -22,16 +23,30 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   server.resetHandlers();
   seen.length = 0;
+  vi.unstubAllGlobals();
 });
 afterAll(() => server.close());
 
-const load = () =>
+const load = (activities?: () => Promise<LastActivitiesResponse | null>, at = now) =>
   fetchRecapRibbon({
     client: api({ fetch: (...args) => globalThis.fetch(...args), token: 'abc' }),
     slug: 'sean',
     timeZone: 'UTC',
-    now,
+    now: at,
+    activities,
   });
+
+const stamped = (watchedAt: string) => async () =>
+  ({ movies: { watched_at: watchedAt }, episodes: { watched_at: watchedAt } }) as LastActivitiesResponse;
+
+const keepStorage = () => {
+  const items = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => items.set(key, value),
+    removeItem: (key: string) => items.delete(key),
+  });
+};
 
 describe('fetchRecapRibbon', () => {
   it('should count each month of the year so far from a one-row history page', async () => {
@@ -53,5 +68,31 @@ describe('fetchRecapRibbon', () => {
     server.use(history('02'));
 
     await expect(load()).rejects.toThrow('A month of history did not load');
+  });
+
+  describe('with last_activities', () => {
+    it('should read the months gone by once, and only the current month the next day', async () => {
+      keepStorage();
+      server.use(history());
+      const activities = stamped('2026-03-10T00:00:00Z');
+
+      await load(activities);
+      seen.length = 0;
+      const ribbon = await load(activities, new Date('2026-03-13T15:00:00Z'));
+
+      expect(seen.map((url) => url.searchParams.get('start_at'))).toEqual(['2026-03-01T00:00:00.000Z']);
+      expect(ribbon.months.slice(0, 3).map(({ plays }) => plays)).toEqual([1900, 1400, 312]);
+    });
+
+    it('should read the months gone by again once the watched activity moved', async () => {
+      keepStorage();
+      server.use(history());
+
+      await load(stamped('2026-03-10T00:00:00Z'));
+      seen.length = 0;
+      await load(stamped('2026-03-12T14:00:00Z'));
+
+      expect(seen).toHaveLength(3);
+    });
   });
 });

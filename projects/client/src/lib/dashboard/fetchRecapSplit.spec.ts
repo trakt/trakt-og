@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { LastActivitiesResponse } from '@trakt/api';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { api } from '../api/api.ts';
 import { fetchRecapSplit } from './fetchRecapSplit.ts';
 
@@ -32,6 +33,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   server.resetHandlers();
   seen.length = 0;
+  vi.unstubAllGlobals();
 });
 afterAll(() => server.close());
 
@@ -81,5 +83,41 @@ describe('fetchRecapSplit', () => {
     server.use(history({ episodes: { items: 1, pages: [[1]] }, movies: { items: 0, pages: [], fail: true } }));
 
     await expect(load()).rejects.toThrow('A page of history did not load');
+  });
+
+  describe('with last_activities', () => {
+    const keepStorage = () => {
+      const items = new Map<string, string>();
+      vi.stubGlobal('localStorage', {
+        getItem: (key: string) => items.get(key) ?? null,
+        setItem: (key: string, value: string) => items.set(key, value),
+        removeItem: (key: string) => items.delete(key),
+      });
+    };
+    const stamped = (watchedAt: string) => async () =>
+      ({ movies: { watched_at: watchedAt }, episodes: { watched_at: watchedAt } }) as LastActivitiesResponse;
+    const cached = (watchedAt: string) =>
+      fetchRecapSplit({
+        client: api({ fetch: (...args) => globalThis.fetch(...args), token: 'abc' }),
+        span,
+        cache: { activities: stamped(watchedAt), user: 'sean' },
+      });
+    const answer = () => history({ episodes: { items: 2, pages: [[1, 2]] }, movies: { items: 1, pages: [[3]] } });
+
+    it('should not read a span again until the watched activity moves', async () => {
+      keepStorage();
+      server.use(answer());
+
+      const first = await cached('2026-10-01T00:00:00Z');
+      const reads = seen.length;
+      const second = await cached('2026-10-01T00:00:00Z');
+
+      expect(second).toEqual(first);
+      expect(seen).toHaveLength(reads);
+
+      await cached('2026-10-12T00:00:00Z');
+
+      expect(seen).toHaveLength(reads * 2);
+    });
   });
 });

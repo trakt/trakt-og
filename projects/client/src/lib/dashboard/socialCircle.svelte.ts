@@ -77,7 +77,7 @@ export class SocialCircle {
   }
 
   /**
-   * Once the feed lands and the viewer follows anyone: who's watching, now and every 2 minutes while visible. The
+   * Once the feed lands and the viewer follows anyone: who's watching, now and every 5 minutes while visible. The
    * clock runs from the start. Returns the stop.
    */
   start(): () => void {
@@ -87,6 +87,7 @@ export class SocialCircle {
       .then(({ follows }) => {
         if (cancelled || !follows) return;
         stopPolling = pollWatching({
+          key: 'following-watching',
           load: this.#watching,
           onupdate: (value) => {
             this.live = value;

@@ -2,19 +2,17 @@
   A network page user card that fills itself in once it's on screen. The list leaves out VIP covers and the OG and
   years on the VIP label, so a VIP's card asks their profile for them, once. Someone the viewer follows turns live from
   the page's one call for everyone they follow. Anyone else's card asks what they're watching once their follow state
-  is in, then again every 2 minutes while the card is on screen and the tab is visible, and turns live in place when
-  they are. Scrolling back to a card checked in the last 2 minutes asks nothing. Signed out, no card asks.
+  is in, once, the first time the card is on screen, and turns live in place when they are. Scrolling back to the card
+  asks nothing. Signed out, no card asks.
     <NetworkUserCard {user} {relation} canFollow={data.canFollow} />
 -->
 <script lang="ts">
 import { page } from '$app/state';
-import { untrack } from 'svelte';
 import { apiQueue } from '#lib/api/apiQueue.ts';
 import { rawApiFetch } from '#lib/api/rawApiFetch.ts';
 import UserCard from '#lib/components/users/UserCard.svelte';
 import { fetchWatching, type LiveWatch } from '#lib/dashboard/fetchWatching.ts';
 import { liveTiles } from '#lib/dashboard/liveTiles.ts';
-import { pollWatching } from '#lib/dashboard/pollWatching.ts';
 import type { ProfileUser } from '#lib/users/ProfileUser.ts';
 import type { ViewerRelation } from '#lib/users/ViewerRelation.ts';
 import { inViewport } from '#lib/utils/inViewport.ts';
@@ -38,8 +36,6 @@ interface Props {
 
 const { user, extra, relation = null, pending = false, canFollow = true, followedWatch }: Props = $props();
 
-/** A little under the poll's 2 minutes, so each tick asks again but a quick scroll back doesn't. */
-const RECHECK_MS = 110_000;
 const CLOCK_MS = 30_000;
 const get = (path: string) => apiQueue.run(() => rawApiFetch({ fetch: viewerFetch(), path }));
 
@@ -48,7 +44,7 @@ let profile = $state<ProfileUser | null>(null);
 let live = $state<readonly LiveWatch[]>([]);
 let now = $state(new Date());
 let profileAsked = false;
-let checkedAt = 0;
+let watchingAsked = false;
 
 const shown = $derived(
   profile ? { ...user, coverUrl: profile.coverUrl ?? user.coverUrl, vip: profile.vip ?? user.vip } : user,
@@ -70,7 +66,8 @@ $effect(() => {
 });
 
 $effect(() => {
-  if (!visible || pending || followed || !page.data.user) return;
+  if (!visible || pending || followed || !page.data.user || watchingAsked) return;
+  watchingAsked = true;
 
   const member = {
     key: user.username,
@@ -79,18 +76,12 @@ $effect(() => {
     href: `/users/${user.slug}`,
     avatar: user.avatarUrl,
   };
-  const stop = pollWatching({
-    load: () => {
-      if (Date.now() - checkedAt < RECHECK_MS) return Promise.resolve(untrack(() => live));
-      checkedAt = Date.now();
-      return fetchWatching({ get, members: [member] });
-    },
-    onupdate: (value) => {
-      live = value;
+  void fetchWatching({ get, members: [member] })
+    .then((found) => {
+      live = found;
       now = new Date();
-    },
-  });
-  return stop;
+    })
+    .catch(() => {});
 });
 </script>
 

@@ -6,7 +6,7 @@ import { loadLists } from './loadLists.ts';
 import type { ListsMode } from './ListsMode.ts';
 
 const profile = toProfileUser({ username: 'tester', name: 'Tester', private: false, ids: { slug: 'tester' } });
-const API = 'https://apiz.trakt.tv/users/tester';
+const API = 'https://api.trakt.tv/users/tester';
 const seen: Request[] = [];
 
 const list = (id: number, name: string) => ({

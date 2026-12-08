@@ -7,7 +7,7 @@ import type { SliceRecord } from '../../overlay/overlayStorage.ts';
 import { rateMedia } from './rateMedia.ts';
 import type { RatingTarget } from './RatingTarget.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const target: RatingTarget = { type: 'movie', id: 1, title: 'Fight Club' };
 const now = () => new Date('2026-09-29T12:00:00.000Z');
 const server = setupServer();

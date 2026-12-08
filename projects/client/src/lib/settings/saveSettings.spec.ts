@@ -7,7 +7,7 @@ import { fakeUserManager } from '../auth/fakeUserManager.ts';
 import { saveSettings } from './saveSettings.ts';
 import { settingsRequest } from './settingsRequest.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const seen: Array<{ path: string; method: string; body: unknown; bearer: string | null }> = [];
 const record = async (request: Request) => {
   seen.push({

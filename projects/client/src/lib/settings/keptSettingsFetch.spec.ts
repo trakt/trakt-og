@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { keptSettingsFetch, type ResponseCache, SETTINGS_TTL_SECONDS } from './keptSettingsFetch.ts';
 
-const SETTINGS_URL = 'https://apiz.trakt.tv/users/settings?extended=browsing,sharing';
+const SETTINGS_URL = 'https://api.trakt.tv/users/settings?extended=browsing,sharing';
 const SETTINGS = { user: { username: 'og_tester' } };
 
 function memoryCache() {

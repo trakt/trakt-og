@@ -1,26 +1,28 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiAccessFetch } from './apiAccessFetch.ts';
 import { apiEnvironment } from './apiEnvironment.ts';
 import { rateLimitPause } from './rateLimitPause.ts';
 
-const environment = vi.hoisted(() => ({ dev: true, browser: false }));
+const environment = vi.hoisted(() => ({ browser: false }));
+const mode = vi.hoisted(() => ({ PUBLIC_TRAKT_API: 'standard' }));
 vi.mock('$app/env', () => environment);
+vi.mock('$app/env/public', () => mode);
 
 const answer = (status: number) => vi.fn(() => Promise.resolve(new Response(null, { status })));
+const api = apiEnvironment();
 
 afterEach(() => {
-  vi.restoreAllMocks();
-  vi.unstubAllEnvs();
+  mode.PUBLIC_TRAKT_API = 'standard';
+  environment.browser = false;
+  rateLimitPause.start('0', 0);
 });
 
 describe('apiAccessFetch', () => {
   describe('on standard', () => {
-    const standard = apiEnvironment('standard');
-
     it('should refuse an Official-only route without a request', async () => {
       const fetch = answer(200);
 
-      const response = await apiAccessFetch({ fetch, environment: standard })(`${standard}/v3/users/me/lists`);
+      const response = await apiAccessFetch({ fetch })(`${api}/v3/users/me/lists`);
 
       expect(response.status).toBe(403);
       expect(fetch).not.toHaveBeenCalled();
@@ -29,7 +31,7 @@ describe('apiAccessFetch', () => {
     it('should send every other route', async () => {
       const fetch = answer(200);
 
-      const response = await apiAccessFetch({ fetch, environment: standard })(`${standard}/movies/x`);
+      const response = await apiAccessFetch({ fetch })(`${api}/movies/x`);
 
       expect(response.status).toBe(200);
       expect(fetch).toHaveBeenCalledOnce();
@@ -37,23 +39,15 @@ describe('apiAccessFetch', () => {
   });
 
   describe('on standard in the browser, after a 429', () => {
-    const standard = apiEnvironment('standard');
-
-    afterEach(() => {
-      environment.browser = false;
-      rateLimitPause.start('0', 0);
-    });
-
     it('should answer 429 itself until Retry-After runs out', async () => {
       environment.browser = true;
       const access = apiAccessFetch({
         fetch: () => Promise.resolve(new Response(null, { status: 429, headers: { 'retry-after': '120' } })),
-        environment: standard,
       });
-      await access(`${standard}/sync/last_activities`);
+      await access(`${api}/sync/last_activities`);
       const fetch = answer(200);
 
-      const held = await apiAccessFetch({ fetch, environment: standard })(`${standard}/movies/x`);
+      const held = await apiAccessFetch({ fetch })(`${api}/movies/x`);
 
       expect(held.status).toBe(429);
       expect(Number(held.headers.get('retry-after'))).toBeGreaterThan(100);
@@ -62,51 +56,25 @@ describe('apiAccessFetch', () => {
   });
 
   describe('on production', () => {
-    const production = apiEnvironment('production');
-
-    // The hint is off under Vitest, where specs fake 403s on purpose.
-    beforeEach(() => {
-      vi.stubEnv('MODE', 'development');
-    });
-
     it('should send Official-only routes, for the API to answer', async () => {
+      mode.PUBLIC_TRAKT_API = 'production';
       const fetch = answer(200);
 
-      await apiAccessFetch({ fetch, environment: production })(`${production}/watchnow/sources/us`);
+      await apiAccessFetch({ fetch })(`${api}/watchnow/sources/us`);
 
       expect(fetch).toHaveBeenCalledOnce();
     });
 
-    it('should hint once in dev that a refused client ID looks Standard', async () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const access = apiAccessFetch({ fetch: answer(403), environment: production });
+    it('should not hold requests after a 429 in the browser', async () => {
+      mode.PUBLIC_TRAKT_API = 'production';
+      environment.browser = true;
+      await apiAccessFetch({ fetch: answer(429) })(`${api}/movies/x`);
+      const fetch = answer(200);
 
-      await access(`${production}/movies/x`);
-      await access(`${production}/shows/x`);
+      const response = await apiAccessFetch({ fetch })(`${api}/movies/y`);
 
-      expect(warn).toHaveBeenCalledOnce();
-      expect(warn.mock.calls.at(0)?.at(0)).toMatch(/PUBLIC_TRAKT_API=standard/);
+      expect(response.status).toBe(200);
+      expect(fetch).toHaveBeenCalledOnce();
     });
-
-    it('should not hint for an Official-only route’s 403', async () => {
-      vi.resetModules();
-      const { apiAccessFetch: fresh } = await import('./apiAccessFetch.ts');
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      await fresh({ fetch: answer(403), environment: production })(`${production}/v3/users/me/lists`);
-
-      expect(warn).not.toHaveBeenCalled();
-    });
-  });
-
-  it('should not hint under Vitest, where specs fake 403s on purpose', async () => {
-    vi.resetModules();
-    const { apiAccessFetch: fresh } = await import('./apiAccessFetch.ts');
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const production = apiEnvironment('production');
-
-    await fresh({ fetch: answer(403), environment: production })(`${production}/movies/x`);
-
-    expect(warn).not.toHaveBeenCalled();
   });
 });

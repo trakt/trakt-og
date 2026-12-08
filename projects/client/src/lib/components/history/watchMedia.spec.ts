@@ -6,7 +6,7 @@ import { createOverlay } from '../../overlay/createOverlay.svelte.ts';
 import { BULK_WATCH_LIMIT, watchMedia } from './watchMedia.ts';
 import type { WatchTarget } from './WatchTarget.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());

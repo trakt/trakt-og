@@ -6,7 +6,7 @@ import { changeRelationship } from './changeRelationship.ts';
 import { createRelationshipOverlay } from './createRelationshipOverlay.svelte.ts';
 import type { ViewerRelation } from './ViewerRelation.ts';
 
-const base = 'https://apiz.trakt.tv';
+const base = 'https://api.trakt.tv';
 const empty: ViewerRelation = { follow: 'none', followsYou: false, blocked: false, requestId: null };
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

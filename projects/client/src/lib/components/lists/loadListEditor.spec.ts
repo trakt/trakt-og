@@ -6,7 +6,7 @@ const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
-const base = 'https://apiz.trakt.tv';
+const base = 'https://api.trakt.tv';
 const list = {
   ids: { trakt: 12 },
   name: 'Club',

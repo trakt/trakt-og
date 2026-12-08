@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { DashboardSettings } from './DashboardSettings.ts';
 import { fetchRecommendations } from './fetchRecommendations.ts';
 
-const BASE = 'https://apiz.trakt.tv';
+const BASE = 'https://api.trakt.tv';
 const now = new Date('2026-10-14T12:00:00Z');
 const seen: Request[] = [];
 const server = setupServer();

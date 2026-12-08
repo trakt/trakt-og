@@ -6,7 +6,7 @@ import { workerUnauthorized } from '../../../lib/api/workerUnauthorized.ts';
 import { dashboardFrameFixture } from '../../../lib/dashboard/dashboardFrameFixture.ts';
 import { load } from './+layout.server.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const PROFILE = { username: 'justin', private: false, name: 'Justin', ids: { slug: 'justin' } };
 const STATS = { ...dashboardFrameFixture.newStats, network: { friends: 0, followers: 3, following: 4 } };
 

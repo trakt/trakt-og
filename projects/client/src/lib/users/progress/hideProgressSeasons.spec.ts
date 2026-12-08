@@ -6,7 +6,7 @@ import { createOverlay } from '../../overlay/createOverlay.svelte.ts';
 import type { HiddenProgress } from '../../overlay/HiddenProgress.ts';
 import { hideProgressSeasons } from './hideProgressSeasons.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const AT = '2026-11-04T12:00:00.000Z';
 const show = { id: 1, title: 'The Bold and the Beautiful' };
 const empty: HiddenProgress = { shows: new Set(), seasons: new Map() };

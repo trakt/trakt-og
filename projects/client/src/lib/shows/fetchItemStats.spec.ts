@@ -6,7 +6,7 @@ import { fetchItemStats } from './fetchItemStats.ts';
 const stats = { watchers: 12, plays: 34, lists: 6, comments: 7, votes: 8 };
 const seen: Headers[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/shows/1/seasons/*', ({ request }) => {
+  http.get('https://api.trakt.tv/shows/1/seasons/*', ({ request }) => {
     seen.push(request.headers);
     return HttpResponse.json(stats);
   }),
@@ -27,16 +27,16 @@ describe('fetchItemStats', () => {
   });
 
   it('should leave HTTP failures and malformed or proxied bodies empty', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/1/seasons/*', () => new HttpResponse(null, { status: 429 })));
+    server.use(http.get('https://api.trakt.tv/shows/1/seasons/*', () => new HttpResponse(null, { status: 429 })));
     expect(await fetchItemStats({ show: 1, season: 1 })).toBeNull();
     server.use(
-      http.get('https://apiz.trakt.tv/shows/1/seasons/*', () =>
+      http.get('https://api.trakt.tv/shows/1/seasons/*', () =>
         HttpResponse.json({ watchers: 'twelve' }, { headers: { 'X-Runtime': '0.2' } }),
       ),
     );
     expect(await fetchItemStats({ show: 1, season: 1 })).toBeNull();
     server.use(
-      http.get('https://apiz.trakt.tv/shows/1/seasons/*', () =>
+      http.get('https://api.trakt.tv/shows/1/seasons/*', () =>
         HttpResponse.json(stats, { headers: { 'X-Runtime': '0.2' } }),
       ),
     );

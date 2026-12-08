@@ -44,7 +44,7 @@ export function api({ fetch = globalThis.fetch, token, environment = apiEnvironm
     traktApi({
       apiKey: TRAKT_CLIENT_ID,
       environment,
-      fetch: plainTextErrorFetch(authorizedFetch(apiAccessFetch({ fetch, environment }), token)),
+      fetch: plainTextErrorFetch(authorizedFetch(apiAccessFetch({ fetch }), token)),
     }),
   );
 }

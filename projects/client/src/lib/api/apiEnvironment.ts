@@ -4,9 +4,9 @@ import type { TraktApiOptions } from '@trakt/api';
 export type ApiEnvironment = TraktApiOptions['environment'];
 
 const ENVIRONMENTS = {
-  // Premium and Trakt's own apps. It refuses a Standard app's client ID outright.
-  production: 'https://apiz.trakt.tv',
-  // Standard apps.
+  // Trakt's own apps.
+  production: 'https://api.trakt.tv',
+  // Same host: a Standard app only differs in the routes it may call (`isStandardApi`).
   standard: 'https://api.trakt.tv',
   // Local API server, without a /v2 prefix.
   local: 'http://localhost:8787',

@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadParentalGuidePage } from './loadParentalGuidePage.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const show = { title: 'Phony', year: 2026, ids: { trakt: 9, slug: 'phony' }, country: 'us', first_aired: '2026-10-20' };
 const movie = { title: 'Fight Club', year: 1999, ids: { trakt: 1, slug: 'fight-club-1999' }, country: 'us' };
 const requests: Request[] = [];

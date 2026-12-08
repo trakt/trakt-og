@@ -14,7 +14,7 @@ describe('calendarFeedUrls', () => {
       '/calendars/my/streaming.ics',
       '/calendars/my/dvd.ics',
     ]);
-    expect(Object.values(urls).every((url) => url?.startsWith('https://apiz.trakt.tv/'))).toBe(true);
+    expect(Object.values(urls).every((url) => url?.startsWith('https://api.trakt.tv/'))).toBe(true);
     expect(new URL(urls.shows ?? '').searchParams.get('slurm')).toBe('feed-token');
   });
 

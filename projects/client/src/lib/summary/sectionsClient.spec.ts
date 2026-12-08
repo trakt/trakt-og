@@ -5,7 +5,7 @@ import { api } from '../api/api.ts';
 import { sectionsClient } from './sectionsClient.ts';
 import type { SummaryMedia } from './SummaryMedia.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const movie: SummaryMedia = { type: 'movie', id: 1, slug: 'deadpool-2016', title: 'Deadpool (2016)' };
 
 const user = (slug: string) => ({ username: slug, private: false, deleted: false, ids: { slug, trakt: 1 } });

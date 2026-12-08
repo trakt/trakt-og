@@ -9,7 +9,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const endpoint = 'https://apiz.trakt.tv/smart-lists/filter-options/studios';
+const endpoint = 'https://api.trakt.tv/smart-lists/filter-options/studios';
 
 describe('searchStudios', () => {
   it('should ask for the first 20 studios by the trimmed query, offer them by slug and keep their names', async () => {

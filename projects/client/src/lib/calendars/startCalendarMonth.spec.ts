@@ -10,7 +10,7 @@ import { calendarFilters } from './calendarFilters.ts';
 import { calendarWindow } from './calendarWindow.ts';
 import { startCalendarMonth } from './startCalendarMonth.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const NOW = new Date('2026-09-29T12:00:00.000Z');
 
 const show = (trakt: number, country = 'us') => ({

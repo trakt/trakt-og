@@ -8,7 +8,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const endpoint = 'https://apiz.trakt.tv/smart-lists/filter-options/networks';
+const endpoint = 'https://api.trakt.tv/smart-lists/filter-options/networks';
 
 describe('searchNetworks', () => {
   it('should ask for the first 20 networks starting with the trimmed query', async () => {

@@ -5,7 +5,7 @@ import { rawApiFetch } from './rawApiFetch.ts';
 
 const seen: Request[] = [];
 const server = setupServer(
-  http.all('https://apiz.trakt.tv/v3/*', ({ request }) => {
+  http.all('https://api.trakt.tv/v3/*', ({ request }) => {
     seen.push(request);
     return HttpResponse.json({ ok: true });
   }),

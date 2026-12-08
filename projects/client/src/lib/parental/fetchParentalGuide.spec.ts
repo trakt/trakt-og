@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchParentalGuide } from './fetchParentalGuide.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const GUIDE = `${API}/v3/media/show/phony/info/16/version/1`;
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

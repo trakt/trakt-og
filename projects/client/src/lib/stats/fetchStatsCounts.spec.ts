@@ -19,7 +19,7 @@ const COUNTS: Record<string, number> = {
 };
 const seen: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/users/tester/*', ({ request }) => {
+  http.get('https://api.trakt.tv/users/tester/*', ({ request }) => {
     seen.push(request);
     const path = new URL(request.url).pathname.replace('/users/tester/', '');
     return HttpResponse.json([], { headers: { 'X-Pagination-Item-Count': String(COUNTS[path] ?? 0) } });
@@ -65,7 +65,7 @@ describe('fetchStatsCounts', () => {
 
   it('should fail when a count fails, rather than read it as zero', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/tester/ratings/all/8', () => new HttpResponse(null, { status: 502 })),
+      http.get('https://api.trakt.tv/users/tester/ratings/all/8', () => new HttpResponse(null, { status: 502 })),
     );
 
     await expect(fetchStatsCounts({ fetch, token: null, id: 'tester' })).rejects.toThrow('ratings/all/8');

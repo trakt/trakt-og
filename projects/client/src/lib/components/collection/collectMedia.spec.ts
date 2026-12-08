@@ -7,7 +7,7 @@ import { collectMedia } from './collectMedia.ts';
 import type { WatchTarget } from '../history/WatchTarget.ts';
 import type { CollectedItem } from '../../overlay/CollectedItem.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());

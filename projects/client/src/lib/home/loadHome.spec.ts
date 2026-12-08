@@ -24,7 +24,7 @@ const trendingRow = (type: string, slug: string) => ({
 
 const seen: Request[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/:type/trending', ({ params }) =>
+  http.get('https://api.trakt.tv/:type/trending', ({ params }) =>
     HttpResponse.json([trendingRow(String(params.type), 'one'), trendingRow(String(params.type), 'two')], {
       headers: {
         'X-Trending-User-Count': params.type === 'shows' ? '219022' : '26308',
@@ -32,7 +32,7 @@ const server = setupServer(
       },
     }),
   ),
-  http.get('https://apiz.trakt.tv/:type/:slug/watching', ({ params }) =>
+  http.get('https://api.trakt.tv/:type/:slug/watching', ({ params }) =>
     HttpResponse.json(
       Array.from({ length: 5 }, (_, i) => ({
         username: `${params.type}-${params.slug}-${i}`,
@@ -41,7 +41,7 @@ const server = setupServer(
       })),
     ),
   ),
-  http.get('https://apiz.trakt.tv/:type/:slug', ({ request, params }) => {
+  http.get('https://api.trakt.tv/:type/:slug', ({ request, params }) => {
     seen.push(request);
     return HttpResponse.json(summary(String(params.slug)));
   }),
@@ -95,7 +95,7 @@ describe('loadHome', () => {
   });
 
   it('should drop a title whose summary fails', async () => {
-    server.use(http.get('https://apiz.trakt.tv/shows/fringe', () => new HttpResponse(null, { status: 404 })));
+    server.use(http.get('https://api.trakt.tv/shows/fringe', () => new HttpResponse(null, { status: 404 })));
     const data = await loadHome({ fetch, now: 0, random: Math.random, parent: parent(), ...fresh() });
 
     expect(data.fanarts).toHaveLength(homeFanartTitles.length - 1);
@@ -123,7 +123,7 @@ describe('loadHome', () => {
   });
 
   it('should render without fanart when every summary fails', async () => {
-    server.use(http.get('https://apiz.trakt.tv/:type/:slug', () => new HttpResponse(null, { status: 503 })));
+    server.use(http.get('https://api.trakt.tv/:type/:slug', () => new HttpResponse(null, { status: 503 })));
     const data = await loadHome({ fetch, now: 0, random: Math.random, parent: parent(), ...fresh() });
 
     expect(data.fanarts).toEqual([]);
@@ -149,7 +149,7 @@ describe('loadHome', () => {
   });
 
   it('should leave the posters and the live count out when trending fails', async () => {
-    server.use(http.get('https://apiz.trakt.tv/:type/trending', () => new HttpResponse(null, { status: 503 })));
+    server.use(http.get('https://api.trakt.tv/:type/trending', () => new HttpResponse(null, { status: 503 })));
     const data = await loadHome({ fetch, now: 0, random: Math.random, parent: parent(), ...fresh() });
 
     expect(data.posters).toBeNull();

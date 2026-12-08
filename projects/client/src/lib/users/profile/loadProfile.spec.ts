@@ -37,7 +37,7 @@ const movie = (id: number, runtime: number) => ({
 });
 
 const server = setupServer(
-  http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\//, ({ request }) => {
+  http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\//, ({ request }) => {
     seen.push(request);
     return HttpResponse.json([], { headers: { 'X-Pagination-Item-Count': '0' } });
   }),
@@ -94,7 +94,7 @@ describe('loadProfile', () => {
 
   it("should leave the whole watched lists, the last 30 days and og's own stats to the browser", async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/tester/history/movies', () =>
+      http.get('https://api.trakt.tv/users/tester/history/movies', () =>
         HttpResponse.json([movie(9, 100)], { headers: { 'X-Pagination-Item-Count': '1' } }),
       ),
     );
@@ -122,7 +122,7 @@ describe('loadProfile', () => {
     expect(await load({ stats: stats(0), isSelf: true })).toMatchObject({ ghost: false, welcome: true });
     expect(await load()).toMatchObject({ ghost: false });
 
-    server.use(http.get('https://apiz.trakt.tv/users/tester/watched/genres', () => HttpResponse.json([genre])));
+    server.use(http.get('https://api.trakt.tv/users/tester/watched/genres', () => HttpResponse.json([genre])));
     expect(await load({ stats: stats(0) })).toMatchObject({ ghost: false });
   });
 
@@ -133,7 +133,7 @@ describe('loadProfile', () => {
 
   it('should read a private profile the viewer can see with the token, each section once', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/tester/history/movies', ({ request }) => {
+      http.get('https://api.trakt.tv/users/tester/history/movies', ({ request }) => {
         seen.push(request);
         if (!request.headers.has('authorization')) return new HttpResponse(null, { status: 401 });
         return HttpResponse.json([movie(9, 100)]);
@@ -147,7 +147,7 @@ describe('loadProfile', () => {
   });
 
   it('should build the charts from the watched genres and the ratings in the stats', async () => {
-    server.use(http.get('https://apiz.trakt.tv/users/tester/watched/genres', () => HttpResponse.json([genre])));
+    server.use(http.get('https://api.trakt.tv/users/tester/watched/genres', () => HttpResponse.json([genre])));
     const data = await load();
 
     expect(data.charts?.genres).toMatchObject([{ slug: 'drama', counts: [{ value: '2', noun: 'movies' }] }]);
@@ -157,7 +157,7 @@ describe('loadProfile', () => {
   it('should hide the charts without genres, or when a genres body is off contract', async () => {
     expect((await load()).charts).toBeNull();
 
-    server.use(http.get('https://apiz.trakt.tv/users/tester/watched/genres', () => HttpResponse.json([{ bad: 1 }])));
+    server.use(http.get('https://api.trakt.tv/users/tester/watched/genres', () => HttpResponse.json([{ bad: 1 }])));
     expect((await load()).charts).toBeNull();
   });
 
@@ -184,7 +184,7 @@ describe('loadProfile', () => {
 
     it('should read your favorites in your saved order, with your token', async () => {
       server.use(
-        http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/favorites\//, ({ request }) => {
+        http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/favorites\//, ({ request }) => {
           seen.push(request);
           const sorted = new URL(request.url).pathname.endsWith('/watched/desc');
           return HttpResponse.json([favorite(sorted ? 2 : 1)]);
@@ -247,14 +247,14 @@ describe('loadProfile', () => {
 
   describe('without stats from the API', () => {
     const counted = (path: string, count: number, rows: unknown[] = []) =>
-      http.get(`https://apiz.trakt.tv/users/tester/${path}`, ({ request }) => {
+      http.get(`https://api.trakt.tv/users/tester/${path}`, ({ request }) => {
         seen.push(request);
         return HttpResponse.json(rows, { headers: { 'X-Pagination-Item-Count': String(count) } });
       });
 
     it('should read the counts for the ratings chart and hand them to the browser', async () => {
       server.use(
-        http.get('https://apiz.trakt.tv/users/tester/watched/genres', () => HttpResponse.json([genre])),
+        http.get('https://api.trakt.tv/users/tester/watched/genres', () => HttpResponse.json([genre])),
         counted('history/movies', 1, [movie(9, 100)]),
         counted('watched/movies', 1),
         counted('ratings/all/8', 3),
@@ -274,7 +274,7 @@ describe('loadProfile', () => {
     it('should leave the boxes out when the counts fail', async () => {
       server.use(
         counted('history/movies', 1, [movie(9, 100)]),
-        http.get('https://apiz.trakt.tv/users/tester/lists', () => new HttpResponse(null, { status: 503 })),
+        http.get('https://api.trakt.tv/users/tester/lists', () => new HttpResponse(null, { status: 503 })),
       );
 
       expect((await load({ stats: null })).panels?.strip).toBeNull();

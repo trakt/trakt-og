@@ -21,5 +21,5 @@ export function rawApiFetch({
   headers.set('trakt-api-key', TRAKT_CLIENT_ID);
   headers.set('trakt-api-version', '2');
 
-  return authorizedFetch(apiAccessFetch({ fetch, environment }), token)(`${environment}${path}`, { ...init, headers });
+  return authorizedFetch(apiAccessFetch({ fetch }), token)(`${environment}${path}`, { ...init, headers });
 }

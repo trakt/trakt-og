@@ -15,7 +15,7 @@ const body = {
 const seen: Request[] = [];
 let status = 200;
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/v3/users/:slug/match', ({ request }) => {
+  http.get('https://api.trakt.tv/v3/users/:slug/match', ({ request }) => {
     seen.push(request);
     return status === 200 ? HttpResponse.json(body) : new HttpResponse('User profile is private', { status });
   }),

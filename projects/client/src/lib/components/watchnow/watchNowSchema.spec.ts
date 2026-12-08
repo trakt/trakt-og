@@ -7,7 +7,7 @@ import {
   watchNowSourcesSchema,
 } from './watchNowSchema.ts';
 
-// Trimmed from apiz's `/movies/fight-club-1999/watchnow/us?extended=streaming_ranks`.
+// Trimmed from the API's `/movies/fight-club-1999/watchnow/us?extended=streaming_ranks`.
 const amazon = {
   source: 'amazon_video',
   link: 'watchnow.trakt.tv/watchnow/228530305',

@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchRecommendationReasons } from './fetchRecommendationReasons.ts';
 
-const BASE = 'https://apiz.trakt.tv';
+const BASE = 'https://api.trakt.tv';
 const server = setupServer();
 const seen: Request[] = [];
 

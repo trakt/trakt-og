@@ -14,7 +14,7 @@ describe('loadFavoriteTarget', () => {
   });
   it.each(['movie', 'show'] as const)('should read the public %s title band without authorization', async (type) => {
     server.use(
-      http.get(`https://apiz.trakt.tv/${type}s/1`, ({ request }) => {
+      http.get(`https://api.trakt.tv/${type}s/1`, ({ request }) => {
         expect(request.headers.has('authorization')).toBe(false);
         return HttpResponse.json({
           title: 'Title',
@@ -28,7 +28,7 @@ describe('loadFavoriteTarget', () => {
   });
   it('should keep the prompt usable when a proxied summary has a malformed body', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/movies/1', () =>
+      http.get('https://api.trakt.tv/movies/1', () =>
         HttpResponse.json({ title: 5 }, { headers: { 'X-Runtime': '0.1' } }),
       ),
     );

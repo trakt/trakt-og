@@ -5,7 +5,7 @@ import type { DatePreferences } from '#lib/settings/DatePreferences.ts';
 import type { Premiere } from './toPremieres.ts';
 import UpcomingPremieres from './UpcomingPremieres.svelte';
 
-vi.mock('#lib/api/apiEnvironment.ts', () => ({ apiEnvironment: () => ({}) }));
+vi.mock('$app/env/public', () => ({ PUBLIC_TRAKT_API: '' }));
 
 const premiere: Premiere = {
   key: 'show-1',

@@ -10,15 +10,15 @@ const record = async (request: Request) => {
 };
 const saved = { id: 5, notes: 'Saved text', privacy: 'private', updated_at: '2026-09-29T12:00:00.000Z' };
 const server = setupServer(
-  http.post('https://apiz.trakt.tv/notes', async ({ request }) => {
+  http.post('https://api.trakt.tv/notes', async ({ request }) => {
     await record(request);
     return HttpResponse.json(saved, { status: 201 });
   }),
-  http.put('https://apiz.trakt.tv/v3/users/me/notes/:id', async ({ request }) => {
+  http.put('https://api.trakt.tv/v3/users/me/notes/:id', async ({ request }) => {
     await record(request);
     return new HttpResponse(null, { status: 204 });
   }),
-  http.delete('https://apiz.trakt.tv/v3/users/me/notes/:id', async ({ request }) => {
+  http.delete('https://api.trakt.tv/v3/users/me/notes/:id', async ({ request }) => {
     await record(request);
     return new HttpResponse(null, { status: 204 });
   }),
@@ -57,12 +57,12 @@ describe('saveNote', () => {
   describe('when the client ID may not call v3', () => {
     const refusedV3 = () =>
       server.use(
-        http.all('https://apiz.trakt.tv/v3/users/me/notes/:id', () => new HttpResponse('Forbidden', { status: 403 })),
-        http.put('https://apiz.trakt.tv/notes/:id', async ({ request }) => {
+        http.all('https://api.trakt.tv/v3/users/me/notes/:id', () => new HttpResponse('Forbidden', { status: 403 })),
+        http.put('https://api.trakt.tv/notes/:id', async ({ request }) => {
           await record(request);
           return HttpResponse.json({ ...saved, notes: 'Changed' });
         }),
-        http.delete('https://apiz.trakt.tv/notes/:id', async ({ request }) => {
+        http.delete('https://api.trakt.tv/notes/:id', async ({ request }) => {
           await record(request);
           return new HttpResponse(null, { status: 204 });
         }),
@@ -91,7 +91,7 @@ describe('saveNote', () => {
   });
 
   it('should reject malformed API creation responses', async () => {
-    server.use(http.post('https://apiz.trakt.tv/notes', () => HttpResponse.json({ id: 'bad' }, { status: 201 })));
+    server.use(http.post('https://api.trakt.tv/notes', () => HttpResponse.json({ id: 'bad' }, { status: 201 })));
     expect(await saveNote({ fetch, item: person, note: null, text: 'New' })).toMatchObject({ ok: false });
   });
 
@@ -103,7 +103,7 @@ describe('saveNote', () => {
   it('should explain the account limit', async () => {
     server.use(
       http.post(
-        'https://apiz.trakt.tv/notes',
+        'https://api.trakt.tv/notes',
         () => new HttpResponse(null, { status: 420, headers: { 'X-Account-Limit': '100' } }),
       ),
     );
@@ -114,7 +114,7 @@ describe('saveNote', () => {
   });
 
   it("should fail with OG's error on anything else", async () => {
-    server.use(http.put('https://apiz.trakt.tv/v3/users/me/notes/:id', () => new HttpResponse(null, { status: 500 })));
+    server.use(http.put('https://api.trakt.tv/v3/users/me/notes/:id', () => new HttpResponse(null, { status: 500 })));
     expect(await saveNote({ fetch, item: person, note: existing, text: 'x' })).toEqual({
       ok: false,
       message: 'Doh! We ran into some sort of error.',

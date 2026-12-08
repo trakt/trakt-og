@@ -5,7 +5,7 @@ import { rawApiFetch } from '../../api/rawApiFetch.ts';
 import { UNKNOWN_DATE } from '../../utils/unknownDate.ts';
 import { fetchLatestPlay } from './fetchLatestPlay.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());

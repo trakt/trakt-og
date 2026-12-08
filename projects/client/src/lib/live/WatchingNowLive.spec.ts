@@ -10,13 +10,13 @@ const trendingRow = (type: string, slug: string) => ({
 
 let reads = 0;
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/:type/trending', ({ params }) => {
+  http.get('https://api.trakt.tv/:type/trending', ({ params }) => {
     reads += 1;
     return HttpResponse.json([trendingRow(String(params.type), 'one')], {
       headers: { 'X-Trending-User-Count': '1000', 'X-Pagination-Item-Count': '1' },
     });
   }),
-  http.get('https://apiz.trakt.tv/:type/:slug/watching', ({ params }) => {
+  http.get('https://api.trakt.tv/:type/:slug/watching', ({ params }) => {
     reads += 1;
     return HttpResponse.json(
       Array.from({ length: 6 }, (_, i) => ({ username: `${params.type}-${i}`, private: false, location: 'Brazil' })),
@@ -33,7 +33,7 @@ afterAll(() => server.close());
 
 function worldWith(open: number) {
   const sent: string[] = [];
-  const kept = new Map<string, unknown>([['config', { apiKey: 'key', environment: 'https://apiz.trakt.tv' }]]);
+  const kept = new Map<string, unknown>([['config', { apiKey: 'key', environment: 'https://api.trakt.tv' }]]);
   const alarm = { at: null as number | null };
   const sockets = Array.from({ length: open }, () => ({ send: (message: string) => sent.push(message) }));
   const ctx = {

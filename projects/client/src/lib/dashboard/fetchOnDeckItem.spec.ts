@@ -13,7 +13,7 @@ if (!entry) throw new Error('Missing fixture');
 const initial = toOnDeckItem({ entry, username: 'tester' });
 if (!initial) throw new Error('Missing card');
 const item = initial;
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const calls: Request[] = [];
 const server = setupServer(
   http.get(`${API}/sync/progress/up_next_nitro`, ({ request }) => {

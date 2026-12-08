@@ -8,7 +8,7 @@ import { SLICE_NAMES } from './sliceNames.ts';
 import type { OverlayStorage, SliceRecord } from './overlayStorage.ts';
 import { sliceSources } from './sliceSources.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const T0 = '2026-01-01T00:00:00.000Z';
 const T1 = '2026-02-01T00:00:00.000Z';
 const ids = (trakt: number) => ({ ids: { trakt } });

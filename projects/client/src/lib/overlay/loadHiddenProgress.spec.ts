@@ -10,7 +10,7 @@ describe('loadHiddenProgress', () => {
     const paths: string[] = [];
     const get = (path: string) => {
       paths.push(path);
-      const page = new URL(path, 'https://apiz').searchParams.get('page') ?? '1';
+      const page = new URL(path, 'https://api').searchParams.get('page') ?? '1';
       return Promise.resolve(Response.json(pages[page], { headers: { 'X-Pagination-Page-Count': '2' } }));
     };
 

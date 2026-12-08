@@ -7,7 +7,7 @@ const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
-const endpoint = 'https://apiz.trakt.tv/users/me/lists/reorder';
+const endpoint = 'https://api.trakt.tv/users/me/lists/reorder';
 const notify = { error: vi.fn() };
 const save = () =>
   saveListOrder({

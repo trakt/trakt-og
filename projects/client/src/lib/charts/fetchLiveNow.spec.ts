@@ -6,7 +6,7 @@ import { createLiveNow } from './fetchLiveNow.ts';
 const seen: URL[] = [];
 // Each page's count is the sum of its own rows, like the API's.
 const trending = (type: 'shows' | 'movies', items: number, pages: Record<number, { users: number; rows: unknown[] }>) =>
-  http.get(`https://apiz.trakt.tv/${type}/trending`, ({ request }) => {
+  http.get(`https://api.trakt.tv/${type}/trending`, ({ request }) => {
     const url = new URL(request.url);
     seen.push(url);
     const page = pages[Number(url.searchParams.get('page'))] ?? { users: 0, rows: [] };
@@ -68,7 +68,7 @@ describe('fetchLiveNow', () => {
   it('should give nothing when one chart fails, and ask again next time', async () => {
     server.use(
       trending('shows', 1, { 1: { users: 8762, rows: [{ watchers: 8762, show: SHOW }] } }),
-      http.get('https://apiz.trakt.tv/movies/trending', () => new HttpResponse(null, { status: 502 })),
+      http.get('https://api.trakt.tv/movies/trending', () => new HttpResponse(null, { status: 502 })),
     );
     const liveNow = createLiveNow();
 

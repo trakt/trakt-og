@@ -9,7 +9,7 @@ import { api } from '../api/api.ts';
 import { toHeaderUser } from '../components/header/toHeaderUser.ts';
 import { toDatePreferences } from '../settings/toDatePreferences.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const show = { title: 'Breaking Bad', year: 2008, ids: { trakt: 1388, slug: 'breaking-bad', tvdb: 81189 } };
 const episode = (season: number, number: number, title: string) => ({
   season,

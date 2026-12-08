@@ -35,7 +35,7 @@ describe('loadPerson', () => {
   });
 
   it('should answer an API in maintenance with a 503', async () => {
-    server.use(http.get('https://apiz.trakt.tv/people/:id', () => new HttpResponse(null, { status: 503 })));
+    server.use(http.get('https://api.trakt.tv/people/:id', () => new HttpResponse(null, { status: 503 })));
 
     expect(await statusOf(load())).toBe(503);
   });

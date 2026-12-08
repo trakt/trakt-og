@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadEpisode } from './loadEpisode.ts';
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const seen: Request[] = [];
 const episode = { season: 1, number: 1, title: 'Pilot', ids: { trakt: 73482 }, first_aired: '2008-01-21T02:00:00Z' };
 const server = setupServer(

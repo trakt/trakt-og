@@ -9,7 +9,7 @@ import { setDarkKnight } from './setDarkKnight.ts';
 import { settingsRequest } from './settingsRequest.ts';
 import type { SettingsBody } from './SettingsBody.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const seen: Array<{ method: string; body: unknown; bearer: string | null }> = [];
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

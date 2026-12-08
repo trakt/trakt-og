@@ -12,7 +12,7 @@ describe('leaveList', () => {
     let left = false;
     const notify = vi.fn();
     server.use(
-      http.delete('https://apiz.trakt.tv/lists/7/collaborators/my%20slug', () => {
+      http.delete('https://api.trakt.tv/lists/7/collaborators/my%20slug', () => {
         expect(left).toBe(true);
         return new HttpResponse(null, { status: 204 });
       }),
@@ -35,7 +35,7 @@ describe('leaveList', () => {
     expect(notify).not.toHaveBeenCalled();
   });
   it.each([200, 401, 403, 404, 500])('should restore collaboration on unexpected status %i', async (status) => {
-    server.use(http.delete('https://apiz.trakt.tv/lists/7/collaborators/me', () => new HttpResponse(null, { status })));
+    server.use(http.delete('https://api.trakt.tv/lists/7/collaborators/me', () => new HttpResponse(null, { status })));
     const rollback = vi.fn();
     const notify = vi.fn();
     expect(await leaveList({ fetch, id: 7, viewer: 'me', notify, patch: () => rollback })).toBe(false);

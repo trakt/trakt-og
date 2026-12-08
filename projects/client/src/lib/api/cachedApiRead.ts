@@ -32,7 +32,7 @@ const UNKEPT_HEADERS = [
 
 /**
  * The key a read is kept under: the client ID, then the API's host, path and query, with the query's params sorted and
- * encoded one way. The host keeps the Standard API's answers apart from production's.
+ * encoded one way. The host keeps a local API's answers apart from the real API's.
  */
 function cacheKey(origin: string, url: URL): string {
   const query = new URLSearchParams(url.searchParams);

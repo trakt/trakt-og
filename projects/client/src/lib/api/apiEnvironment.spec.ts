@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { apiEnvironment } from './apiEnvironment.ts';
 
 describe('apiEnvironment', () => {
-  it('should default to production apiz', () => {
-    expect(apiEnvironment()).toBe('https://apiz.trakt.tv');
+  it('should default to production', () => {
+    expect(apiEnvironment()).toBe('https://api.trakt.tv');
   });
 
   it('should resolve api for Standard apps', () => {

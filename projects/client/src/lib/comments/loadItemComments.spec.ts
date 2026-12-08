@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { SubpageItem } from '../subpage/SubpageItem.ts';
 import { loadItemComments } from './loadItemComments.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const show = { title: 'Breaking Bad', year: 2008, ids: { trakt: 1388, slug: 'breaking-bad', tvdb: 81189 } };
 const comment = { id: 7, comment: 'Great.', review: false, spoiler: false, replies: 0, likes: 0 };
 const requests: URL[] = [];

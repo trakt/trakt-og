@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchSentiment } from './fetchSentiment.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const SENTIMENT = `${API}/v3/media/movie/whalefall-2026/info/0/version/2`;
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

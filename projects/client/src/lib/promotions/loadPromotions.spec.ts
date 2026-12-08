@@ -23,7 +23,7 @@ const entry = {
 
 let calls = 0;
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/vip/promotions', () => {
+  http.get('https://api.trakt.tv/vip/promotions', () => {
     calls += 1;
     return HttpResponse.json([entry]);
   }),
@@ -55,12 +55,12 @@ describe('loadPromotions', () => {
   });
 
   it('should be none when the API fails', async () => {
-    server.use(http.get('https://apiz.trakt.tv/vip/promotions', () => new HttpResponse('boom', { status: 500 })));
+    server.use(http.get('https://api.trakt.tv/vip/promotions', () => new HttpResponse('boom', { status: 500 })));
     expect(await loadPromotions({ fetch: globalThis.fetch, cache: undefined, origin: ORIGIN })).toEqual([]);
   });
 
   it('should be none when the request itself fails', async () => {
-    server.use(http.get('https://apiz.trakt.tv/vip/promotions', () => HttpResponse.error()));
+    server.use(http.get('https://api.trakt.tv/vip/promotions', () => HttpResponse.error()));
     expect(await loadPromotions({ fetch: globalThis.fetch, cache: undefined, origin: ORIGIN })).toEqual([]);
   });
 });

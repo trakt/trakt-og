@@ -36,7 +36,7 @@ describe('loadMovie', () => {
   });
 
   it('should answer an API in maintenance with a 503', async () => {
-    server.use(http.get('https://apiz.trakt.tv/movies/:id', () => new HttpResponse(null, { status: 503 })));
+    server.use(http.get('https://api.trakt.tv/movies/:id', () => new HttpResponse(null, { status: 503 })));
 
     expect(await statusOf(load())).toBe(503);
   });
@@ -46,7 +46,7 @@ describe('loadMovie', () => {
     const record = ({ request }: { request: Request }) => paths.push(new URL(request.url).pathname);
     server.events.on('request:start', record);
     server.use(
-      http.get('https://apiz.trakt.tv/movies/:id', () =>
+      http.get('https://api.trakt.tv/movies/:id', () =>
         HttpResponse.json({ title: 'Fight Club', year: 1999, ids: { trakt: 268, slug: 'fight-club-1999' } }),
       ),
     );

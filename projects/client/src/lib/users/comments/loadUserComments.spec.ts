@@ -24,7 +24,7 @@ const movie = { title: 'Heat', year: 1995, ids: { trakt: 200, slug: 'heat-1995' 
 const pages = { 'X-Pagination-Page': '2', 'X-Pagination-Page-Count': '3', 'X-Pagination-Item-Count': '61' };
 
 const server = setupServer(
-  http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/comments\//, ({ request }) => {
+  http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/comments\//, ({ request }) => {
     seen.push(request);
     return HttpResponse.json(
       [
@@ -35,11 +35,11 @@ const server = setupServer(
       { headers: pages },
     );
   }),
-  http.get('https://apiz.trakt.tv/comments/9', ({ request }) => {
+  http.get('https://api.trakt.tv/comments/9', ({ request }) => {
     seen.push(request);
     return HttpResponse.json({ ...comment(9), user: { ...comment(9).user, username: 'other' } });
   }),
-  http.get('https://apiz.trakt.tv/users/tester/likes/comments', ({ request }) => {
+  http.get('https://api.trakt.tv/users/tester/likes/comments', ({ request }) => {
     seen.push(request);
     // API's shape: no `ids.trakt` for the author, and an official list typed by its class.
     const { user } = comment(4);
@@ -164,11 +164,11 @@ describe('loadUserComments', () => {
 
     it('should render a stale token empty and reject a body it cannot read', async () => {
       server.use(
-        http.get('https://apiz.trakt.tv/users/tester/likes/comments', () => new HttpResponse(null, { status: 401 })),
+        http.get('https://api.trakt.tv/users/tester/likes/comments', () => new HttpResponse(null, { status: 401 })),
       );
       expect(await load({ liked: true, token: 'stale' })).toMatchObject({ entries: [] });
 
-      server.use(http.get('https://apiz.trakt.tv/users/tester/likes/comments', () => HttpResponse.json([{ nope: 1 }])));
+      server.use(http.get('https://api.trakt.tv/users/tester/likes/comments', () => HttpResponse.json([{ nope: 1 }])));
       await expect(load({ liked: true, token: 'secret' })).rejects.toMatchObject({ status: 502 });
     });
   });

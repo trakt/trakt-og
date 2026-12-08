@@ -20,11 +20,11 @@ const movie = {
 const pages = { 'X-Pagination-Page': '1', 'X-Pagination-Page-Count': '2', 'X-Pagination-Item-Count': '61' };
 const seen: Request[] = [];
 const server = setupServer(
-  http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/collection\/(media|movies)/, ({ request }) => {
+  http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/collection\/(media|movies)/, ({ request }) => {
     seen.push(request);
     return HttpResponse.json([movie], { headers: pages });
   }),
-  http.get('https://apiz.trakt.tv/users/tester/collection/shows', ({ request }) => {
+  http.get('https://api.trakt.tv/users/tester/collection/shows', ({ request }) => {
     seen.push(request);
     const row = { last_collected_at: movie.collected_at, show, seasons: [{ number: 1, episodes: [{ number: 1 }] }] };
     return HttpResponse.json([row], { headers: pages });
@@ -124,7 +124,7 @@ describe('loadLibrary', () => {
     const tokens = () => seen.flatMap((request) => request.headers.get('authorization') ?? []);
     const privateLibrary = () =>
       server.use(
-        http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/collection\/media/, ({ request }) => {
+        http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/collection\/media/, ({ request }) => {
           seen.push(request);
           return HttpResponse.json(request.headers.has('authorization') ? [movie] : [], { headers: pages });
         }),

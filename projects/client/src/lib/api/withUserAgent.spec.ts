@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fetchWithUserAgent, withUserAgent } from './withUserAgent.ts';
 
-const URL = 'https://apiz.trakt.tv/calendars/all/shows/premieres/2026-10-24/7';
+const URL = 'https://api.trakt.tv/calendars/all/shows/premieres/2026-10-24/7';
 
 describe('withUserAgent', () => {
   it('should name og when the request has no User-Agent', () => {

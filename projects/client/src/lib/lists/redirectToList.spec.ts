@@ -10,7 +10,7 @@ const list = (type: string, slug: string) => ({
 });
 
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/lists/:id', ({ params, request }) => {
+  http.get('https://api.trakt.tv/lists/:id', ({ params, request }) => {
     if (params.id === '1') return HttpResponse.json(list('personal', 'heist'));
     if (params.id === '2') return HttpResponse.json(list('official', 'the-dark-knight-collection'));
     if (params.id === '3' && request.headers.get('authorization')) {

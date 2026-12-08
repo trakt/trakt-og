@@ -64,7 +64,7 @@ async function session(cookie: string | undefined) {
 
 const darkKnight = (value: string) =>
   server.use(
-    http.get('https://apiz.trakt.tv/users/settings', () =>
+    http.get('https://api.trakt.tv/users/settings', () =>
       HttpResponse.json({
         user: {
           username: 'og_tester',
@@ -95,7 +95,7 @@ describe('hooks: theme', () => {
 
   it('should serve Dark Knight, the default, when logged out or the token is refused', async () => {
     expect(await render(undefined)).toBe('<html lang="en" data-theme="dark">');
-    server.use(http.get('https://apiz.trakt.tv/users/settings', () => new HttpResponse(null, { status: 401 })));
+    server.use(http.get('https://api.trakt.tv/users/settings', () => new HttpResponse(null, { status: 401 })));
     expect(await render('stale-token')).toBe('<html lang="en" data-theme="dark">');
   });
 });
@@ -249,9 +249,9 @@ describe('hooks: rate limits', () => {
     } as unknown as FetchEvent);
 
   it('should throw a rate-limited API read with how long to wait', async () => {
-    server.use(http.get('https://apiz.trakt.tv/users/me', rateLimited));
+    server.use(http.get('https://api.trakt.tv/users/me', rateLimited));
 
-    const failure: unknown = await serverFetch('https://apiz.trakt.tv/users/me').catch((cause: unknown) => cause);
+    const failure: unknown = await serverFetch('https://api.trakt.tv/users/me').catch((cause: unknown) => cause);
 
     expect(isApiRateLimited(failure)).toBe(true);
     expect(isHttpError(failure) && failure.body.message).toBe(
@@ -260,13 +260,13 @@ describe('hooks: rate limits', () => {
   });
 
   it('should hand back a rate-limited write, which its caller retries', async () => {
-    server.use(http.post('https://apiz.trakt.tv/sync/history', rateLimited));
+    server.use(http.post('https://api.trakt.tv/sync/history', rateLimited));
 
-    expect((await serverFetch('https://apiz.trakt.tv/sync/history', { method: 'POST' })).status).toBe(429);
+    expect((await serverFetch('https://api.trakt.tv/sync/history', { method: 'POST' })).status).toBe(429);
   });
 
   it('should keep the session signed in when the settings read is rate limited', async () => {
-    server.use(http.get('https://apiz.trakt.tv/users/settings', rateLimited));
+    server.use(http.get('https://api.trakt.tv/users/settings', rateLimited));
     const resolve: Handle['resolve'] = async (resolved) => {
       const data = await load({ ...resolved, fetch: serverFetch } as Parameters<typeof load>[0]);
       expect(data).toMatchObject({ hasSession: true, rateLimited: true, user: null });
@@ -306,7 +306,7 @@ describe('hooks: shared API reads', () => {
   const trending = () => {
     const sent: (string | null)[] = [];
     server.use(
-      http.get('https://apiz.trakt.tv/movies/trending', ({ request }) => {
+      http.get('https://api.trakt.tv/movies/trending', ({ request }) => {
         sent.push(request.headers.get('authorization'));
         return HttpResponse.json([{ title: 'Tron' }], {
           headers: { 'cache-control': 'public, max-age=600', 'x-pagination-item-count': '158' },
@@ -320,9 +320,9 @@ describe('hooks: shared API reads', () => {
     const sent = trending();
     const { event, writes } = dataCenter();
 
-    await serverFetch(event(null), 'https://apiz.trakt.tv/movies/trending');
+    await serverFetch(event(null), 'https://api.trakt.tv/movies/trending');
     await Promise.all(writes);
-    const hit = await serverFetch(event('viewer-token'), 'https://apiz.trakt.tv/movies/trending');
+    const hit = await serverFetch(event('viewer-token'), 'https://api.trakt.tv/movies/trending');
 
     expect(sent).toHaveLength(1);
     expect(hit.headers.get('x-pagination-item-count')).toBe('158');
@@ -333,9 +333,9 @@ describe('hooks: shared API reads', () => {
     const { event, writes } = dataCenter();
     const signed = { headers: { authorization: 'Bearer viewer-token' } };
 
-    await serverFetch(event('viewer-token'), 'https://apiz.trakt.tv/movies/trending', signed);
+    await serverFetch(event('viewer-token'), 'https://api.trakt.tv/movies/trending', signed);
     await Promise.all(writes);
-    await serverFetch(event('viewer-token'), 'https://apiz.trakt.tv/movies/trending', signed);
+    await serverFetch(event('viewer-token'), 'https://api.trakt.tv/movies/trending', signed);
 
     expect(sent).toEqual(['Bearer viewer-token', 'Bearer viewer-token']);
     expect(writes).toHaveLength(0);

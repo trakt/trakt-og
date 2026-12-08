@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { toProfileUser } from '../toProfileUser.ts';
 import { loadProgressListRow } from './loadProgressListRow.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const profile = toProfileUser({ username: 'tester', name: 'Tester', private: false, ids: { slug: 'tester' } });
 const seen: { url: string; token: string | null }[] = [];
 const record = (request: Request) =>

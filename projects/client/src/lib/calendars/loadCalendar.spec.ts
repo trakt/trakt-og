@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { workerUnauthorized } from '../api/workerUnauthorized.ts';
 import { loadCalendar } from './loadCalendar.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const NOW = new Date('2026-09-29T12:00:00.000Z');
 
 const show = (trakt: number, country = 'us') => ({
@@ -247,9 +247,9 @@ describe('loadCalendar', () => {
   describe('for My calendars', () => {
     it('should build subscriptions from parent settings without using the OAuth token', async () => {
       const data = await load({ feedToken: 'calendar-token' });
-      expect(data.feedUrls['shows-movies']).toBe('https://apiz.trakt.tv/calendars/my/media.ics?slurm=calendar-token');
+      expect(data.feedUrls['shows-movies']).toBe('https://api.trakt.tv/calendars/my/media.ics?slurm=calendar-token');
       expect(data.feedUrls.premieres).toBe(
-        'https://apiz.trakt.tv/calendars/my/shows/premieres.ics?slurm=calendar-token',
+        'https://api.trakt.tv/calendars/my/shows/premieres.ics?slurm=calendar-token',
       );
       expect(seen.some((request) => new URL(request.url).pathname.endsWith('.ics'))).toBe(false);
     });

@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fetchLastThirtyDays } from './fetchLastThirtyDays.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const now = new Date('2026-09-30T15:00:00Z');
 const seen: Request[] = [];
 

@@ -16,7 +16,7 @@ const rows = [
   },
 ];
 const server = setupServer(
-  http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/notes(?:\/[^?]+)?(?:\?.*)?$/, ({ request }) => {
+  http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/notes(?:\/[^?]+)?(?:\?.*)?$/, ({ request }) => {
     seen.push(request);
     return HttpResponse.json(rows, {
       headers: { 'X-Pagination-Page': '2', 'X-Pagination-Page-Count': '3', 'X-Pagination-Item-Count': '61' },
@@ -59,7 +59,7 @@ describe('loadNotes', () => {
 
   it('should fall back to public notes on a stale token without refreshing', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/users/tester/notes', ({ request }) => {
+      http.get('https://api.trakt.tv/users/tester/notes', ({ request }) => {
         seen.push(request);
         return request.headers.has('authorization') ? new HttpResponse(null, { status: 401 }) : HttpResponse.json([]);
       }),
@@ -69,16 +69,16 @@ describe('loadNotes', () => {
   });
 
   it('should render the private frame without surfacing a notes error', async () => {
-    server.use(http.get('https://apiz.trakt.tv/users/tester/notes', () => new HttpResponse(null, { status: 403 })));
+    server.use(http.get('https://api.trakt.tv/users/tester/notes', () => new HttpResponse(null, { status: 403 })));
     expect((await load({ locked: true })).notes).toEqual([]);
   });
 
   it('should report missing users, failures and invalid response shapes', async () => {
-    server.use(http.get('https://apiz.trakt.tv/users/tester/notes', () => new HttpResponse(null, { status: 404 })));
+    server.use(http.get('https://api.trakt.tv/users/tester/notes', () => new HttpResponse(null, { status: 404 })));
     await expect(load()).rejects.toMatchObject({ status: 404 });
-    server.use(http.get('https://apiz.trakt.tv/users/tester/notes', () => new HttpResponse(null, { status: 503 })));
+    server.use(http.get('https://api.trakt.tv/users/tester/notes', () => new HttpResponse(null, { status: 503 })));
     await expect(load()).rejects.toMatchObject({ status: 502 });
-    server.use(http.get('https://apiz.trakt.tv/users/tester/notes', () => HttpResponse.json([{ id: 1 }])));
+    server.use(http.get('https://api.trakt.tv/users/tester/notes', () => HttpResponse.json([{ id: 1 }])));
     await expect(load()).rejects.toMatchObject({ status: 502 });
   });
 

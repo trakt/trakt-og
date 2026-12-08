@@ -6,7 +6,7 @@ import { fetchSocialFeed, fetchSocialItems } from './fetchSocialFeed.ts';
 import { socialFeedFixture } from './socialFeedFixture.ts';
 import { socialWindows } from './socialWindows.ts';
 
-const FEED = 'https://apiz.trakt.tv/v3/users/me/following/activities';
+const FEED = 'https://api.trakt.tv/v3/users/me/following/activities';
 const now = new Date('2026-09-30T12:00:30.500Z');
 const seen: URL[] = [];
 const server = setupServer();
@@ -14,7 +14,7 @@ const datePreferences = { order: 'mdy', hour24: false, timeZone: 'UTC', weekStar
 const fetch = (...args: Parameters<typeof globalThis.fetch>) => globalThis.fetch(...args);
 const feed = (following: number | null = 3) =>
   fetchSocialFeed({ fetch, token: 'abc', following: Promise.resolve(following), now, datePreferences });
-const get = (path: string) => fetch(`https://apiz.trakt.tv${path}`);
+const get = (path: string) => fetch(`https://api.trakt.tv${path}`);
 
 // Answers each window with the fixture rows that fall inside it, like the worker.
 const byWindow = (rows = socialFeedFixture.rows(now)) =>

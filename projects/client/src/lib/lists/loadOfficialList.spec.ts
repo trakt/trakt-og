@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadOfficialList } from './loadOfficialList.ts';
 
-const root = 'https://apiz.trakt.tv';
+const root = 'https://api.trakt.tv';
 const seen: { url: URL; auth: string | null }[] = [];
 const record = (request: Request) =>
   seen.push({ url: new URL(request.url), auth: request.headers.get('authorization') });

@@ -67,7 +67,7 @@ function api(overrides: Record<string, Reply> = {}) {
   const reads: string[] = [];
   const replies = { ...routes, ...overrides };
   server.use(
-    http.get('https://apiz.trakt.tv/*', ({ request }) => {
+    http.get('https://api.trakt.tv/*', ({ request }) => {
       const pathname = new URL(request.url).pathname.replace(/\/$/, '');
       reads.push(pathname);
       return pathname in replies ? HttpResponse.json(replies[pathname]) : new HttpResponse(null, { status: 404 });

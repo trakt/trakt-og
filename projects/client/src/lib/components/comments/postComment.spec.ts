@@ -20,7 +20,7 @@ const posted = (): Response => HttpResponse.json(created, { status: 201 });
 let reply = posted;
 const seen: unknown[] = [];
 const server = setupServer(
-  http.post('https://apiz.trakt.tv/comments', async ({ request }) => {
+  http.post('https://api.trakt.tv/comments', async ({ request }) => {
     seen.push(await request.json());
     return reply();
   }),

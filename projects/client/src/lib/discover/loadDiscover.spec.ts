@@ -34,36 +34,36 @@ const json =
 const themed = (request: Request) => new URL(request.url).searchParams.has('subgenres');
 
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/movies/trending', ({ request }) => {
+  http.get('https://api.trakt.tv/movies/trending', ({ request }) => {
     seen.push(request);
     return HttpResponse.json(
       themed(request) ? [{ watchers: 9, movie: movie(7) }] : [{ watchers: 3, movie: movie(20) }],
     );
   }),
-  http.get('https://apiz.trakt.tv/shows/trending', ({ request }) => {
+  http.get('https://api.trakt.tv/shows/trending', ({ request }) => {
     seen.push(request);
     return HttpResponse.json(themed(request) ? [] : [{ watchers: 3, show: show(21) }]);
   }),
-  http.get('https://apiz.trakt.tv/movies/watched/weekly', json([{ watcher_count: 9, movie: movie(30) }])),
-  http.get('https://apiz.trakt.tv/shows/watched/weekly', json([{ watcher_count: 9, show: show(31) }])),
-  http.get('https://apiz.trakt.tv/movies/favorited/all', json([{ user_count: 9, movie: movie(8) }])),
-  http.get('https://apiz.trakt.tv/shows/favorited/all', json([{ user_count: 9, show: show(9) }])),
+  http.get('https://api.trakt.tv/movies/watched/weekly', json([{ watcher_count: 9, movie: movie(30) }])),
+  http.get('https://api.trakt.tv/shows/watched/weekly', json([{ watcher_count: 9, show: show(31) }])),
+  http.get('https://api.trakt.tv/movies/favorited/all', json([{ user_count: 9, movie: movie(8) }])),
+  http.get('https://api.trakt.tv/shows/favorited/all', json([{ user_count: 9, show: show(9) }])),
   http.get(
-    'https://apiz.trakt.tv/lists/trending',
+    'https://api.trakt.tv/lists/trending',
     json([
       { like_count: 5, list: list(2_142_753, 'IMDB: Top Rated Movies') },
       { like_count: 4, list: list(10, 'Popular Horror') },
     ]),
   ),
   // After the trending route, so it doesn't catch it. IMDB's TV list fails, to show its slice keeps its art.
-  http.get('https://apiz.trakt.tv/lists/:id', ({ request, params }) => {
+  http.get('https://api.trakt.tv/lists/:id', ({ request, params }) => {
     seen.push(request);
     return params.id === '2143363'
       ? new HttpResponse(null, { status: 500 })
       : HttpResponse.json(list(Number(params.id), 'Essential', 250));
   }),
   http.get(
-    'https://apiz.trakt.tv/search/list',
+    'https://api.trakt.tv/search/list',
     json([
       { type: 'list', score: 1, list: list(10, 'Popular Horror') },
       { type: 'list', score: 1, list: list(12, 'Horror') },
@@ -72,7 +72,7 @@ const server = setupServer(
     ]),
   ),
   http.get(
-    'https://apiz.trakt.tv/comments/trending/all/all',
+    'https://api.trakt.tv/comments/trending/all/all',
     json([
       {
         type: 'episode',
@@ -95,7 +95,7 @@ const server = setupServer(
     ]),
   ),
   http.get(
-    'https://apiz.trakt.tv/calendars/releases/hot/premieres/:start/:days',
+    'https://api.trakt.tv/calendars/releases/hot/premieres/:start/:days',
     json([
       {
         first_aired: '2026-10-09T01:00:00.000Z',
@@ -104,7 +104,7 @@ const server = setupServer(
       },
     ]),
   ),
-  http.get('https://apiz.trakt.tv/shows/anticipated', json([{ list_count: 8000, show: show(60) }])),
+  http.get('https://api.trakt.tv/shows/anticipated', json([{ list_count: 8000, show: show(60) }])),
 );
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
@@ -229,10 +229,10 @@ describe('loadDiscover', () => {
 
   it('should hide only what fails', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/movies/trending', () => new HttpResponse(null, { status: 500 })),
-      http.get('https://apiz.trakt.tv/movies/favorited/all', () => new HttpResponse(null, { status: 500 })),
-      http.get('https://apiz.trakt.tv/shows/favorited/all', () => HttpResponse.json({ not: 'a list' })),
-      http.get('https://apiz.trakt.tv/search/list', () => new HttpResponse(null, { status: 500 })),
+      http.get('https://api.trakt.tv/movies/trending', () => new HttpResponse(null, { status: 500 })),
+      http.get('https://api.trakt.tv/movies/favorited/all', () => new HttpResponse(null, { status: 500 })),
+      http.get('https://api.trakt.tv/shows/favorited/all', () => HttpResponse.json({ not: 'a list' })),
+      http.get('https://api.trakt.tv/search/list', () => new HttpResponse(null, { status: 500 })),
     );
 
     const data = await load();

@@ -28,7 +28,7 @@ const row = {
 };
 const paths: string[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/comments/trending/:kind/:media', ({ request, params }) => {
+  http.get('https://api.trakt.tv/comments/trending/:kind/:media', ({ request, params }) => {
     paths.push(new URL(request.url).pathname);
     return params.kind === 'reviews' ? HttpResponse.json([row]) : new HttpResponse(null, { status: 500 });
   }),

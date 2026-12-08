@@ -9,7 +9,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const endpoint = 'https://apiz.trakt.tv/users/sean%20c/lists/7/items/reorder';
+const endpoint = 'https://api.trakt.tv/users/sean%20c/lists/7/items/reorder';
 const notify = { error: vi.fn() };
 beforeEach(() => notify.error.mockReset());
 const reorder = (failure?: string) =>

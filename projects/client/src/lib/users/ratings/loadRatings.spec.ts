@@ -14,7 +14,7 @@ const rows = Array.from({ length: 65 }, (_, i) => ({
 }));
 const seen: Request[] = [];
 const server = setupServer(
-  http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/ratings/, ({ request }) => {
+  http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/ratings/, ({ request }) => {
     seen.push(request);
     const url = new URL(request.url);
     return HttpResponse.json(url.searchParams.get('limit') === 'all' ? rows : rows.slice(0, 60), {
@@ -68,7 +68,7 @@ describe('loadRatings', () => {
   });
   it('should read a private profile the viewer may see with the token, once', async () => {
     server.use(
-      http.get(/^https:\/\/apiz\.trakt\.tv\/users\/tester\/ratings/, ({ request }) => {
+      http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/ratings/, ({ request }) => {
         seen.push(request);
         if (!request.headers.has('authorization')) return new HttpResponse(null, { status: 401 });
         return HttpResponse.json(rows.slice(0, 3), { headers: { 'x-pagination-item-count': '3' } });

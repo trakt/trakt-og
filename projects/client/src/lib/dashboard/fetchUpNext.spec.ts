@@ -8,7 +8,7 @@ import type { DashboardSettings } from './DashboardSettings.ts';
 import { fetchUpNext } from './fetchUpNext.ts';
 import { toDashboardSettings } from './toDashboardSettings.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const UP_NEXT = `${API}/sync/progress/up_next_nitro`;
 const seen: URL[] = [];
 const server = setupServer();

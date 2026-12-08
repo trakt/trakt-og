@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { PLACEHOLDER_AVATAR } from '../placeholderAvatar.ts';
 import { fetchCollaborators } from './fetchCollaborators.ts';
 
-const ENDPOINT = 'https://apiz.trakt.tv/lists/42/collaborators';
+const ENDPOINT = 'https://api.trakt.tv/lists/42/collaborators';
 const server = setupServer(
   http.get(ENDPOINT, () =>
     HttpResponse.json([

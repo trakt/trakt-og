@@ -23,7 +23,7 @@ const person = (trakt: number, birthday: string) => ({
 
 const seen: URL[] = [];
 const server = setupServer(
-  http.get('https://apiz.trakt.tv/search/recent_by_id/global/:type', ({ request, params }) => {
+  http.get('https://api.trakt.tv/search/recent_by_id/global/:type', ({ request, params }) => {
     seen.push(new URL(request.url));
     return HttpResponse.json(
       params.type === 'movies'
@@ -31,13 +31,13 @@ const server = setupServer(
         : [media('show', 4, 3620), media('show', 5, 2000), media('show', 6, 800)],
     );
   }),
-  http.get('https://apiz.trakt.tv/lists/popular/:type', ({ request, params }) => {
+  http.get('https://api.trakt.tv/lists/popular/:type', ({ request, params }) => {
     seen.push(new URL(request.url));
     return HttpResponse.json(
       params.type === 'official' ? [list(3, 'official')] : [list(1, 'personal'), list(2, 'personal')],
     );
   }),
-  http.get('https://apiz.trakt.tv/people/this_month', ({ request }) => {
+  http.get('https://api.trakt.tv/people/this_month', ({ request }) => {
     seen.push(new URL(request.url));
     return HttpResponse.json([person(1, '1969-10-01'), person(2, '1980-10-12'), person(3, '1990-10-10')]);
   }),
@@ -92,14 +92,14 @@ describe('searchTrending', () => {
   });
 
   it('should keep the lists section that loaded when the other fails', async () => {
-    server.use(http.get('https://apiz.trakt.tv/lists/popular/personal', () => new HttpResponse(null, { status: 429 })));
+    server.use(http.get('https://api.trakt.tv/lists/popular/personal', () => new HttpResponse(null, { status: 429 })));
     const { sections } = await searchTrending({ type: type('lists'), today });
 
     expect(sections.map(({ label }) => label)).toEqual(['Popular Official Lists']);
   });
 
   it('should throw when both lists sections fail, so the dropdown can ask again', async () => {
-    server.use(http.get('https://apiz.trakt.tv/lists/popular/:type', () => new HttpResponse(null, { status: 429 })));
+    server.use(http.get('https://api.trakt.tv/lists/popular/:type', () => new HttpResponse(null, { status: 429 })));
 
     await expect(searchTrending({ type: type('lists'), today })).rejects.toThrow();
   });
@@ -118,7 +118,7 @@ describe('searchTrending', () => {
 
   it('should throw when a list fails, so the dropdown can ask again', async () => {
     server.use(
-      http.get('https://apiz.trakt.tv/search/recent_by_id/global/:type', () => new HttpResponse(null, { status: 429 })),
+      http.get('https://api.trakt.tv/search/recent_by_id/global/:type', () => new HttpResponse(null, { status: 429 })),
     );
 
     await expect(searchTrending({ type: type('shows'), today })).rejects.toThrow();

@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { previewHead } from './previewHead.ts';
 
-const API = 'https://apiz.trakt.tv';
+const API = 'https://api.trakt.tv';
 const reads: string[] = [];
 const server = setupServer(http.get('*', () => new HttpResponse(null, { status: 404 })));
 server.events.on('request:start', ({ request }) => {

@@ -1,3 +1,5 @@
+import { rateLimitPause } from './rateLimitPause.ts';
+
 type Job = {
   task: () => Promise<Response>;
   visible: boolean;
@@ -33,7 +35,7 @@ function retryAfter(response: Response, now: number): number {
 /**
  * One queue for API reads that can come in bulk (the overlay's slices, show summaries, show catalogs). Visible work
  * jumps ahead of background work, at most `concurrency` run at once, starts are paced to `limit` per `windowMs`, and
- * a 429 pauses every request for its `Retry-After` before the same one is tried again. A task resolves with its
+ * a 429, or the browser's `rateLimitPause`, holds every request until it runs out before the same one is tried again. A task resolves with its
  * response, even a failed one; only a thrown error rejects.
  */
 export function createRequestQueue({
@@ -53,7 +55,7 @@ export function createRequestQueue({
   const delay = () => {
     starts = starts.filter((at) => now() - at < windowMs);
     const paced = starts.length >= limit ? (starts.at(0) ?? 0) + windowMs - now() : 0;
-    return Math.max(pausedUntil - now(), paced, 0);
+    return Math.max(pausedUntil - now(), paced, rateLimitPause.remaining(now()) * 1000, 0);
   };
 
   const later = (ms: number) => {

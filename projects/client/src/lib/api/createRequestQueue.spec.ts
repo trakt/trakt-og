@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRequestQueue } from './createRequestQueue.ts';
+import { rateLimitPause } from './rateLimitPause.ts';
 
 /** A clock the test moves by hand, and the waits the queue asked for. */
 function fakeTime() {
@@ -93,6 +94,21 @@ describe('createRequestQueue', () => {
     const response = await queue.run(() => Promise.resolve(new Response('', { status: 429 })));
 
     expect(response.status).toBe(429);
+  });
+
+  it('should hold tasks while the browser is paused, without spending retries', async () => {
+    const time = fakeTime();
+    const log: string[] = [];
+    const queue = createRequestQueue({ now: time.now, wait: time.wait });
+    rateLimitPause.start('30', time.now());
+
+    void queue.run(() => (log.push('a'), ok()));
+    await flush();
+    expect(log).toEqual([]);
+
+    await time.advance(30_000);
+    expect(log).toEqual(['a']);
+    rateLimitPause.start('0', 0);
   });
 
   it('should reject when the task throws, and keep going', async () => {

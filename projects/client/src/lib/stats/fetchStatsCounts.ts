@@ -1,4 +1,5 @@
 import { rawApiFetch } from '../api/rawApiFetch.ts';
+import { visitorDepth } from '../api/visitorDepth.ts';
 import { EVERY_PLAY } from '../users/history/EVERY_PLAY.ts';
 import type { StatsCounts } from './StatsCounts.ts';
 
@@ -25,6 +26,8 @@ export async function fetchStatsCounts({ fetch, token, id }: Params): Promise<St
       path: `${user}/${path}${path.includes('?') ? '&' : '?'}limit=1`,
     });
     if (response.status !== 200) throw new Error(`${path}: ${response.status}`);
+    // Someone else's counts read without a token stop at the API's cap, so they'd read as wrong totals.
+    if (visitorDepth(response.headers) !== null) throw new Error(`${path}: capped`);
     return Number(response.headers.get('x-pagination-item-count')) || 0;
   };
   const counts = (paths: readonly string[]) => Promise.all(paths.map(count));

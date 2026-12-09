@@ -50,6 +50,15 @@ const load = ({ type, sort, query = '', token = null, isSelf = false }: Options 
 const requested = () => seen.map((request) => new URL(request.url)).map(({ pathname, search }) => pathname + search);
 
 describe('loadLibrary', () => {
+  it("should pass on the API's cap on someone else's library", async () => {
+    server.use(
+      http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/collection\/media/, () =>
+        HttpResponse.json([movie], { headers: { ...pages, 'X-Visitor-Depth': '25' } }),
+      ),
+    );
+    expect((await load()).depth).toBe(25);
+  });
+
   it('should read the sorted movies with the date range, without the token', async () => {
     const result = await load({ type: 'movies', sort: 'title/asc', query: '?start_at=2026-09-01&page=2' });
     expect(requested()).toEqual([

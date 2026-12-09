@@ -5,6 +5,7 @@ import { signInRedirect } from '../../auth/signInRedirect.ts';
 import { extractPageMeta } from '../../api/extractPageMeta.ts';
 import type { PageMeta } from '../../api/PageMeta.ts';
 import { itemCount, paged, read, readAll } from '../../api/readAll.ts';
+import { visitorDepth } from '../../api/visitorDepth.ts';
 import { type FadeHide, parseFadeHide } from '../../components/filters/fadeHide.ts';
 import type { DatePreferences } from '../../settings/DatePreferences.ts';
 import type { ProfileUser } from '../ProfileUser.ts';
@@ -62,6 +63,8 @@ type Fetched = {
   /** One item's plays when they're charted by episode, and `total` counts the episodes. */
   playCount?: number;
   page: PageMeta;
+  /** The API's cap on someone else's history read without a token, or null for the whole of it. */
+  depth: number | null;
 };
 
 function query(filters: HistoryFilters, page: number, limit: number) {
@@ -108,7 +111,7 @@ async function fetchPage({
   current: number;
   limit: number;
 }): Promise<Fetched> {
-  const empty = { plays: [], charts: [], total: 0, page: extractPageMeta(new Headers(), current) };
+  const empty = { plays: [], charts: [], total: 0, page: extractPageMeta(new Headers(), current), depth: null };
   const invalid = (status: number) => ({ ...empty, status: status === 200 ? 502 : status });
 
   if (type === 'shows' && !filters.item && !filtered(filters) && sort.by === 'added') {
@@ -121,6 +124,7 @@ async function fetchPage({
       charts: rows.data.map(fromWatched).filter(isShowChart),
       total: itemCount(response.headers),
       page: extractPageMeta(response.headers, current),
+      depth: visitorDepth(response.headers),
     };
   }
 
@@ -150,6 +154,7 @@ async function fetchPage({
       charts: slice,
       total: filtered(filters) ? charts.length : (all.total ?? charts.length),
       page,
+      depth: all.depth,
     };
   }
 
@@ -166,14 +171,15 @@ async function fetchPage({
     if (!all.rows) return invalid(all.status);
     if (sort.by === 'added') {
       const { slice, page } = paged(all.rows.toReversed(), current, limit);
-      return { ...empty, status: 200, plays: slice, total: all.total, page };
+      return { ...empty, status: 200, plays: slice, total: all.total, page, depth: all.depth };
     }
     const charts = sortCharts(toEpisodeCharts(all.rows), sort);
     const { slice, page } = paged(charts, current, limit);
-    return { ...empty, status: 200, charts: slice, total: charts.length, playCount: all.total, page };
+    return { ...empty, status: 200, charts: slice, total: charts.length, playCount: all.total, page, depth: all.depth };
   }
   const { response, body } = await read(fetch, token, `${base}${path}?${historyQuery(filters, current, limit)}`);
   if (response.status === 404) return { ...empty, status: 404 };
+  const depth = visitorDepth(response.headers);
   const rows = historyRowsSchema.safeParse(body);
   if (!rows.success) return invalid(response.status);
   return {
@@ -182,6 +188,7 @@ async function fetchPage({
     plays: rows.data,
     total: itemCount(response.headers),
     page: extractPageMeta(response.headers, current),
+    depth,
   };
 }
 
@@ -238,6 +245,7 @@ export async function loadHistory({ fetch, locals, params, url, cookies, parent 
       counts,
       page: extractPageMeta(new Headers(), current),
       band: undefined,
+      depth: null,
     };
   }
 
@@ -262,5 +270,6 @@ export async function loadHistory({ fetch, locals, params, url, cookies, parent 
     counts: historyCounts({ type, filters, stats, total: result.total, charted, plays: result.playCount }),
     page: result.page,
     band,
+    depth: result.depth,
   };
 }

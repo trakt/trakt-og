@@ -1,5 +1,6 @@
 import type { EpisodeActivityHistoryResponse, MovieActivityHistoryResponse } from '@trakt/api';
 import type { api } from '../api/api.ts';
+import { visitorDepth } from '../api/visitorDepth.ts';
 
 type FetchRecentHistoryParams = {
   client: ReturnType<typeof api>;
@@ -15,6 +16,8 @@ export type RecentHistory = {
   readonly movies: readonly MovieActivityHistoryResponse[];
   /** False when any page failed, which leaves the rows short. */
   readonly complete: boolean;
+  /** The API sent only the newest plays and ignored the window: someone else's, read without a token. */
+  readonly capped?: boolean;
 };
 
 const DAY = 86_400_000;
@@ -52,5 +55,6 @@ export async function fetchRecentHistory({ client, id, now }: FetchRecentHistory
     episodes: episodes.flatMap((response) => (response.status === 200 ? response.body : [])),
     movies: movies.flatMap((response) => (response.status === 200 ? response.body : [])),
     complete: [...episodes, ...movies].every((response) => response.status === 200),
+    capped: [episodes[0], movies[0]].some((response) => visitorDepth(response?.headers) !== null),
   };
 }

@@ -11,6 +11,7 @@ import type { ListSort } from './resolveListSort.ts';
 import { type BuiltInListKind, toBuiltInListView } from './toBuiltInListView.ts';
 import { toListQuery } from './toListQuery.ts';
 import { canonicalRedirect } from '../routing/canonicalRedirect.ts';
+import { visitorDepth } from '../api/visitorDepth.ts';
 
 type Params = {
   cookies?: { get: (name: string) => string | undefined };
@@ -134,6 +135,8 @@ export async function loadBuiltInList({ fetch, locals, params, url, parent, cook
     list,
     ...items,
     filterSources,
+    // Someone else's list read without a token: the API sends only its newest items.
+    depth: visitorDepth(first.headers),
     collaborators: [] as readonly Collaborator[],
     isCollaborator: false,
   };

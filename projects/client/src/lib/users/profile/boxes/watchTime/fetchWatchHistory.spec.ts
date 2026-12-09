@@ -45,6 +45,15 @@ describe('fetchWatchHistory', () => {
     expect(spans?.map(({ plays }) => plays)).toEqual([4, 4, 4]);
   });
 
+  it('should count no plays for a span the API capped, rather than read its cap', async () => {
+    const headers = { 'x-pagination-item-count': '25', 'x-visitor-depth': '25' };
+    const fetch = vi.fn(() => Promise.resolve(Response.json([], { headers })));
+
+    const spans = await fetchWatchHistory({ ...context, fetch });
+
+    expect(spans?.map(({ plays }) => plays)).toEqual([null, null, null]);
+  });
+
   it('should read nothing when the page defers it to the box', async () => {
     const fetch = vi.fn();
 

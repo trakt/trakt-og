@@ -38,6 +38,18 @@ const load = (filters = '', search = '', overrides = {}, token: string | null = 
     parent: () => Promise.resolve({ profile: { ...profile, ...overrides }, isSelf: false, datePreferences }),
   });
 describe('loadRatings', () => {
+  it("should pass on the API's cap, read before a browser sort replaces the headers", async () => {
+    server.use(
+      http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/ratings/, () =>
+        HttpResponse.json(rows.slice(0, 25), {
+          headers: { 'x-pagination-page-count': '1', 'x-pagination-item-count': '25', 'x-visitor-depth': '25' },
+        }),
+      ),
+    );
+    expect((await load('movies/all/rating/asc')).depth).toBe(25);
+    expect((await load()).depth).toBe(25);
+  });
+
   it("should page the native default with the signed-in viewer's token and honor fade cookies", async () => {
     const result = await load('movies/10', '', {}, 'viewer-token');
     expect(new URL(seen.at(0)?.url ?? '').pathname).toBe('/users/tester/ratings/movies/10');

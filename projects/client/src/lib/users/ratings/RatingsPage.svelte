@@ -24,6 +24,8 @@ import RatingLine from '#lib/components/rating/RatingLine.svelte';
 import { RATING_LABELS } from '#lib/components/rating/ratingPrompt.ts';
 import SectionToolbar from '#lib/components/toolbar/SectionToolbar.svelte';
 import SubnavCount from '#lib/components/toolbar/SubnavCount.svelte';
+import CappedCount from '#lib/components/toolbar/CappedCount.svelte';
+import type { HeaderUser } from '#lib/components/header/HeaderUser.ts';
 import circlePlay from '#lib/icons/regular/circle-play.svg?raw';
 import clapperboard from '#lib/icons/regular/clapperboard.svg?raw';
 import seasons from '#lib/icons/regular/rectangle-history.svg?raw';
@@ -41,7 +43,8 @@ import { ratingSorts } from '#lib/users/ratings/ratingSorts.ts';
 import { ratingTypes } from '#lib/users/ratings/ratingTypes.ts';
 import { capitalize } from '../../utils/capitalize.ts';
 
-const { data }: { data: Awaited<ReturnType<typeof loadRatings>> & { profile: ProfileUser } } = $props();
+const { data }: { data: Awaited<ReturnType<typeof loadRatings>> & { profile: ProfileUser; user: HeaderUser | null } } =
+  $props();
 const seo = $derived(toRatingsSeo({ profile: data.profile, type: data.query.type }));
 const title = $derived(seo.title);
 const noun = $derived(data.query.type === 'all' ? 'item' : data.query.type.replace(/s$/, ''));
@@ -136,8 +139,14 @@ const count = $derived(data.total - (data.cards.length - cards.length));
     </Dropdown>
   {/snippet}
   {#snippet stats()}
-    <SubnavCount svg={typeIcons[noun] ?? posters} {count} {noun} tooltip={`${capitalize(noun)}s`}
-      iconShift={noun === 'show' ? 'var(--stat-tv-icon-shift)' : undefined} />
+    <!-- Capped, the star filter and sorts still work: og applies them here to the newest ratings it was sent. -->
+    {#if data.depth !== null}
+      <CappedCount depth={data.depth} svg={typeIcons[noun] ?? posters} signedIn={data.user !== null}
+        iconShift={noun === 'show' ? 'var(--stat-tv-icon-shift)' : undefined} />
+    {:else}
+      <SubnavCount svg={typeIcons[noun] ?? posters} {count} {noun} tooltip={`${capitalize(noun)}s`}
+        iconShift={noun === 'show' ? 'var(--stat-tv-icon-shift)' : undefined} />
+    {/if}
   {/snippet}
   {#snippet summary()}
     <span class="sort">

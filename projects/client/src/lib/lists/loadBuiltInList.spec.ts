@@ -26,6 +26,8 @@ const movie = (id: number, title: string) => ({
 
 // The owner's default sort is Added Date, newest first. A private profile's items only answer the token.
 let isPrivate = false;
+// The API caps reads without a token when set.
+let capped = false;
 const visible = (request: Request) => !isPrivate || request.headers.get('authorization') !== null;
 
 const record = (request: Request) =>
@@ -43,6 +45,7 @@ const items: HttpResponseResolver = ({ request, params }) => {
       'X-Pagination-Item-Count': String(rows.length),
       'X-Sort-By': by,
       'X-Sort-How': how,
+      ...(capped && !request.headers.has('authorization') && { 'X-Visitor-Depth': '25' }),
     },
   });
 };
@@ -67,6 +70,7 @@ afterEach(() => {
   server.resetHandlers();
   seen.length = 0;
   isPrivate = false;
+  capped = false;
 });
 afterAll(() => server.close());
 
@@ -144,6 +148,15 @@ describe('loadBuiltInList', () => {
     if (!result.list) throw new Error('no list');
     expect(result.cards.map(({ title }) => title)).toEqual(['Heat', 'Ronin']);
     expect(seen.every(({ auth }) => auth === null)).toBe(true);
+  });
+
+  it("should pass on the API's cap on a signed-out visitor's read, and none on a signed-in one", async () => {
+    capped = true;
+    const signedOut = await load({});
+    const signedIn = await load({ token: 'abc', viewer: { slug: 'kim', isVip: false } });
+    if (!signedOut.list || !signedIn.list) throw new Error('no list');
+    expect(signedOut.depth).toBe(25);
+    expect(signedIn.depth).toBeNull();
   });
 
   it('should send the type and genre filters and keep a site rating sort', async () => {

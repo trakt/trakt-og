@@ -184,9 +184,9 @@ describe('startProfilePanels', () => {
       const [loaded] = await Promise.all([mostWatched, boxes]);
 
       expect(new URL(wholeLists().at(0)?.url ?? '').searchParams.get('extended')).toBe('full');
-      expect(loaded.movies.allTime.map(({ id }) => id)).toEqual([2, 1]);
-      expect(loaded.movies.lastMonth.map(({ id }) => id)).toEqual([1]);
-      expect(loaded.windowStart).toBe('2026-08-30T00:00:00.000Z');
+      expect(loaded?.movies.allTime.map(({ id }) => id)).toEqual([2, 1]);
+      expect(loaded?.movies.lastMonth.map(({ id }) => id)).toEqual([1]);
+      expect(loaded?.windowStart).toBe('2026-08-30T00:00:00.000Z');
     });
   });
 
@@ -279,6 +279,19 @@ describe('startProfilePanels', () => {
     });
   });
 
+  it("should leave out the boxes and Most Watched when the API sends only someone else's newest plays", async () => {
+    server.use(
+      http.get(/^https:\/\/api\.trakt\.tv\//, ({ request }) => {
+        seen.push(request);
+        return HttpResponse.json([], { headers: { 'X-Visitor-Depth': '25', 'X-Pagination-Item-Count': '25' } });
+      }),
+    );
+    const { boxes, mostWatched } = start({ stats: apiStats });
+
+    expect(await mostWatched).toBeNull();
+    expect(await boxes).toBeNull();
+  });
+
   it('should fail both panels when the watched lists fail', async () => {
     server.use(http.get(`${API}/users/tester/watched/movies`, () => HttpResponse.error()));
     const { boxes, mostWatched } = start({ stats: apiStats });
@@ -301,6 +314,6 @@ describe('startProfilePanels', () => {
     });
 
     expect(await panels.boxes).toBeNull();
-    expect((await panels.mostWatched).movies.allTime).toHaveLength(2);
+    expect((await panels.mostWatched)?.movies.allTime).toHaveLength(2);
   });
 });

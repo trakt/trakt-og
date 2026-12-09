@@ -54,6 +54,19 @@ const load = ({ type, sort, query = '', token = null, signedIn = true }: Options
 const requested = () => seen.map((request) => new URL(request.url)).map(({ pathname, search }) => pathname + search);
 
 describe('loadHistory', () => {
+  it("should pass on the API's cap on someone else's history", async () => {
+    server.use(
+      http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/history/, () =>
+        HttpResponse.json([play], { headers: { ...pages, 'X-Visitor-Depth': '25' } }),
+      ),
+    );
+    expect((await load({ signedIn: false })).depth).toBe(25);
+  });
+
+  it('should pass on no cap for a whole history', async () => {
+    expect((await load()).depth).toBeNull();
+  });
+
   it('should read one item with its filters, without the token, and name it in the band', async () => {
     const result = await load({ type: 'episodes', query: '?season=333403&start_at=2026-09-01&genres=drama' });
     expect(requested()).toEqual([

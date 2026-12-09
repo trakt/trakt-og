@@ -52,6 +52,9 @@ import { reviewLinks } from './reviewLinks.ts';
 import { viewerFetch } from '../../auth/viewerFetch.ts';
 import { authStep } from '../../auth/authStep.svelte.ts';
 import { signInHref } from '../../auth/signInHref.ts';
+import * as m from '#lib/paraglide/messages.js';
+import LocalePicker from '#lib/features/i18n/components/LocalePicker.svelte';
+import { profilePageLabel } from './headerLinkLabel.ts';
 
   interface Props {
     user: HeaderUser | null;
@@ -131,26 +134,30 @@ const browserSave = (body: SettingsBody) =>
   });
 
   const profileTabs = [
-    { title: 'History', icon: clockRotateLeft },
-    { title: 'Progress', icon: barsProgress },
-    { title: 'Library', icon: collection, large: true },
-    { title: 'Ratings', icon: heart },
-    { title: 'Lists', icon: list },
-    { title: 'Watchlist', icon: bookmark },
-    { title: 'Comments', icon: comments, small: true },
-    { title: 'Notes', icon: memo },
-  { title: 'Network', icon: userGroup, small: true },
+    { id: 'history', icon: clockRotateLeft },
+    { id: 'progress', icon: barsProgress },
+    { id: 'library', icon: collection, large: true },
+    { id: 'ratings', icon: heart },
+    { id: 'lists', icon: list },
+    { id: 'watchlist', icon: bookmark },
+    { id: 'comments', icon: comments, small: true },
+    { id: 'notes', icon: memo },
+  { id: 'network', icon: userGroup, small: true },
   ];
 const profileLinks = $derived(
   user
     ? [
-      { title: 'Profile', icon: circleUser, href: `/users/${user.slug}` },
-      ...profileTabs.map((tab) => ({ ...tab, href: `/users/${user.slug}/${tab.title.toLowerCase()}` })),
-    ]
+      { id: 'profile', icon: circleUser, href: `/users/${user.slug}` },
+      ...profileTabs.map((tab) => ({ ...tab, href: `/users/${user.slug}/${tab.id}` })),
+    ].map((link) => ({ ...link, title: profilePageLabel(link.id) }))
     : []);
 
   const reviews = $derived(user
-    ? reviewLinks({ slug: user.slug, now: new Date() }).map((link, index) => ({ ...link, icon: index === 0 ? chartColumn : calendarDays }))
+    ? reviewLinks({ slug: user.slug, now: new Date() }).map((link, index) => ({
+        ...link,
+        icon: index === 0 ? chartColumn : calendarDays,
+        title: index === 0 ? m.yir_title_year_in_review() : m.mir_title_month_in_review(),
+      }))
     : []);
 
   const here = (href: string, exact: boolean) => {
@@ -212,13 +219,13 @@ const profileLinks = $derived(
   {#if editing}
     <div class="user">
       <button type="button" class="reset" onclick={() => changeLinks(headerLinkPrefs.DEFAULTS)}
-      ><Icon svg={resetIcon} />Reset</button>
+      ><Icon svg={resetIcon} />{m.button_label_reset_filter()}</button>
 
       <button
         type="button"
         class="done"
         onclick={() => editing = false}
-      ><Icon svg={check} />Done</button>
+      ><Icon svg={check} />{m.button_text_keyboard_done()}</button>
     </div>
   {:else}
     {#snippet getVip()}
@@ -232,7 +239,7 @@ const profileLinks = $derived(
             <span>for only <strong>{lines.price}</strong></span>
           </span>
         {:else}
-          <Icon svg={rocket} /> Get VIP
+          <Icon svg={rocket} /> {m.badge_text_get_vip()}
         {/if}
       </a>
     {/snippet}
@@ -240,6 +247,7 @@ const profileLinks = $derived(
     <div class="user" data-refocus>
       {#if user && watching}<HeaderWatching {watching} />{/if}
       <HeaderHelp />
+      <LocalePicker />
       {#if user}
       <GettingStarted slug={user.slug} named={user.named} joinedAt={user.joinedAt} />
         {#if !user.isVip}{@render getVip()}{/if}
@@ -258,29 +266,29 @@ const profileLinks = $derived(
               {/each}
             </ul>
             <hr />
-            <p class="heading">Stats</p>
+            <p class="heading">{m.og_text_stats()}</p>
             <ul>
               {#each reviews as link (link.href)}
                 <li><a href={link.href} target="_blank" rel="noopener"><Icon svg={link.icon} fixedWidth /> {link.title}</a></li>
               {/each}
             </ul>
             <hr />
-            <p class="heading">Trakt Account</p>
+            <p class="heading">{m.og_text_trakt_account()}</p>
             <ul>
               {#if user.isVip}
-              <li><a href={traktUrls.vipFor('profile-settings-manage')} target="_blank" rel="noopener"><Icon svg={rocket} fixedWidth /> Manage VIP</a></li>
+              <li><a href={traktUrls.vipFor('profile-settings-manage')} target="_blank" rel="noopener"><Icon svg={rocket} fixedWidth /> {m.og_text_manage_vip()}</a></li>
               {/if}
               <li>
               <button type="button" class="dark-knight" role="switch" aria-checked={dark} onclick={toggleDarkKnight}>
-                <Icon svg={moon} fixedWidth /> Dark Knight
+                <Icon svg={moon} fixedWidth /> {m.og_text_dark_knight()}
               </button>
               </li>
-            <li><a href={traktUrls.settings} target="_blank" rel="noopener"><Icon svg={gear} fixedWidth /> Settings</a></li>
+            <li><a href={traktUrls.settings} target="_blank" rel="noopener"><Icon svg={gear} fixedWidth /> {m.button_label_settings()}</a></li>
             </ul>
             <hr />
             <ul>
               <li>
-              <a href="/signout" onclick={authStep.signOut}><Icon svg={arrowRightFromBracket} fixedWidth /> Sign Out</a>
+              <a href="/signout" onclick={authStep.signOut}><Icon svg={arrowRightFromBracket} fixedWidth /> {m.og_text_sign_out()}</a>
               </li>
             </ul>
           </HeaderMenu>
@@ -288,7 +296,7 @@ const profileLinks = $derived(
       {:else if !renewing}
         {@render getVip()}
         <!-- One page signs in and signs up, so one button. -->
-      <a class="sign-in" href={signInHref(page.url)} onclick={authStep.signIn('navbar')}>Sign In</a>
+      <a class="sign-in" href={signInHref(page.url)} onclick={authStep.signIn('navbar')}>{m.og_text_sign_in()}</a>
       {/if}
     </div>
   {/if}

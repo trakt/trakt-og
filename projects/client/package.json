@@ -5,6 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "i18n:web": "bun i18n/generator/cli.ts -i i18n/meta/ -o i18n/ --platforms web",
+    "i18n:compile": "paraglide-js compile --project ./i18n/project.inlang --outdir ./src/lib/paraglide",
+    "i18n:prepare": "bun run i18n:web && bun run i18n:compile",
+    "predev": "bun run i18n:prepare",
+    "prebuild": "bun run i18n:prepare",
+    "precheck": "bun run i18n:prepare",
+    "pretest": "bun run i18n:prepare",
     "build": "vite build",
     "preview": "vite build && wrangler dev",
     "prepare": "svelte-kit sync || echo ''",
@@ -45,6 +52,8 @@
     "wrangler": "4.171.0"
   },
   "dependencies": {
+    "@inlang/paraglide-js": "2.29.3",
+    "resolve-accept-language": "3.2.2",
     "@tiptap/core": "3.35.1",
     "@tiptap/extensions": "3.35.1",
     "@tiptap/pm": "3.35.1",

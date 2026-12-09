@@ -20,9 +20,11 @@ afterAll(() => server.close());
 
 type Handle = Parameters<typeof handle>[0];
 
-const pageEvent = (cookie: string | undefined) =>
+const pageEvent = (cookie: string | undefined, locale?: string) =>
   ({
-    cookies: { get: (name: string) => (name === 'og-auth' ? cookie : undefined) },
+    cookies: {
+      get: (name: string) => (name === 'og-auth' ? cookie : name === 'trakt-locale' ? locale : undefined),
+    },
     locals: {},
     url: new URL('https://og.trakt.tv/shows/trending'),
     route: { id: '/shows/[chart=chart]/[[period]]' },
@@ -37,18 +39,19 @@ const layoutLoad = (event: Handle['event']) =>
 const authCookie = (expiresAt: number) => JSON.stringify({ token: 'viewer-token', expiresAt });
 
 /** A page request through the hook: the root layout loads, then the app shell renders. */
-async function shell(cookie: string | undefined) {
+async function shell(cookie: string | undefined, locale?: string) {
   const resolve: Handle['resolve'] = async (resolved, options) => {
     await layoutLoad(resolved);
     const html = await options?.transformPageChunk?.({ html: APP_HTML, done: true });
     return new Response(html);
   };
 
-  const response = await handle({ event: pageEvent(cookie), resolve });
+  const response = await handle({ event: pageEvent(cookie, locale), resolve });
   return response.text();
 }
 
-const render = async (cookie: string | undefined) => /<html[^>]*>/.exec(await shell(cookie))?.at(0);
+const render = async (cookie: string | undefined, locale?: string) =>
+  /<html[^>]*>/.exec(await shell(cookie, locale))?.at(0);
 
 /** The root layout's data for a page request through the hook. */
 async function session(cookie: string | undefined) {
@@ -81,22 +84,33 @@ const darkKnight = (value: string) =>
 describe('hooks: theme', () => {
   it('should serve the saved Dark Knight theme in the first response', async () => {
     darkKnight('true');
-    expect(await render('viewer-token')).toBe('<html lang="en" data-theme="dark">');
+    expect(await render('viewer-token')).toBe('<html lang="en" dir="ltr" data-theme="dark">');
     darkKnight('auto');
-    expect(await render('viewer-token')).toBe('<html lang="en" data-theme="system">');
+    expect(await render('viewer-token')).toBe('<html lang="en" dir="ltr" data-theme="system">');
     darkKnight('false');
-    expect(await render('viewer-token')).toBe('<html lang="en" data-theme="light">');
+    expect(await render('viewer-token')).toBe('<html lang="en" dir="ltr" data-theme="light">');
   });
 
   it('should read the token from a cookie that stores its expiry', async () => {
     darkKnight('false');
-    expect(await render(authCookie(Date.now() + 60_000))).toBe('<html lang="en" data-theme="light">');
+    expect(await render(authCookie(Date.now() + 60_000))).toBe('<html lang="en" dir="ltr" data-theme="light">');
   });
 
   it('should serve Dark Knight, the default, when logged out or the token is refused', async () => {
-    expect(await render(undefined)).toBe('<html lang="en" data-theme="dark">');
+    expect(await render(undefined)).toBe('<html lang="en" dir="ltr" data-theme="dark">');
     server.use(http.get('https://api.trakt.tv/users/settings', () => new HttpResponse(null, { status: 401 })));
-    expect(await render('stale-token')).toBe('<html lang="en" data-theme="dark">');
+    expect(await render('stale-token')).toBe('<html lang="en" dir="ltr" data-theme="dark">');
+  });
+});
+
+describe('hooks: locale', () => {
+  it('should render the cookie locale and its text direction', async () => {
+    expect(await render(undefined, 'de-DE')).toBe('<html lang="de-DE" dir="ltr" data-theme="dark">');
+    expect(await render(undefined, 'ar-SA')).toBe('<html lang="ar-SA" dir="rtl" data-theme="dark">');
+  });
+
+  it('should fall back to the default for an unknown locale', async () => {
+    expect(await render(undefined, 'xx-XX')).toBe('<html lang="en" dir="ltr" data-theme="dark">');
   });
 });
 

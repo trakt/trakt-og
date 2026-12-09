@@ -41,6 +41,8 @@ import { toDarkKnight } from '#lib/settings/toDarkKnight.ts';
 import { toTheme } from '#lib/settings/toTheme.ts';
 import { onMount, untrack } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
+import LocaleProvider from '#lib/features/i18n/components/LocaleProvider.svelte';
+import * as m from '#lib/paraglide/messages.js';
 
 let { children, data } = $props();
 
@@ -143,19 +145,21 @@ onMount(() => {
 {#if bare}
   {@render children()}
 {:else}
-  <MobileSplash platform={data.platform} phone={data.phone} covering={tooSmall.current}>
-    <NavigationProgress active={leaving} />
-    {#if !errored}
-      <a class="skip" href="#content">Skip to content</a>
-      <Header user={data.user} renewing={data.tokenExpired || data.rateLimited} searchType={data.searchType} {darkKnight}
-        links={data.headerLinks} watching={viewerWatching.latest(page.data.viewerWatching ?? null)}
-        promotion={offered ? promotion.current : null} />
-    {/if}
-    <main id="content" tabindex="-1" aria-busy={leaving || undefined}>
-      {@render children()}
-    </main>
-    {#if !errored}<Footer />{/if}
-  </MobileSplash>
+  <LocaleProvider>
+    <MobileSplash platform={data.platform} phone={data.phone} covering={tooSmall.current}>
+      <NavigationProgress active={leaving} />
+      {#if !errored}
+        <a class="skip" href="#content">{m.og_text_skip_to_content()}</a>
+        <Header user={data.user} renewing={data.tokenExpired || data.rateLimited} searchType={data.searchType} {darkKnight}
+          links={data.headerLinks} watching={viewerWatching.latest(page.data.viewerWatching ?? null)}
+          promotion={offered ? promotion.current : null} />
+      {/if}
+      <main id="content" tabindex="-1" aria-busy={leaving || undefined}>
+        {@render children()}
+      </main>
+      {#if !errored}<Footer />{/if}
+    </MobileSplash>
+  </LocaleProvider>
 {/if}
 {#if authStep.current}
   <HyperspaceLoader {...AUTH_SCENES[authStep.current]} reverse={authStep.current === 'signOut'} />

@@ -11,9 +11,11 @@ import CtaLink from '#lib/components/first-night/CtaLink.svelte';
 import Dialog from '#lib/components/dialog/Dialog.svelte';
 import DialogArtHeader from '#lib/components/dialog/DialogArtHeader.svelte';
 import { titleFanart } from '#lib/firstNight/titleFanart.ts';
+import * as m from '#lib/paraglide/messages.js';
 import Icon from '#lib/icons/Icon.svelte';
 import check from '#lib/icons/solid/check.svg?raw';
 import type { HeaderLink, HeaderLinkGroup } from './HeaderLink.ts';
+import { headerLinkChoiceLabel } from './headerLinkLabel.ts';
 import { headerLinkPrefs } from './headerLinkPrefs.ts';
 
 interface Props {
@@ -29,13 +31,13 @@ interface Props {
 let { open = $bindable(), links, choices, onchange, name }: Props = $props();
 const uid = $props.id();
 
-const TITLE = 'Customize your header links';
+const TITLE = $derived(m.og_text_customize_header_links());
 const GROUPS = $derived<readonly (readonly [HeaderLinkGroup, string])[]>([
-  ['main', 'Main'],
-  ['shows', 'Shows'],
-  ['movies', 'Movies'],
-  ['my-calendars', 'My Calendars'],
-  ['all-calendars', 'All Calendars'],
+  ['main', m.og_text_main()],
+  ['shows', m.button_label_shows()],
+  ['movies', m.button_label_movies()],
+  ['my-calendars', m.og_text_my_calendars()],
+  ['all-calendars', m.og_text_all_calendars()],
   ['profile', name],
 ]);
 
@@ -53,7 +55,7 @@ const toggle = (id: string) => onchange(ids.includes(id) ? ids.filter((other) =>
 
 <Dialog bind:open title={TITLE} size="xxxl" variant="art" lightDismiss>
   {#snippet header(id)}
-    {@const tags = [{ text: `${ids.length} of ${headerLinkPrefs.MAX} links` }]}
+    {@const tags = [{ text: m.og_text_links_count({ count: ids.length, max: headerLinkPrefs.MAX }) }]}
     {#await art}
       <DialogArtHeader {id} title={TITLE} {tags} loading />
     {:then fanart}
@@ -71,7 +73,7 @@ const toggle = (id: string) => onchange(ids.includes(id) ? ids.filter((other) =>
             {@const on = ids.includes(choice.id)}
             <li>
               <button type="button" class="choice" aria-pressed={on} disabled={!on && full}
-                onclick={() => toggle(choice.id)}><span class="label" data-label={choice.label}>{choice.label}</span
+                onclick={() => toggle(choice.id)}><span class="label" data-label={headerLinkChoiceLabel(choice)}>{headerLinkChoiceLabel(choice)}</span
                 ><span class="mark"><Icon svg={check} /></span></button>
             </li>
           {/each}
@@ -82,12 +84,12 @@ const toggle = (id: string) => onchange(ids.includes(id) ? ids.filter((other) =>
   <footer class="footer">
     <span class="summary">
       {#if full}
-        {headerLinkPrefs.MAX} links is the most. Remove one to add another.
+        {m.og_text_max_links({ max: headerLinkPrefs.MAX })}
       {:else}
-        Saved to this browser.<br />Links that don't fit fold into a More menu.
+        {m.og_text_saved_browser()}<br />{m.og_text_fold_more()}
       {/if}
     </span>
-    <CtaLink onclick={() => (open = false)}>Done</CtaLink>
+    <CtaLink onclick={() => (open = false)}>{m.button_text_keyboard_done()}</CtaLink>
   </footer>
 </Dialog>
 

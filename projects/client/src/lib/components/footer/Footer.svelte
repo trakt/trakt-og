@@ -14,6 +14,7 @@ import twitter from '#lib/icons/brands/twitter.svg?raw';
 import youtube from '#lib/icons/brands/youtube.svg?raw';
 import spaceStationMoon from '#lib/icons/solid/space-station-moon.svg?raw';
 import { resolve } from '$app/paths';
+import * as m from '#lib/paraglide/messages.js';
 import { traktUrls } from '#lib/traktUrls.ts';
 
   const { track: trackVipUpsell } = useTrack(AnalyticsEvent.VipUpsell);
@@ -25,15 +26,15 @@ import { traktUrls } from '#lib/traktUrls.ts';
 
   const pages = [
     {
-      title: 'VIP',
+      title: m.tag_text_vip(),
       href: traktUrls.vipFor('footer'),
       onclick: () => trackVipUpsell({ source: 'footer' }),
     impression: trackUpsellImpression('footer'),
     },
-    { title: 'Developer API', href: traktUrls.developer },
-    { title: 'Terms', href: traktUrls.terms },
-    { title: 'Privacy', href: traktUrls.privacy },
-  { title: 'Branding', href: traktUrls.branding },
+    { title: m.og_text_developer_api(), href: traktUrls.developer },
+    { title: m.link_text_terms(), href: traktUrls.terms },
+    { title: m.link_text_privacy(), href: traktUrls.privacy },
+  { title: m.link_text_branding(), href: traktUrls.branding },
   ];
 
   const social = [
@@ -72,10 +73,10 @@ import { traktUrls } from '#lib/traktUrls.ts';
 
 <footer>
   <div class="links">
-    <nav aria-label="Footer">
+    <nav aria-label={m.og_text_footer()}>
       <ul>
-        <li><a href={resolve('about')}>About</a></li>
-        <li><a href={resolve('help')}>Help</a></li>
+        <li><a href={resolve('about')}>{m.link_text_about()}</a></li>
+        <li><a href={resolve('help')}>{m.og_text_help()}</a></li>
         {#each pages as link (link.title)}
           <li><a href={link.href} target="_blank" rel="noopener" onclick={link.onclick} {@attach link.impression}>{link.title}</a></li>
         {/each}
@@ -103,9 +104,9 @@ import { traktUrls } from '#lib/traktUrls.ts';
     ><TraktMark ink="currentColor" /></svg>
 
     <span>
-      © 2010-{new Date().getFullYear()} trakt, inc. All rights reserved.
+      {m.og_text_copyright({ year: new Date().getFullYear() })}
       <br />
-      Hand crafted around the world.
+      {m.og_text_handcrafted()}
     </span>
   </p>
 </footer>

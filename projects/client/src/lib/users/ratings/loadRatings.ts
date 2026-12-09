@@ -75,8 +75,7 @@ async function read({
 }
 
 /**
- * One read per `readProfileTab`: someone else's public ratings go without the token alongside the frame's load, and
- * your own, or a private profile the viewer may see, are read with it. SSR never refreshes. An unknown or default segment 301s to the
+ * One read per `readProfileTab`, with the signed-in viewer's token. SSR never refreshes. An unknown or default segment 301s to the
  * page's own spelling.
  */
 export async function loadRatings({ fetch, locals, params, url, cookies, parent }: Params) {

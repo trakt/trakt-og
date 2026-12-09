@@ -38,10 +38,10 @@ const load = (filters = '', search = '', overrides = {}, token: string | null = 
     parent: () => Promise.resolve({ profile: { ...profile, ...overrides }, isSelf: false, datePreferences }),
   });
 describe('loadRatings', () => {
-  it('should page the native default without a token and honor fade cookies', async () => {
+  it("should page the native default with the signed-in viewer's token and honor fade cookies", async () => {
     const result = await load('movies/10', '', {}, 'viewer-token');
     expect(new URL(seen.at(0)?.url ?? '').pathname).toBe('/users/tester/ratings/movies/10');
-    expect(seen.at(0)?.headers.has('authorization')).toBe(false);
+    expect(seen.at(0)?.headers.get('authorization')).toBe('Bearer viewer-token');
     expect(new URL(seen.at(0)?.url ?? '').searchParams.get('limit')).toBe('60');
     expect(result.total).toBe(65);
     expect(result.cards).toHaveLength(60);

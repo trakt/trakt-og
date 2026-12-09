@@ -188,8 +188,7 @@ async function fetchPage({
 /**
  * `/users/:id/history(/:type)(/:sort_by/:sort_how)`: newest plays first, as poster cards under day dividers, or a
  * chart of shows or movies in OG's sort. An unknown or default sort segment 301s to the page's own spelling.
- * One read per `readProfileTab`: someone else's public profile goes without the token alongside the frame's load, and
- * your own, or a private profile the viewer may see, is read with it, so a play you just saved shows.
+ * One read per `readProfileTab`, with the signed-in viewer's token, so a play you just saved shows.
  */
 export async function loadHistory({ fetch, locals, params, url, cookies, parent }: Params) {
   const requested: HistoryType = params.type && isHistoryType(params.type) ? params.type : 'all';

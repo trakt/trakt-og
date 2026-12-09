@@ -9,7 +9,6 @@ import { fetchComputedStats } from '../../stats/fetchComputedStats.ts';
 import type { StatsCounts } from '../../stats/StatsCounts.ts';
 import type { UserStats } from '../../stats/userStatsSchema.ts';
 import { fetchRecentHistory } from '../fetchRecentHistory.ts';
-import { profileAccess } from '../profileAccess.ts';
 import type { ProfileUser } from '../ProfileUser.ts';
 import { boxExtraLoader } from './boxes/boxExtraLoader.ts';
 import type { BoxFrame } from './boxes/BoxFrame.ts';
@@ -40,10 +39,8 @@ type Params = {
     readonly most_watched_movies: MostWatchedPrefs;
   } | null;
   now: Date;
-  /** The browser's signed-in fetch. */
+  /** The browser's signed-in fetch, which reads without a token when nobody is signed in. */
   signedIn: typeof fetch;
-  /** Reads for someone else's public profile, so they use the visitor's own rate limit. */
-  plain?: typeof fetch;
   activities: ReadLastActivities;
   /** Your saved panels show at once; when your activity has moved since, their fresh reads arrive here. */
   onUpdate?: (panels: Partial<ProfilePanels>) => void;
@@ -81,7 +78,7 @@ const once = <T>(read: () => Promise<T>) => {
 type Boxes = { readonly frame: BoxFrame; readonly extras: ReturnType<typeof boxExtraLoader> };
 
 /**
- * When the strip shows, starts every extra request a box could use. A private profile's go with the viewer's token.
+ * When the strip shows, starts every extra request a box could use, with the signed-in viewer's token.
  */
 function startBoxes(frame: BoxFrame, fetch: typeof globalThis.fetch, today: number): Boxes | null {
   if (frame.profile.isLocked || !hasActivity(frame.stats)) return null;
@@ -102,11 +99,10 @@ function startBoxes(frame: BoxFrame, fetch: typeof globalThis.fetch, today: numb
  * other read on the profile, so the browser reads them and the Worker never pages through them: the stat boxes and
  * Most Watched.
  *
- * Your own profile, and a private one you may see, read with your token; someone else's public profile reads without
- * one. On your own, the boxes and Most Watched are saved and show at once, then swap for a fresh read when your activity
- * moved; og's own stats share the dashboard's saved copy. Someone else's can't be keyed on their activity, so they're
- * kept in memory for a few minutes instead. The watched lists themselves are never kept, and are read only when a panel
- * needs them.
+ * They read with the signed-in viewer's token, so nobody signed in is capped to a library's newest items. On your own,
+ * the boxes and Most Watched are saved and show at once, then swap for a fresh read when your activity moved; og's own
+ * stats share the dashboard's saved copy. Someone else's can't be keyed on their activity, so they're kept in memory for
+ * a few minutes instead. The watched lists themselves are never kept, and are read only when a panel needs them.
  */
 export function startProfilePanels({
   profile,
@@ -116,15 +112,13 @@ export function startProfilePanels({
   prefs,
   now,
   signedIn,
-  plain = globalThis.fetch,
   activities,
   onUpdate = () => {},
   cache = {},
   memory = recentReads,
 }: Params): ProfilePanels {
   const id = profile.slug;
-  const direct = isSelf || profileAccess(profile) === 'viewer' ? signedIn : plain;
-  const fetch: typeof globalThis.fetch = (input, init) => apiQueue.run(() => direct(input, init));
+  const fetch: typeof globalThis.fetch = (input, init) => apiQueue.run(() => signedIn(input, init));
   const client = api({ fetch });
   const counting = stats === null;
 
@@ -186,7 +180,6 @@ export function startProfilePanels({
     );
   }
 
-  const access = direct === signedIn ? 'viewer' : 'plain';
   const keep = <T>(
     panel: keyof ProfilePanels,
     key: (latest: LastActivitiesResponse) => unknown,
@@ -204,7 +197,7 @@ export function startProfilePanels({
           onUpdate: (value) => onUpdate({ [panel]: Promise.resolve(value) } as Partial<ProfilePanels>),
           ...cache,
         })
-      : memory.read(`profile:${id}:${access}:${panel}`, read);
+      : memory.read(`profile:${id}:${panel}`, read);
 
   return {
     // Any activity can move a box (ratings, lists, the watchlist), so they key on the latest of all of it.

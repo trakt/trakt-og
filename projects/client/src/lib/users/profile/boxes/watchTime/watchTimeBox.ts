@@ -1,6 +1,5 @@
 import { formatRuntime } from '../../../../utils/formatRuntime.ts';
 import { playRuntime } from '../../../playRuntime.ts';
-import { profileAccess } from '../../../profileAccess.ts';
 import type { BoxInput } from '../BoxInput.ts';
 import { boxMath } from '../boxMath.ts';
 import { defineProfileBox } from '../defineProfileBox.ts';
@@ -91,7 +90,6 @@ function toView(input: BoxInput, history: History | null | undefined): WatchTime
               today: input.today,
               perPlay,
               self: input.isSelf,
-              access: input.isSelf || profileAccess(input.profile) === 'viewer' ? 'viewer' : 'plain',
             }
           : null,
     },

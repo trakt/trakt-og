@@ -83,11 +83,11 @@ const load = (options: Options = {}) =>
   });
 
 describe('loadProfile', () => {
-  it('should read public sections without the token', async () => {
+  it("should read someone else's public sections with the signed-in viewer's token", async () => {
     const data = await load();
 
     expect(seen.length).toBeGreaterThan(0);
-    expect(seen.every((request) => !request.headers.has('authorization'))).toBe(true);
+    expect(seen.every((request) => request.headers.get('authorization') === 'Bearer viewer-token')).toBe(true);
     expect(data.panels?.strip).toMatchObject({ latest: {}, genres: [], counts: null });
     expect(data.welcome).toBe(false);
   });

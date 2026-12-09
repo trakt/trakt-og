@@ -12,10 +12,17 @@ const HOUR_MS = 60 * MINUTE_MS;
 // The team and their favorites change rarely, and reading them takes two calls a member, so each data center reads
 // them twice a day and a worker holds its copy for an hour.
 const TEAM_SECONDS = 12 * 60 * 60;
-const teamCache = createTtlCache<AboutMember[]>({ ttlMs: HOUR_MS, retryMs: 5 * MINUTE_MS });
+// Read without a token, the API sends each member's newest favorites instead of their own order, so signed-in visitors
+// share a copy read with a token and guests keep their own.
+const teamCaches = {
+  signedIn: createTtlCache<AboutMember[]>({ ttlMs: HOUR_MS, retryMs: 5 * MINUTE_MS }),
+  guest: createTtlCache<AboutMember[]>({ ttlMs: HOUR_MS, retryMs: 5 * MINUTE_MS }),
+};
 
 interface LoadAboutParams {
   fetch: typeof globalThis.fetch;
+  /** The visitor's token, or null when signed out. */
+  token: string | null;
   now: number;
   /** `Math.random`, for each visit's shuffle of the team's favorites. */
   random: () => number;
@@ -27,8 +34,8 @@ interface LoadAboutParams {
   liveFetch?: typeof globalThis.fetch;
   /** The `GITHUB_TOKEN` Worker secret, for GitHub's higher rate limit. */
   githubToken?: string;
-  /** Tests pass a fresh cache; the page shares one per worker. */
-  pool?: typeof teamCache;
+  /** Tests pass fresh caches; the page shares one pair per worker. */
+  pools?: typeof teamCaches;
 }
 
 /**
@@ -37,27 +44,31 @@ interface LoadAboutParams {
  */
 export async function loadAbout({
   fetch,
+  token,
   now,
   random,
   cache,
   origin = 'https://og.trakt.tv',
   liveFetch = fetch,
   githubToken,
-  pool = teamCache,
+  pools = teamCaches,
 }: LoadAboutParams) {
-  const readTeam = () =>
+  const readTeam = (viewer: string | null) => () =>
     sharedCache({
       cache,
       ttlSeconds: TEAM_SECONDS,
-      key: `${origin}/_cache/about/team`,
+      key: `${origin}/_cache/about/team${viewer ? '' : '-guest'}`,
       parse: (value) => aboutTeamSchema.safeParse(value).data ?? null,
-      load: () => fetchAboutTeam(fetch),
+      load: () => fetchAboutTeam(fetch, viewer),
     });
+  const guestTeam = () => pools.guest({ now, load: readTeam(null) });
 
   // Streamed, so a cache miss never holds up the page.
   const github = loadAboutGithub({ fetch: liveFetch, now, cache, origin, token: githubToken });
 
-  const team = await pool({ now, load: readTeam }).catch((): AboutMember[] => []);
+  const team = await (token ? pools.signedIn({ now, load: readTeam(token) }).catch(guestTeam) : guestTeam()).catch(
+    (): AboutMember[] => [],
+  );
 
   return {
     team: pickAboutTeam({ team, random }),

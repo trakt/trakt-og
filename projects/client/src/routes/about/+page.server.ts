@@ -5,6 +5,7 @@ import { edgeCache } from '../../lib/utils/edgeCache.ts';
 export const load = (event) =>
   loadAbout({
     fetch: event.fetch,
+    token: event.locals.token,
     now: Date.now(),
     random: Math.random,
     liveFetch: globalThis.fetch,

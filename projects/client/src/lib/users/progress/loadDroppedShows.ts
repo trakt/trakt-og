@@ -14,11 +14,11 @@ type LoadDroppedShowsParams = {
   limit?: number;
 };
 
-const LIMIT = 100;
+const LIMIT = 250;
 
 /**
  * The shows you dropped, with their summaries, from the endpoint v3's Dropped tab reads (`/users/hidden/dropped`), a
- * page of 100 at a time. The Dropped tab reads it only for the dropped shows `up_next_nitro` leaves out.
+ * page of 250 at a time. The Dropped tab reads it only for the dropped shows `up_next_nitro` leaves out.
  */
 export async function loadDroppedShows({
   request,

@@ -24,7 +24,7 @@ const page = (ids: readonly number[], pageCount: number): NitroPage => ({
 const empty = page([], 1);
 
 describe('loadNitroProgress', () => {
-  it('should read the first page, then the rest together, 100 a page', async () => {
+  it('should read the first page, then the rest together, 250 a page', async () => {
     const request = vi.fn((intent: NitroIntent, index: number) =>
       Promise.resolve(intent === 'all' ? page([index * 10, index * 10 + 1], 3) : empty),
     );
@@ -32,9 +32,9 @@ describe('loadNitroProgress', () => {
     const items = await loadNitroProgress({ request, now: () => 0 });
 
     expect(request.mock.calls.filter(([intent]) => intent === 'all')).toEqual([
-      ['all', 1, 100],
-      ['all', 2, 100],
-      ['all', 3, 100],
+      ['all', 1, 250],
+      ['all', 2, 250],
+      ['all', 3, 250],
     ]);
     expect(items.map(({ show }) => show.id)).toEqual([10, 11, 20, 21, 30, 31]);
   });
@@ -48,8 +48,8 @@ describe('loadNitroProgress', () => {
 
     expect(request.mock.calls).toEqual(
       expect.arrayContaining([
-        ['completed', 1, 100],
-        ['completed', 2, 100],
+        ['completed', 1, 250],
+        ['completed', 2, 250],
       ]),
     );
     expect(items.map(({ show }) => show.id)).toEqual([1, 2, 3, 4]);

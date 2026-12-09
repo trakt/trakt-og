@@ -16,11 +16,11 @@ type LoadNitroProgressParams = {
   /** One intent, at this page and the page size. */
   request: (intent: NitroIntent, page: number, limit: number) => Promise<NitroPage>;
   now?: () => number;
-  /** v3 reads 100 a page. */
+  /** The API pages up to 250 at a time. */
   limit?: number;
 };
 
-const LIMIT = 100;
+const LIMIT = 250;
 
 /**
  * Every show you've started, with its progress, from the endpoint v3's progress page reads

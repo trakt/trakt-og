@@ -22,8 +22,8 @@ describe('loadDroppedShows', () => {
     const shows = await loadDroppedShows({ request, now: () => 5 });
 
     expect(request.mock.calls).toEqual([
-      [1, 100],
-      [2, 100],
+      [1, 250],
+      [2, 250],
     ]);
     expect([...shows.keys()]).toEqual([1, 2]);
     expect(shows.get(2)).toMatchObject({ slug: 'show-2', title: 'Show 2', fetchedAt: 5 });

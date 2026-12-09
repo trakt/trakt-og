@@ -19,8 +19,6 @@ export type HistoryRequest = {
   /** The member's average minutes a play, which a span's time is estimated from. */
   readonly perPlay: number;
   readonly self: boolean;
-  /** Whether the read carries the viewer's token. */
-  readonly access: 'viewer' | 'plain';
 };
 
 /** A bar chart and its summary for screen readers. */

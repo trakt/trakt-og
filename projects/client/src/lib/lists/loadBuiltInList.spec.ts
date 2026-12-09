@@ -114,7 +114,7 @@ const load = ({
 const itemPaths = () => seen.filter(({ url }) => !url.pathname.includes('/comments')).map(({ url }) => url.pathname);
 
 describe('loadBuiltInList', () => {
-  it("should read a public watchlist in its owner's sort without the token, once", async () => {
+  it("should read someone else's public watchlist in its owner's sort with the signed-in viewer's token, once", async () => {
     const result = await load({ token: 'abc', viewer: { slug: 'kim', isVip: false } });
     if (!result.list) throw new Error('no list');
     expect(result.list).toMatchObject({ id: 2106, name: 'Watchlist', commentCount: 4, allowComments: true });
@@ -134,8 +134,16 @@ describe('loadBuiltInList', () => {
     // The owner is a VIP, so the first ranked item takes the cover.
     expect(result.listCover).toBe('https://media.trakt.tv/movies/1/full/fanart.webp');
     expect(itemPaths()).toEqual(['/users/sean/watchlist', '/users/sean/watchlist/all/rank/asc']);
-    expect(seen.every(({ auth }) => auth === null)).toBe(true);
+    const items = seen.filter(({ url }) => !url.pathname.includes('/comments'));
+    expect(items.every(({ auth }) => auth === 'Bearer abc')).toBe(true);
     expect(seen.find(({ url }) => url.pathname.endsWith('/comments/newest'))?.url.searchParams.get('limit')).toBe('1');
+  });
+
+  it('should read a public watchlist without a token when signed out', async () => {
+    const result = await load({});
+    if (!result.list) throw new Error('no list');
+    expect(result.cards.map(({ title }) => title)).toEqual(['Heat', 'Ronin']);
+    expect(seen.every(({ auth }) => auth === null)).toBe(true);
   });
 
   it('should send the type and genre filters and keep a site rating sort', async () => {

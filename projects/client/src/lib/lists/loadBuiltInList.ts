@@ -64,16 +64,18 @@ function defaultSort(headers: Headers): ListSort {
  * `/users/:id/watchlist` and `/users/:id/favorites`:
  * the same list page as a personal list, over `/users/:id/{watchlist,favorites}/:type/:sort_by/:sort_how`. There's no
  * list object to read, so the page builds one from the items' default sort and the comments' headers.
- * Public profiles read without the token alongside the frame's load; a private one reads again with it.
+ * A signed-in viewer reads the items with their token, so the API doesn't cap them to the list's newest items; signed
+ * out, they read without one alongside the frame's load.
  */
 export async function loadBuiltInList({ fetch, locals, params, url, parent, cookies, kind }: Params) {
   const initialQuery = toListQuery(url.searchParams);
   const base = `/users/${encodeURIComponent(params.id)}/${kind}`;
   const token = locals.token;
   const urlSort = urlListSort(initialQuery);
+  const anonymousRead = () => fetchListItems({ fetch, token: null, base, query: initialQuery, sort: urlSort });
 
   const [anonymousItems, anonymousComments, { profile, user, datePreferences, settings }] = await Promise.all([
-    fetchListItems({ fetch, token: null, base, query: initialQuery, sort: urlSort }),
+    token ? null : anonymousRead(),
     fetchListComments({ fetch, token: null, id: params.id, kind }),
     parent(),
   ]);
@@ -90,18 +92,16 @@ export async function loadBuiltInList({ fetch, locals, params, url, parent, cook
   const shell = { kind, query, fadeHide, dividers: readListDividers(cookies), datePreferences };
   if (profile.isLocked) return { ...shell, list: null };
 
-  // A private profile's lists answer the token only, and the owner's own reads skip the worker's cache, so a note,
-  // reorder or removal shows on the next load: both read again with the token, default sort and all.
-  const needsToken = (profile.isPrivate || user?.slug === profile.slug) && Boolean(token);
-  const [viewerItems, comments] = needsToken
-    ? await Promise.all([
-        fetchListItems({ fetch, token, base, query, sort: urlSort }),
-        fetchListComments({ fetch, token, id: params.id, kind }),
-      ])
-    : [null, anonymousComments];
-  // A stale token keeps the anonymous answer: the server never refreshes, the browser does.
+  // A private profile's comments answer the token only, and the owner's own reads skip the worker's cache, so a note,
+  // reorder or removal shows on the next load.
+  const commentsNeedToken = (profile.isPrivate || user?.slug === profile.slug) && Boolean(token);
+  const [viewerItems, comments] = await Promise.all([
+    token ? fetchListItems({ fetch, token, base, query, sort: urlSort }) : null,
+    commentsNeedToken ? fetchListComments({ fetch, token, id: params.id, kind }) : anonymousComments,
+  ]);
+  // A stale token reads again without it: the server never refreshes, the browser does.
   const viewerFirst = viewerItems !== null && viewerItems.status !== 401;
-  const first = viewerFirst ? viewerItems : anonymousItems;
+  const first = viewerFirst ? viewerItems : (anonymousItems ?? (await anonymousRead()));
   // With a sort in the URL, only its direction can fall back, and the request already sent `asc`.
   const fallback: ListSort = urlSort ? { by: 'rank', how: 'asc' } : defaultSort(first.headers);
   const [items, filterSources] = await Promise.all([

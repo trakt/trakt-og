@@ -7,7 +7,6 @@ import { toPanelSettings } from '../../settings/toPanelSettings.ts';
 import type { ViewerSettings } from '../../settings/ViewerSettings.ts';
 import { toUserComment } from '../comments/toUserComment.ts';
 import type { UserCommentRow } from '../comments/UserCommentRow.ts';
-import { profileAccess } from '../profileAccess.ts';
 import type { ProfileUser } from '../ProfileUser.ts';
 import { readProfileTab } from '../readProfileTab.ts';
 import { fetchWatchedGenres } from './fetchWatchedGenres.ts';
@@ -78,8 +77,7 @@ async function fetchSections(
 /**
  * The profile page under the frame: the stat boxes or the welcome hero (the ghost profile on someone else's with
  * nothing to show), favorites, the recently watched rows, the genre and ratings charts and the newest comments, read
- * once per `readProfileTab`: someone else's public profile goes without the token alongside the frame's load, and
- * your own, or a private profile you may see, is read with it. On your own profile your saved favorites sort applies.
+ * once per `readProfileTab`, with the signed-in viewer's token. On your own profile your saved favorites sort applies.
  *
  * The stat boxes and Most Watched need the whole watched lists and the last 30 days of plays, which take several times
  * as long as every other section, so the Worker leaves them to the browser (`startProfilePanels`). It returns what
@@ -159,10 +157,6 @@ export async function loadProfile({ fetch, locals, params, parent }: Params) {
   };
 }
 
-/** Your own profile, or a private one you may see, reads its counts with your token. */
-const statsToken = ({ profile, isSelf }: Pick<Frame, 'profile' | 'isSelf'>, token: string | null) =>
-  isSelf || profileAccess(profile) === 'viewer' ? token : null;
-
 /**
  * The counts the API would have sent, for a profile it keeps no stats for: read alongside the sections for the ratings
  * chart, and the boxes' stats then add the watched lists to them. Counts that fail leave both out.
@@ -172,5 +166,5 @@ function readCounts(
   { fetch, token }: { fetch: typeof globalThis.fetch; token: string | null },
 ): Promise<StatsCounts | null> | null {
   if (frame.stats || frame.profile.isLocked) return null;
-  return fetchStatsCounts({ fetch, token: statsToken(frame, token), id: frame.profile.slug }).catch(() => null);
+  return fetchStatsCounts({ fetch, token, id: frame.profile.slug }).catch(() => null);
 }

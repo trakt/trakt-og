@@ -61,7 +61,7 @@ describe('watchTimeBox', () => {
     const { entry } = await watchTimeBox.evaluate(maya.input, deferred);
 
     expect(entry?.view.allTime.chart).toBeNull();
-    expect(entry?.view.allTime.history).toMatchObject({ id: maya.input.profile.slug, self: false, access: 'plain' });
+    expect(entry?.view.allTime.history).toMatchObject({ id: maya.input.profile.slug, self: false });
   });
 
   it('should carry no request when the chart was read with the page', async () => {

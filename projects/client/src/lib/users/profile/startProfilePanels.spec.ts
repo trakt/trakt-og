@@ -140,12 +140,12 @@ const wholeLists = () =>
 
 describe('startProfilePanels', () => {
   describe("for someone else's public profile", () => {
-    it('should read without a token and count the stats fresh, saving nothing', async () => {
+    it("should read with the signed-in viewer's token and count the stats fresh, saving nothing", async () => {
       const { boxes, mostWatched, activities, storage } = start();
       const [loaded] = await Promise.all([boxes, mostWatched]);
 
       expect(seen.length).toBeGreaterThan(0);
-      expect(seen.some((request) => request.headers.has('authorization'))).toBe(false);
+      expect(seen.every((request) => request.headers.get('authorization') === 'Bearer viewer-token')).toBe(true);
       expect(activities).not.toHaveBeenCalled();
       expect(storage.getItem('og-activity')).toBeNull();
       expect(loaded?.shown.find((box) => box.key === 'watch-time')?.view).toMatchObject({
@@ -161,7 +161,7 @@ describe('startProfilePanels', () => {
       const counts = seen.filter(({ url }) => new URL(url).searchParams.get('limit') === '1');
       expect(counts.filter(({ url }) => new URL(url).pathname.endsWith('/history'))).toHaveLength(0);
       expect(loaded[0]?.shown.find((box) => box.key === 'watch-time')?.view).toMatchObject({
-        allTime: { chart: null, history: { id: 'tester', self: false, access: 'plain' } },
+        allTime: { chart: null, history: { id: 'tester', self: false } },
       });
     });
 

@@ -1,12 +1,11 @@
-import { profileAccess } from './profileAccess.ts';
 import type { ProfileUser } from './ProfileUser.ts';
 
-type Frame = { readonly profile: Pick<ProfileUser, 'isPrivate' | 'isLocked'>; readonly isSelf?: boolean };
+type Frame = { readonly profile: Pick<ProfileUser, 'isLocked'>; readonly isSelf?: boolean };
 
 type Credentials<F> = {
   readonly fetch: typeof globalThis.fetch;
   readonly token: string | null;
-  /** Missing on the anonymous read that starts before the frame lands. */
+  /** Missing on the read that starts before the frame lands. */
   readonly frame?: F;
 };
 
@@ -19,13 +18,11 @@ type Params<F extends Frame, T> = {
 };
 
 /**
- * A profile tab's one read, with the credentials `profileAccess` gives the frame's profile. `result` is null on a
- * locked profile. Your own profile always reads with the token, so a watch or rating just saved shows at once instead
- * of a copy kept for anonymous reads.
+ * A profile tab's one read, with the viewer's token whenever they're signed in: the API caps what a read without one
+ * sees of someone else's library. `result` is null on a locked profile.
  *
- * Before the frame lands nobody knows which read the tab needs, so the anonymous one starts alongside it: a public
- * profile, the usual case, doesn't wait on the frame. A private profile cancels it, then reads with the token at once.
- * Given the frame's data, it makes the right read only.
+ * The read starts alongside the frame, so it doesn't wait on it. A locked profile cancels it, and your own reads again
+ * once the frame lands, so your saved settings apply. Given the frame's data, it makes the right read only.
  */
 export async function readProfileTab<F extends Frame, T>({
   fetch,
@@ -33,19 +30,15 @@ export async function readProfileTab<F extends Frame, T>({
   frame,
   read,
 }: Params<F, T>): Promise<{ frame: F; result: T | null }> {
-  const readFor = (known: F) => {
-    const access = profileAccess(known.profile);
-    if (access === 'none') return null;
-    return read({ fetch, token: access === 'viewer' || known.isSelf ? token : null, frame: known });
-  };
+  const readFor = (known: F) => (known.profile.isLocked ? null : read({ fetch, token, frame: known }));
   if (!(frame instanceof Promise)) return { frame, result: await readFor(frame) };
 
   const controller = new AbortController();
-  const early = read({ fetch: (input, init) => fetch(input, { ...init, signal: controller.signal }), token: null });
-  // Read or cancelled below; a failure only counts when the anonymous read is the one used.
+  const early = read({ fetch: (input, init) => fetch(input, { ...init, signal: controller.signal }), token });
+  // Read or cancelled below; a failure only counts when the early read is the one used.
   early.catch(() => undefined);
   const known = await frame;
-  if (profileAccess(known.profile) === 'anonymous' && !known.isSelf) return { frame: known, result: await early };
+  if (!known.profile.isLocked && !known.isSelf) return { frame: known, result: await early };
   controller.abort();
   return { frame: known, result: await readFor(known) };
 }

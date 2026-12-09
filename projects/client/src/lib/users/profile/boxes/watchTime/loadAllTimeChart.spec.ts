@@ -32,7 +32,6 @@ const history: HistoryRequest = {
   today: boxMath.utcDay('2026-10-05T12:00:00.000Z'),
   perPlay: 30,
   self: false,
-  access: 'plain',
 };
 const spanCount = 3;
 
@@ -66,17 +65,8 @@ describe('loadAllTimeChart', () => {
     expect(chart.bars[0]).toMatchObject({ title: 'Sep 20 to Sep 26', plays: '12 plays', time: '~6h' });
   });
 
-  it('should read without the token for a public profile, and with it for one the viewer may see', async () => {
+  it("should read someone else's counts with the signed-in viewer's fetch", async () => {
     await loadAllTimeChart({ history, signedIn, activities: vi.fn(), memory: createRecentReads() });
-    expect(seen.some((request) => request.headers.has('authorization'))).toBe(false);
-
-    seen.length = 0;
-    await loadAllTimeChart({
-      history: { ...history, access: 'viewer' },
-      signedIn,
-      activities: vi.fn(),
-      memory: createRecentReads(),
-    });
     expect(seen.every((request) => request.headers.has('authorization'))).toBe(true);
   });
 
@@ -91,7 +81,7 @@ describe('loadAllTimeChart', () => {
   });
 
   describe('for your own profile', () => {
-    const own = { ...history, self: true, access: 'viewer' } as const;
+    const own = { ...history, self: true } as const;
 
     it('should reuse the saved counts until your plays move', async () => {
       const storage = memory();

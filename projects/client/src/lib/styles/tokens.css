@@ -1419,6 +1419,7 @@
   --space-stats: 18px;
   --space-stat: 6px;
   --space-stat-noun: 4px; /* a stat's number to its word, where they aren't flex siblings */
+  --space-capped-count: 20px; /* a capped list's "25 most recent" to its Sign In */
   --font-size-stat-icon: 16px;
   --stat-hourglass-scale: 0.9375; /* the hourglass fills its whole box, so 15px reads level with the 16px icons */
   --stat-check-scale: 1.0625; /* the Trakt-font plays check reads small at 16px, so it takes 17px */

@@ -41,6 +41,7 @@ import RailGroup from '#lib/components/sidebar/RailGroup.svelte';
 import ToggleChips from '#lib/components/toggle-chips/ToggleChips.svelte';
 import SectionToolbar from '#lib/components/toolbar/SectionToolbar.svelte';
 import SubnavCount from '#lib/components/toolbar/SubnavCount.svelte';
+import CappedCount from '#lib/components/toolbar/CappedCount.svelte';
 import DemoButton from '#lib/design/DemoButton.svelte';
 import DemoToggle from '#lib/design/DemoToggle.svelte';
 import Specimen from '#lib/design/Specimen.svelte';
@@ -191,6 +192,12 @@ function showOverlay() {
   <SubnavCount svg={tvRetro} count={cards.length} noun="show" tooltip="Shows" />
   <SubnavCount svg={heart} count={12} noun="rating" tooltip="Ratings" tone="rated" />
 {/snippet}
+{#snippet cappedSignedOut()}
+  <CappedCount depth={25} svg={tvRetro} signedIn={false} />
+{/snippet}
+{#snippet cappedSignedIn()}
+  <CappedCount depth={25} svg={tvRetro} signedIn />
+{/snippet}
 {#snippet filterIcons()}
   <span class="filter-icons">
   <TermsFilter bind:terms />
@@ -265,6 +272,16 @@ function showOverlay() {
       </PosterGrid>
     </Container>
   </section>
+</Specimen>
+
+<Specimen title="Capped list count" bleed
+  note="Someone else's list when the API sent only its newest items (X-Visitor-Depth): the count says 25 most recent, and the sorts and filters the API ignores are gone. Signed out, the red Sign In (a LinkButton link that starts sign-in on click) shows the rest.">
+  <Variant label="Signed out">
+    <SectionToolbar filters={mediaFilter} stats={cappedSignedOut} />
+  </Variant>
+  <Variant label="Signed in">
+    <SectionToolbar filters={mediaFilter} stats={cappedSignedIn} />
+  </Variant>
 </Specimen>
 
 <Specimen title="Toggle chips" row

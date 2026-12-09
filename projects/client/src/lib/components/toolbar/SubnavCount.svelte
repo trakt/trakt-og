@@ -1,7 +1,7 @@
 <!--
   A stat on a toolbar's right (`.comment-wrapper.subnav .interactions`): an icon in its meaning color and the number in
   white, with a tooltip. The noun is left to the tooltip and screen readers, as on a list's stats bar, so the toolbar
-  keeps its room. `tone` picks the icon's color: purple for watched, teal for collected, red for rated, blue for
+  keeps its room, unless `showNoun` spells it out after the number ("25 most recent"). `tone` picks the icon's color: purple for watched, teal for collected, red for rated, blue for
   everything else.
     <SubnavCount svg={postersIcon} count={57} noun="item" tooltip="Items" />
     <SubnavCount svg={check} value="88%" noun="watched" tooltip="Watched" tone="watched" />
@@ -26,9 +26,12 @@ interface Props {
   iconShift?: string;
   /** Scales the icon for a glyph that reads small or large beside the others. */
   iconScale?: string;
+  /** Shows the noun after the number instead of leaving it to the tooltip. */
+  showNoun?: boolean;
 }
 
-const { svg, count, value, noun, plural, tooltip, tone = 'count', iconShift, iconScale }: Props = $props();
+const { svg, count, value, noun, plural, tooltip, tone = 'count', iconShift, iconScale, showNoun = false }: Props =
+  $props();
 const shown = $derived(value ?? (count ?? 0).toLocaleString('en-US'));
 const word = $derived(value !== undefined || count === 1 ? noun : (plural ?? `${noun}s`));
 </script>
@@ -36,7 +39,7 @@ const word = $derived(value !== undefined || count === 1 ? noun : (plural ?? `${
 <Tooltip text={tooltip}>
   {#snippet trigger(attributes)}
     <span class={['count', tone]} style:--icon-shift={iconShift} style:--icon-scale={iconScale}
-      {...attributes}><Icon {svg} /><strong>{shown}</strong><span class="visually-hidden"
+      {...attributes}><Icon {svg} /><strong>{shown}</strong><span class={{ 'visually-hidden': !showNoun }}
       >{word}</span></span>
   {/snippet}
 </Tooltip>

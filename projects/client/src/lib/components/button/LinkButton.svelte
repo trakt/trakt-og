@@ -3,13 +3,14 @@
   `developer` the developer site's blueprint blue, for links to the Trakt API. `tinted` is a soft fill and edge in
   `--link-button-tint` (the text color unless set), at regular weight, for quiet ways out on a colored ground like the
   error pages. With an `href` it's a link: another site's opens in a new tab with an arrow after the label, unless
-  `arrow={false}` (a label that leads with its own icon), and og's own stays in the tab. With `onclick` and no `href`
-  it's a button. `pressed` makes that button a toggle with a box before its label: an empty box in muted gray
+  `arrow={false}` (a label that leads with its own icon), and og's own stays in the tab; an `onclick` runs on the
+  link's click first, like Sign In's `authStep.signIn`. With `onclick` and no `href` it's a button. `pressed` makes that button a toggle with a box before its label: an empty box in muted gray
   while off, a filled, checked box and a soft red tint while on, so a toggle that's on doesn't pull the eye like a
   primary button.
     <LinkButton href={newBugUrl}>Report a bug</LinkButton>
     <LinkButton onclick={clear} variant="outline">Clear filters</LinkButton>
     <LinkButton onclick={toggle} variant="outline" pressed={night}>Night shading</LinkButton>
+    <LinkButton href={signInHref(page.url)} onclick={authStep.signIn('gate')}>Sign In</LinkButton>
 -->
 <script lang="ts">
 import Icon from '#lib/icons/Icon.svelte';
@@ -20,7 +21,7 @@ import type { Snippet } from 'svelte';
 
 interface Props {
   href?: string;
-  onclick?: () => void;
+  onclick?: (event: MouseEvent & { currentTarget: EventTarget & HTMLElement }) => void;
   disabled?: boolean;
   variant?: 'primary' | 'outline' | 'developer' | 'tinted';
   arrow?: boolean;
@@ -42,6 +43,7 @@ const offsite = $derived(!!href && /^https?:\/\//.test(href));
     {href}
     target={offsite ? '_blank' : undefined}
     rel={offsite ? 'noopener' : undefined}
+    {onclick}
   >
     {@render children()}
     {#if offsite && arrow}<Icon svg={external} />{/if}

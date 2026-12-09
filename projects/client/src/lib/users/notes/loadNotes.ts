@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { visitorDepth } from '../../api/visitorDepth.ts';
 import { extractPageMeta } from '../../api/extractPageMeta.ts';
 import { rawApiFetch } from '../../api/rawApiFetch.ts';
 import type { DatePreferences } from '../../settings/DatePreferences.ts';
@@ -32,6 +33,7 @@ export async function loadNotes({ fetch, parent, locals, params, url }: Params) 
     notes: [],
     itemCount: 0,
     page: extractPageMeta(new Headers(), current),
+    depth: null as number | null,
   };
   if (profile.isLocked) return empty;
   // A rotated/expired cookie must never refresh on the server. Read only public notes until the browser renews.
@@ -48,5 +50,6 @@ export async function loadNotes({ fetch, parent, locals, params, url }: Params) 
     }),
     itemCount: positiveInt(response.headers.get('x-pagination-item-count'), 0),
     page: extractPageMeta(response.headers, current),
+    depth: visitorDepth(response.headers),
   };
 }

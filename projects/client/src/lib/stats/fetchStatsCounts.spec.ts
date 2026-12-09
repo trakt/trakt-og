@@ -63,6 +63,16 @@ describe('fetchStatsCounts', () => {
     expect(history.every((request) => new URL(request.url).searchParams.get('start_at') === EVERY_PLAY)).toBe(true);
   });
 
+  it("should fail on a capped count, rather than read the API's cap as the total", async () => {
+    server.use(
+      http.get('https://api.trakt.tv/users/tester/watched/movies', () =>
+        HttpResponse.json([], { headers: { 'X-Pagination-Item-Count': '25', 'X-Visitor-Depth': '25' } }),
+      ),
+    );
+
+    await expect(fetchStatsCounts({ fetch, token: null, id: 'tester' })).rejects.toThrow('capped');
+  });
+
   it('should fail when a count fails, rather than read it as zero', async () => {
     server.use(
       http.get('https://api.trakt.tv/users/tester/ratings/all/8', () => new HttpResponse(null, { status: 502 })),

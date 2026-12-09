@@ -1,6 +1,7 @@
 import { positiveInt } from '../utils/positiveInt.ts';
 import type { PageMeta } from './PageMeta.ts';
 import { rawApiFetch } from './rawApiFetch.ts';
+import { visitorDepth } from './visitorDepth.ts';
 
 export async function read(fetch: typeof globalThis.fetch, token: string | null, path: string) {
   const response = await rawApiFetch({ fetch, token, path });
@@ -10,7 +11,7 @@ export async function read(fetch: typeof globalThis.fetch, token: string | null,
 
 export const itemCount = (headers: Headers) => positiveInt(headers.get('x-pagination-item-count'), 0);
 
-/** Every page of a list, up to `max`, read side by side after the first. */
+/** Every page of a list, up to `max`, read side by side after the first, and the API's cap on it (`visitorDepth`). */
 export async function readAll<Row>(
   fetch: typeof globalThis.fetch,
   token: string | null,
@@ -20,7 +21,8 @@ export async function readAll<Row>(
 ) {
   const first = await read(fetch, token, path(1));
   const rows = parse(first.body);
-  if (!rows) return { status: first.response.status, rows: undefined, total: 0 };
+  const depth = visitorDepth(first.response.headers);
+  if (!rows) return { status: first.response.status, rows: undefined, total: 0, depth };
   const count = positiveInt(first.response.headers.get('x-pagination-page-count'), 1);
   const rest = await Promise.all(
     Array.from({ length: Math.min(count, max) - 1 }, (_, i) => read(fetch, token, path(i + 2))),
@@ -29,6 +31,7 @@ export async function readAll<Row>(
     status: 200,
     rows: [...rows, ...rest.flatMap(({ body }) => parse(body) ?? [])],
     total: itemCount(first.response.headers),
+    depth,
   };
 }
 

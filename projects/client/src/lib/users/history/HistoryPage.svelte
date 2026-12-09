@@ -31,6 +31,9 @@ import { quickIconFill } from '#lib/components/media/quickIconFill.ts';
 import Pagination from '#lib/components/pagination/Pagination.svelte';
 import SectionToolbar from '#lib/components/toolbar/SectionToolbar.svelte';
 import SubnavCount from '#lib/components/toolbar/SubnavCount.svelte';
+import CappedCount from '#lib/components/toolbar/CappedCount.svelte';
+import type { HeaderUser } from '#lib/components/header/HeaderUser.ts';
+import { signInHref } from '#lib/auth/signInHref.ts';
 import WatchNowFilter from '#lib/components/watchnow/WatchNowFilter.svelte';
 import clapperboard from '#lib/icons/regular/clapperboard.svg?raw';
 import circlePlay from '#lib/icons/regular/circle-play.svg?raw';
@@ -64,6 +67,7 @@ type Props = {
     profile: ProfileUser;
     isSelf: boolean;
     settings: ViewerSettings | null;
+    user: HeaderUser | null;
   };
 };
 
@@ -86,6 +90,8 @@ const genres = $derived(genresFor(data.type));
 const base = $derived(`/users/${data.profile.slug}/history`);
 const plural = (count: number, word: string) => `${word}${count === 1 ? '' : 's'}`;
 const filtered = $derived(Object.keys(data.filters).length > 0);
+// The API cut someone else's history to its newest plays, ignoring sorts and filters, so those controls go.
+const capped = $derived(data.depth !== null);
 
 // OG's `history_user_path(type, sort_by, sort_how, link_params)`: the query string without the page, and without
 // the genre when the type changes. A sort the new type, or the page without its title, doesn't have falls back to
@@ -171,7 +177,7 @@ const country = $derived(watchNowCountry(data.settings));
         {/each}
       </ul>
     </Dropdown>
-    {#if genres && !data.filters.item}
+    {#if genres && !data.filters.item && !capped}
       <span class="genres">
         <Dropdown section="Genre">
           {#snippet trigger()}{data.filters.genre ? genres[data.filters.genre] : 'All'}{/snippet}
@@ -186,10 +192,16 @@ const country = $derived(watchNowCountry(data.settings));
         </Dropdown>
       </span>
     {/if}
-    <DateRangeFilter start={data.filters.startAt} end={data.filters.endAt} label="Watched At"
-      datePreferences={data.datePreferences} />
+    {#if !capped}
+      <DateRangeFilter start={data.filters.startAt} end={data.filters.endAt} label="Watched At"
+        datePreferences={data.datePreferences} />
+    {/if}
   {/snippet}
   {#snippet stats()}
+    {#if data.depth !== null}
+      <CappedCount depth={data.depth} svg={check} tone="watched" iconShift="var(--quick-icon-trakt-shift)"
+        iconScale="var(--stat-check-scale)" signedIn={data.user !== null} />
+    {:else}
     <span class="counts">
       {#if data.counts.plays !== undefined}
         <SubnavCount svg={check} count={data.counts.plays} noun="play" tooltip={plural(data.counts.plays, 'Play')}
@@ -201,8 +213,10 @@ const country = $derived(watchNowCountry(data.settings));
           iconShift={noun === 'show' ? 'var(--stat-tv-icon-shift)' : undefined} />
       {/if}
     </span>
+    {/if}
   {/snippet}
   {#snippet summary()}
+    {#if !capped}
     <span class="sort">
       <Dropdown joined section="Sort">
         {#snippet trigger()}<SortLabel sort={menuSorts.find(({ by }) => by === data.sort.by)}
@@ -215,10 +229,13 @@ const country = $derived(watchNowCountry(data.settings));
         (next) => goto(href(data.type, {}, { by: data.sort.by, how: next ? 'desc' : 'asc' }))
       } />
     </span>
+    {/if}
     <span class="icons">
       {#if dividing}<DividersToggle bind:shown={dividers} />{/if}
-      <WatchNowFilter value={data.filters.watchnow} {country}
-        favorites={data.settings?.browsing?.watchnow?.favorites ?? []} placeholder={data.type === 'all'} />
+      {#if !capped}
+        <WatchNowFilter value={data.filters.watchnow} {country}
+          favorites={data.settings?.browsing?.watchnow?.favorites ?? []} placeholder={data.type === 'all'} />
+      {/if}
       <FadeHideMenu value={fadeHide} options={fadeOptions} cookie="history" hideOptions={[]}
         onchange={(next) => (fadeHide = next)} />
     </span>
@@ -243,6 +260,9 @@ const country = $derived(watchNowCountry(data.settings));
         {@render grid(days.flatMap((day) => day.cards))}
       {/if}
       {#if data.page.type === 'paginated'}<Pagination meta={data.page} label="History pages" />{/if}
+    {:else if capped && data.filters.item}
+      <!-- Someone else's plays of one title answer only with a token. -->
+      <EmptyState action={data.user ? undefined : { href: signInHref(page.url), text: 'Sign In' }} />
     {:else if filtered}
       <EmptyState action={{ href: page.url.pathname, text: 'Clear filters' }} />
     {:else}

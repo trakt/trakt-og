@@ -39,6 +39,15 @@ const load = (options: { token?: string | null; type?: string; locked?: boolean;
   });
 
 describe('loadNotes', () => {
+  it("should pass on the API's cap on someone else's notes", async () => {
+    server.use(
+      http.get(/^https:\/\/api\.trakt\.tv\/users\/tester\/notes/, () =>
+        HttpResponse.json(rows, { headers: { 'X-Pagination-Item-Count': '25', 'X-Visitor-Depth': '25' } }),
+      ),
+    );
+    expect((await load()).depth).toBe(25);
+  });
+
   it('should send the viewer token, filter and pagination and map response headers', async () => {
     const result = await load({ token: 'viewer-token', type: 'collection', query: '?page=2&limit=30' });
     expect(seen.at(0)?.headers.get('authorization')).toBe('Bearer viewer-token');

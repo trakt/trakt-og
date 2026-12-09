@@ -53,11 +53,12 @@ type BoxEntries = Awaited<ReturnType<typeof toProfileBoxes>>;
 
 export type ProfilePanels = {
   readonly boxes: Promise<BoxEntries | null>;
+  /** Null when the API sent only someone else's newest plays: ranks from those would mislead. */
   readonly mostWatched: Promise<{
     readonly shows: MostWatched;
     readonly movies: MostWatched;
     readonly windowStart: string;
-  }>;
+  } | null>;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -128,20 +129,24 @@ export function startProfilePanels({
 
   const today = boxMath.utcDay(now);
   const readMostWatched = () =>
-    Promise.all([recent(), watched()]).then(([history, lists]) => ({
-      shows: toMostWatched('shows', {
-        history: history.episodes,
-        watched: lists.shows,
-        prefs: prefs?.most_watched_shows,
-      }),
-      movies: toMostWatched('movies', {
-        history: history.movies,
-        watched: lists.movies,
-        prefs: prefs?.most_watched_movies,
-      }),
-      // OG's first tab, `start_at` in its see-more link.
-      windowStart: history.start,
-    }));
+    Promise.all([recent(), watched()]).then(([history, lists]) =>
+      history.capped || lists.capped
+        ? null
+        : {
+            shows: toMostWatched('shows', {
+              history: history.episodes,
+              watched: lists.shows,
+              prefs: prefs?.most_watched_shows,
+            }),
+            movies: toMostWatched('movies', {
+              history: history.movies,
+              watched: lists.movies,
+              prefs: prefs?.most_watched_movies,
+            }),
+            // OG's first tab, `start_at` in its see-more link.
+            windowStart: history.start,
+          },
+    );
 
   async function readStats(counts: StatsCounts | null) {
     if (stats) return stats;
@@ -163,6 +168,8 @@ export function startProfilePanels({
     if (!started) return null;
 
     const [list, history, lists] = await Promise.all([watchlist, recent(), watched()]);
+    // Someone else's newest plays only, read without a token: the boxes would count from those.
+    if (history.capped || lists.capped) return null;
     const listed = list.status === 200 ? list : null;
     return toProfileBoxes(
       {

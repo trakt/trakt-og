@@ -1,4 +1,5 @@
 import { rawApiFetch } from '../../api/rawApiFetch.ts';
+import { visitorDepth } from '../../api/visitorDepth.ts';
 import { watchedItemsSchema } from './watchedItemsSchema.ts';
 
 type Params = {
@@ -32,9 +33,13 @@ async function readWatched({ fetch, token, id, progress = false, full = false }:
       token,
       path: `/users/${encodeURIComponent(id)}/watched/${type}?${query}`,
     });
-    if (response.status !== 200) return { count: 0, rows: [] };
+    if (response.status !== 200) return { count: 0, rows: [], capped: false };
     const rows = watchedItemsSchema.safeParse(await response.json().catch(() => null));
-    return { count: Number(response.headers.get('x-pagination-page-count')) || 1, rows: rows.success ? rows.data : [] };
+    return {
+      count: Number(response.headers.get('x-pagination-page-count')) || 1,
+      rows: rows.success ? rows.data : [],
+      capped: visitorDepth(response.headers) !== null,
+    };
   };
 
   const first = await page(1);
@@ -43,14 +48,15 @@ async function readWatched({ fetch, token, id, progress = false, full = false }:
       page(i + 2),
     ),
   );
-  return [first, ...rest].flatMap(({ rows }) => rows);
+  return { rows: [first, ...rest].flatMap(({ rows }) => rows), capped: first.capped };
 }
 
 /**
  * The whole watched shows and movies lists, for the profile's boxes and its Most Watched All Time ranks. The worker
- * only orders them by last watched, so every page is read: the profile's slowest read.
+ * only orders them by last watched, so every page is read: the profile's slowest read. `capped` when the API sent
+ * someone else's newest items only, read without a token.
  */
 export async function fetchWatchedLists(params: Params) {
   const [shows, movies] = await Promise.all([readWatched(params, 'shows'), readWatched(params, 'movies')]);
-  return { shows, movies };
+  return { shows: shows.rows, movies: movies.rows, capped: shows.capped || movies.capped };
 }

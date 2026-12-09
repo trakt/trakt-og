@@ -1,5 +1,6 @@
 import { apiQueue } from '../../../../api/apiQueue.ts';
 import { rawApiFetch } from '../../../../api/rawApiFetch.ts';
+import { visitorDepth } from '../../../../api/visitorDepth.ts';
 import type { boxExtraLoader } from '../boxExtraLoader.ts';
 
 type ExtraContext = Parameters<typeof boxExtraLoader>[0];
@@ -69,7 +70,9 @@ async function readWatchHistory(
         limit: '1',
       });
       const response = await get(`/users/${encodeURIComponent(id)}/history?${query}`).catch(() => null);
-      const count = Number(response?.ok ? response.headers.get('x-pagination-item-count') : Number.NaN);
+      // A capped count (someone else's, read without a token) stops at the API's cap, so it counts as missing.
+      const counted = response?.ok && visitorDepth(response.headers) === null;
+      const count = Number(counted ? response.headers.get('x-pagination-item-count') : Number.NaN);
       return { ...span, plays: Number.isFinite(count) ? count : null };
     }),
   );

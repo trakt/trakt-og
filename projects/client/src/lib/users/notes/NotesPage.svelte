@@ -19,6 +19,8 @@ import NoteRow from '#lib/components/notes/NoteRow.svelte';
 import Pagination from '#lib/components/pagination/Pagination.svelte';
 import SectionToolbar from '#lib/components/toolbar/SectionToolbar.svelte';
 import SubnavCount from '#lib/components/toolbar/SubnavCount.svelte';
+import CappedCount from '#lib/components/toolbar/CappedCount.svelte';
+import type { HeaderUser } from '#lib/components/header/HeaderUser.ts';
 import { mediaTypeIconShift, mediaTypeIcons } from '#lib/icons/mediaTypeIcons.ts';
 import postersIcon from '#lib/icons/regular/rectangle-vertical-history.svg?raw';
 import userGroup from '#lib/icons/regular/user-group.svg?raw';
@@ -39,6 +41,7 @@ type Props = {
     datePreferences: DatePreferences;
     isSelf: boolean;
     settings: ViewerSettings | null;
+    user: HeaderUser | null;
   };
 };
 const { data }: Props = $props();
@@ -123,6 +126,8 @@ const filterHref = (type: string) => {
 
 <SectionToolbar>
   {#snippet filters()}
+    <!-- The API ignores the type on someone else's notes read without a token. -->
+    {#if data.depth === null}
     <Dropdown section="Notes">
       {#snippet trigger()}{noteTypes[data.type]}{/snippet}
       {#each noteGroups as { header, types }, i (header ?? 'all')}
@@ -135,9 +140,14 @@ const filterHref = (type: string) => {
         </ul>
       {/each}
     </Dropdown>
+    {/if}
   {/snippet}
   {#snippet stats()}
-    <SubnavCount {...typeStats[data.type]} count={Math.max(0, data.itemCount - removed)} noun="note" tooltip="Notes" />
+    {#if data.depth !== null}
+      <CappedCount {...typeStats[data.type]} depth={data.depth} signedIn={data.user !== null} />
+    {:else}
+      <SubnavCount {...typeStats[data.type]} count={Math.max(0, data.itemCount - removed)} noun="note" tooltip="Notes" />
+    {/if}
   {/snippet}
   {#snippet summary()}
     <span class="sort">

@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { api } from '../../api/api.ts';
+import { visitorDepth } from '../../api/visitorDepth.ts';
 import { extractPageMeta } from '../../api/extractPageMeta.ts';
 import { rawApiFetch } from '../../api/rawApiFetch.ts';
 import { type FadeHide, parseFadeHide } from '../../components/filters/fadeHide.ts';
@@ -107,7 +108,8 @@ export async function loadRatings({ fetch, locals, params, url, cookies, parent 
     dividers: cookies.get('filter-hide-dividers') !== '1',
   };
   if (!result) {
-    return { ...shell, cards: [] as RatingCard[], days: [], total: 0, page: extractPageMeta(new Headers(), current) };
+    const page = extractPageMeta(new Headers(), current);
+    return { ...shell, cards: [] as RatingCard[], days: [], total: 0, page, depth: null };
   }
   if (result.status === 404) error(404, 'Page Not Found');
   if (result.status !== 200) error(502, 'Trakt is having trouble loading these ratings.');
@@ -131,5 +133,7 @@ export async function loadRatings({ fetch, locals, params, url, cookies, parent 
   const cards = rows
     .map((row) => toRatingCard(row, { ...query, datePreferences }))
     .filter((card): card is RatingCard => card !== null);
-  return { ...shell, cards, days: query.by === 'added' ? toHistoryDays(cards, datePreferences) : [], total, page };
+  const days = query.by === 'added' ? toHistoryDays(cards, datePreferences) : [];
+  // Read before a browser sort's own headers replace the API's.
+  return { ...shell, cards, days, total, page, depth: visitorDepth(result.headers) };
 }

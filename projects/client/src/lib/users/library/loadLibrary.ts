@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { extractPageMeta } from '../../api/extractPageMeta.ts';
 import type { PageMeta } from '../../api/PageMeta.ts';
 import { itemCount, paged, read, readAll } from '../../api/readAll.ts';
+import { visitorDepth } from '../../api/visitorDepth.ts';
 import { type FadeHide, parseFadeHide } from '../../components/filters/fadeHide.ts';
 import type { DatePreferences } from '../../settings/DatePreferences.ts';
 import { historyFilters } from '../history/historyFilters.ts';
@@ -36,7 +37,8 @@ const MAX_LIMIT = 250;
 // library and sorts it here. Past 5,000 shows, only the 5,000 last collected are sorted.
 const MAX_SHOW_PAGES = 20;
 
-type Fetched = { status: number; body: unknown; total: number; page: PageMeta };
+/** `depth` is the API's cap on someone else's library read without a token, or null for the whole of it. */
+type Fetched = { status: number; body: unknown; total: number; page: PageMeta; depth: number | null };
 
 async function fetchPage({
   fetch,
@@ -80,9 +82,11 @@ async function fetchPage({
       MAX_SHOW_PAGES,
       (body) => libraryShowsSchema.safeParse(body).data,
     );
-    if (!all.rows) return { status: all.status, body: null, total: 0, page: extractPageMeta(new Headers(), current) };
+    if (!all.rows) {
+      return { status: all.status, body: null, total: 0, page: extractPageMeta(new Headers(), current), depth: null };
+    }
     const { slice, page } = paged(sortLibraryShows(all.rows, sort), current, limit);
-    return { status: 200, body: slice, total: all.total, page };
+    return { status: 200, body: slice, total: all.total, page, depth: all.depth };
   }
 
   const { response, body } = await read(fetch, token, path(current, limit));
@@ -91,6 +95,7 @@ async function fetchPage({
     body,
     total: itemCount(response.headers),
     page: extractPageMeta(response.headers, current),
+    depth: visitorDepth(response.headers),
   };
 }
 
@@ -148,6 +153,7 @@ export async function loadLibrary({ fetch, locals, params, url, cookies, parent 
     days: [],
     total: 0,
     page: extractPageMeta(new Headers(), current),
+    depth: null as number | null,
   };
   if (!result) return empty;
   if (result.status === 404) error(404, 'Page Not Found');
@@ -172,5 +178,6 @@ export async function loadLibrary({ fetch, locals, params, url, cookies, parent 
     days: sort.by === 'added' ? toHistoryDays(cards, datePreferences) : [],
     total: result.total,
     page: result.page,
+    depth: result.depth,
   };
 }

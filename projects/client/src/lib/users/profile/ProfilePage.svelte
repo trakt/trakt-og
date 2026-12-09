@@ -173,12 +173,14 @@ const mostWatchedPanel = $derived(data.panels ? (started?.mostWatched ?? PENDING
   {#await mostWatchedPanel}
     <ProfileSectionShimmer section="most-watched" />
   {:then mostWatched}
-    <MostWatched
-    {...mostWatched}
-    slug={data.profile.slug}
-    isSelf={data.isSelf}
-    datePreferences={data.datePreferences}
-  />
+    {#if mostWatched}
+      <MostWatched
+      {...mostWatched}
+      slug={data.profile.slug}
+      isSelf={data.isSelf}
+      datePreferences={data.datePreferences}
+    />
+    {/if}
   {:catch error}
     {@render failed('Most Watched', error)}
   {/await}

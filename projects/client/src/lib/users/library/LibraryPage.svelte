@@ -17,6 +17,8 @@ import SortMenu from '#lib/components/sort/SortMenu.svelte';
 import { withTraktSorts } from '#lib/components/sort/sortMenu.ts';
 import SortDirection from '#lib/components/dropdown/SortDirection.svelte';
 import EmptyState from '#lib/components/empty/EmptyState.svelte';
+import CappedCount from '#lib/components/toolbar/CappedCount.svelte';
+import type { HeaderUser } from '#lib/components/header/HeaderUser.ts';
 import DateRangeFilter from '#lib/components/filters/DateRangeFilter.svelte';
 import DividersToggle from '#lib/components/filters/DividersToggle.svelte';
 import FadeHideMenu from '#lib/components/filters/FadeHideMenu.svelte';
@@ -45,9 +47,11 @@ import { toHistoryDays } from '#lib/users/history/toHistoryCard.ts';
 import type { LibraryCard } from './toLibraryCard.ts';
 import { capitalize } from '../../utils/capitalize.ts';
 
-type Props = { data: Awaited<ReturnType<typeof loadLibrary>> & { profile: ProfileUser } };
+type Props = { data: Awaited<ReturnType<typeof loadLibrary>> & { profile: ProfileUser; user: HeaderUser | null } };
 
 const { data }: Props = $props();
+// The API cut someone else's library to its newest items, ignoring sorts and filters, so those controls go.
+const capped = $derived(data.depth !== null);
 let cards = $derived(data.cards);
 const days = $derived(data.days.length ? toHistoryDays(cards, data.datePreferences) : []);
 function remove(item: LibraryCard) {
@@ -135,6 +139,7 @@ const flipped = $derived(data.sort.how === 'desc');
         {/each}
       </ul>
     </Dropdown>
+    {#if !capped}
     <Dropdown section="Source">
       {#snippet trigger()}{librarySources[data.source].label}{/snippet}
       <ul>
@@ -145,12 +150,19 @@ const flipped = $derived(data.sort.how === 'desc');
     </Dropdown>
     <DateRangeFilter start={data.range.startAt} end={data.range.endAt} label="Collected At"
       datePreferences={data.datePreferences} />
+    {/if}
   {/snippet}
   {#snippet stats()}
-    <SubnavCount svg={typeIcons[noun] ?? posters} count={data.total} {noun}
-      tooltip={`${capitalize(noun)}s`} iconShift={noun === 'show' ? 'var(--stat-tv-icon-shift)' : undefined} />
+    {#if data.depth !== null}
+      <CappedCount depth={data.depth} svg={typeIcons[noun] ?? posters} signedIn={data.user !== null}
+        iconShift={noun === 'show' ? 'var(--stat-tv-icon-shift)' : undefined} />
+    {:else}
+      <SubnavCount svg={typeIcons[noun] ?? posters} count={data.total} {noun}
+        tooltip={`${capitalize(noun)}s`} iconShift={noun === 'show' ? 'var(--stat-tv-icon-shift)' : undefined} />
+    {/if}
   {/snippet}
   {#snippet summary()}
+    {#if !capped}
     <span class="sort">
       <Dropdown joined section="Sort">
         {#snippet trigger()}<SortLabel sort={menuSorts.find(({ by }) => by === data.sort.by)}
@@ -163,6 +175,7 @@ const flipped = $derived(data.sort.how === 'desc');
         (next) => goto(href(data.type, { by: data.sort.by, how: next ? 'desc' : 'asc' }))
       } />
     </span>
+    {/if}
     <span class="icons">
       {#if data.sort.by === 'added'}<DividersToggle bind:shown={dividers} />{/if}
       <FadeHideMenu value={fadeHide} options={fadeOptions} cookie="library" hideOptions={[]}

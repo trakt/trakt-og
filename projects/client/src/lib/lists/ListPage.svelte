@@ -65,6 +65,7 @@
   import ShareArrival from '#lib/share/ShareArrival.svelte';
   import CollaboratorsChip from '#lib/components/lists/CollaboratorsChip.svelte';
   import SectionToolbar from '#lib/components/toolbar/SectionToolbar.svelte';
+  import CappedCount from '#lib/components/toolbar/CappedCount.svelte';
   import Tooltip from '#lib/components/tooltip/Tooltip.svelte';
   import Icon from '#lib/icons/Icon.svelte';
   import userXmark from '#lib/icons/regular/user-xmark.svg?raw';
@@ -132,6 +133,8 @@
    };
 
   const { data }: Props = $props();
+  // The API cut someone else's watchlist or favorites to its newest items, ignoring sorts and filters.
+  const depth = $derived('depth' in data ? data.depth : null);
 
   // A list too long to read whole keeps its saved hides off, and its Hide toggles say why.
   const hideLimited = $derived(Boolean(data.list && data.hideLimited));
@@ -776,8 +779,8 @@ const draggable = $derived(
   <SectionToolbar
     statsChip={{
       svg: itemType ? mediaTypeIcons[itemType] : postersIcon,
-      value: itemTotal.toLocaleString('en-US'),
-      label: itemType ? `${capitalize(itemType)}s` : 'Items'
+      value: (depth ?? itemTotal).toLocaleString('en-US'),
+      label: depth !== null ? 'Most recent' : itemType ? `${capitalize(itemType)}s` : 'Items'
     }}
   >
     {#snippet filters()}
@@ -792,6 +795,7 @@ const draggable = $derived(
           {/each}
         </ul>
       </Dropdown>
+      {#if depth === null}
       <Dropdown section="Genre">
         {#snippet trigger()}{genreLabel}{/snippet}
         <ul class="limit-10">
@@ -803,8 +807,12 @@ const draggable = $derived(
           {/each}
         </ul>
       </Dropdown>
+      {/if}
     {/snippet}
     {#snippet stats()}
+      {#if depth !== null}
+        <CappedCount {depth} svg={itemType ? mediaTypeIcons[itemType] : postersIcon} signedIn={data.user !== null} />
+      {:else}
       <ListStats
         itemCount={itemTotal}
         {itemType}
@@ -814,8 +822,10 @@ const draggable = $derived(
         likeCount={list.kind === 'watchlist' || list.kind === 'favorites' ? undefined : list.likeCount}
         comments={list.allowComments ? { count: list.commentCount, href: `${list.href}/comments` } : undefined}
       />
+      {/if}
     {/snippet}
     {#snippet summary()}
+      {#if depth === null}
       <span class="sort">
         <Dropdown joined section="Sort">
           {#snippet trigger()}
@@ -839,17 +849,20 @@ const draggable = $derived(
             }
           } />
       </span>
+      {/if}
       <span class="filter-icons">
         {#if dividing}<DividersToggle bind:shown={dividers} cookie="filter-hide-list-dividers" label="Sort dividers" />{/if}
         <TermsFilter
           bind:terms={() => data.query.terms ?? '', (terms) => goto(listHref(page.url, { terms }))}
         />
 
-        <WatchNowFilter
-          value={data.query.watchnow}
-          country={country}
-          favorites={favoriteKeys}
-        />
+        {#if depth === null}
+          <WatchNowFilter
+            value={data.query.watchnow}
+            country={country}
+            favorites={favoriteKeys}
+          />
+        {/if}
 
         <FadeHideMenu
           value={fadeHide}

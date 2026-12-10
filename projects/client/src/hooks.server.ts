@@ -16,6 +16,14 @@ import { verifiedBotCategory } from './lib/crawl/verifiedBotCategory.ts';
 import { withCrawlHeaders } from './lib/crawl/withCrawlHeaders.ts';
 import { liveSocketPath } from './lib/live/liveSocketPath.ts';
 import { edgeCache } from './lib/utils/edgeCache.ts';
+import {
+  DIR_PLACEHOLDER,
+  handleLocaleEndpoint,
+  LANG_PLACEHOLDER,
+  localeForRequest,
+  runWithLocale,
+} from './lib/features/i18n/handle.ts';
+import { getTextDirection } from './lib/features/i18n/index.ts';
 
 /**
  * Loaders call `api({ fetch: event.fetch, token: locals.token })`. The server never refreshes: a 401 renders logged-out.
@@ -41,18 +49,28 @@ export const handle: Handle = async ({ event, resolve }) => {
     const { liveSocket } = await import('./lib/live/liveSocket.ts');
     return liveSocket({ event, token });
   }
+  const localeResponse = await handleLocaleEndpoint(event);
+  if (localeResponse) return localeResponse;
   event.locals.crawler = detectCrawler({
     userAgent: event.request.headers.get('user-agent'),
     verifiedBotCategory: verifiedBotCategory(event.request),
   });
 
+  const locale = localeForRequest(event);
+  const direction = getTextDirection(locale);
   const hasSession = token !== null || tokenExpired;
-  const response = isHeadOnly(event)
-    ? await headOnly(event)
-    : await resolve(event, {
-        transformPageChunk: ({ html }) =>
-          html.replace('%og.theme%', event.locals.theme ?? 'dark').replace('%og.preload%', preloadData(hasSession)),
-      });
+  const response = await runWithLocale(locale, () =>
+    isHeadOnly(event)
+      ? headOnly(event)
+      : resolve(event, {
+          transformPageChunk: ({ html }) =>
+            html
+              .replace(LANG_PLACEHOLDER, `"${locale}"`)
+              .replace(DIR_PLACEHOLDER, `"${direction}"`)
+              .replace('%og.theme%', event.locals.theme ?? 'dark')
+              .replace('%og.preload%', preloadData(hasSession)),
+        }),
+  );
   return withCrawlHeaders({
     response,
     url: event.url,

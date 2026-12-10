@@ -1,12 +1,16 @@
 import adapter from '@sveltejs/adapter-cloudflare';
 import type { Adapter } from '@sveltejs/kit';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { Features } from 'lightningcss';
 import { appendFile } from 'node:fs/promises';
+import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { prepareTestI18nProject } from './.vite/prepareTestI18nProject.ts';
+import { redirectParaglide } from './.vite/redirectParaglide.ts';
 
 // Cloudflare needs a Durable Object's class exported from the worker's own module, and SvelteKit's adapter only
 // exports the request handler. The production server build gets the class as an entry of its own, which wrangler
@@ -23,6 +27,24 @@ const withWatchingNowLive = (base: Adapter): Adapter => ({
     );
   },
 });
+
+// Vitest cannot read the CDN-hosted inlang modules offline, so tests generate paraglide from a local project built out
+// of the base locale's messages (`prepareTestI18nProject`), and redirect imports there. Dev and builds use the real
+// project and write generated output to `src/lib/paraglide`.
+const IS_VITEST = Boolean(process.env.VITEST);
+const TEST_I18N_DIR = path.join(import.meta.dirname, 'node_modules/vitest-i18n');
+const PARAGLIDE = IS_VITEST
+  ? {
+      project: prepareTestI18nProject({
+        i18nDir: path.join(import.meta.dirname, 'i18n'),
+        testDir: TEST_I18N_DIR,
+      }),
+      outdir: path.join(TEST_I18N_DIR, 'paraglide'),
+    }
+  : {
+      project: './i18n/project.inlang',
+      outdir: './src/lib/paraglide',
+    };
 
 export default defineConfig(({ mode }) => ({
   css: {
@@ -41,6 +63,12 @@ export default defineConfig(({ mode }) => ({
     include: ['@trakt/api'],
   },
   plugins: [
+    paraglideVitePlugin(PARAGLIDE),
+    IS_VITEST &&
+      redirectParaglide({
+        from: path.join(import.meta.dirname, 'src/lib/paraglide'),
+        to: PARAGLIDE.outdir,
+      }),
     {
       name: 'zod-openapi-shim',
       enforce: 'pre',

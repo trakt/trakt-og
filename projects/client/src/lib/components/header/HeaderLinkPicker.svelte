@@ -7,6 +7,7 @@
   saved.
 -->
 <script lang="ts">
+import { m } from '#lib/paraglide/messages.js';
 import CtaLink from '#lib/components/first-night/CtaLink.svelte';
 import Dialog from '#lib/components/dialog/Dialog.svelte';
 import DialogArtHeader from '#lib/components/dialog/DialogArtHeader.svelte';
@@ -29,13 +30,13 @@ interface Props {
 let { open = $bindable(), links, choices, onchange, name }: Props = $props();
 const uid = $props.id();
 
-const TITLE = 'Customize your header links';
+const TITLE = m.header_picker_title();
 const GROUPS = $derived<readonly (readonly [HeaderLinkGroup, string])[]>([
-  ['main', 'Main'],
-  ['shows', 'Shows'],
-  ['movies', 'Movies'],
-  ['my-calendars', 'My Calendars'],
-  ['all-calendars', 'All Calendars'],
+  ['main', m.header_picker_main()],
+  ['shows', m.header_link_shows()],
+  ['movies', m.header_link_movies()],
+  ['my-calendars', m.header_picker_my_calendars()],
+  ['all-calendars', m.header_picker_all_calendars()],
   ['profile', name],
 ]);
 
@@ -53,7 +54,7 @@ const toggle = (id: string) => onchange(ids.includes(id) ? ids.filter((other) =>
 
 <Dialog bind:open title={TITLE} size="xxxl" variant="art" lightDismiss>
   {#snippet header(id)}
-    {@const tags = [{ text: `${ids.length} of ${headerLinkPrefs.MAX} links` }]}
+    {@const tags = [{ text: m.header_picker_count({ count: ids.length, max: headerLinkPrefs.MAX }) }]}
     {#await art}
       <DialogArtHeader {id} title={TITLE} {tags} loading />
     {:then fanart}
@@ -82,12 +83,12 @@ const toggle = (id: string) => onchange(ids.includes(id) ? ids.filter((other) =>
   <footer class="footer">
     <span class="summary">
       {#if full}
-        {headerLinkPrefs.MAX} links is the most. Remove one to add another.
+        {m.header_picker_full({ max: headerLinkPrefs.MAX })}
       {:else}
-        Saved to this browser.<br />Links that don't fit fold into a More menu.
+        {m.header_picker_saved()}<br />{m.header_picker_fold()}
       {/if}
     </span>
-    <CtaLink onclick={() => (open = false)}>Done</CtaLink>
+    <CtaLink onclick={() => (open = false)}>{m.header_done()}</CtaLink>
   </footer>
 </Dialog>
 

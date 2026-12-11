@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { traktUrls } from '../../traktUrls.ts';
 
 export type ReviewLink = { readonly title: string; readonly href: string };
@@ -11,9 +12,9 @@ export function reviewLinks({ slug, now }: { slug: string; now: Date }): readonl
   const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
   return [
-    { title: 'Year in Review', href: traktUrls.yearInReview(slug, year) },
+    { title: m.header_year_in_review(), href: traktUrls.yearInReview(slug, year) },
     {
-      title: 'Month in Review',
+      title: m.header_month_in_review(),
       href: traktUrls.monthInReview(slug, lastMonth.getFullYear(), lastMonth.getMonth() + 1),
     },
   ];

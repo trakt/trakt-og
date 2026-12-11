@@ -8,6 +8,7 @@
   when the keyboard reaches it, so the bar looks the same the rest of the time.
 -->
 <script lang="ts">
+import { m } from '#lib/paraglide/messages.js';
 import { page } from '$app/state';
 import Icon from '#lib/icons/Icon.svelte';
 import trash from '#lib/icons/regular/trash-can.svg?raw';
@@ -40,7 +41,7 @@ interface Props {
   name?: string;
 }
 
-const { links, choices, editing, onchange, oncustomize, reveal = false, name = 'Your Pages' }: Props = $props();
+const { links, choices, editing, onchange, oncustomize, reveal = false, name = m.header_picker_your_pages() }: Props = $props();
 const id = $props.id();
 
 const current = $derived(currentHeaderLink(links, page.url.pathname));
@@ -173,21 +174,21 @@ async function remove(linkId: string) {
 
 {#if editing}
   <div class="editor" bind:this={editor}>
-  <ol class="chips" aria-label="Header links" bind:this={chips}>
+  <ol class="chips" aria-label={m.header_links_label()} bind:this={chips}>
     {#each links as link (link.id)}
       <li class={['chip', { current: link.id === current, dragging: dragging === link.id }]} data-link={link.id}>
-        <button type="button" class="grip" aria-label="Move {link.title}" aria-describedby="{id}-hint"
+        <button type="button" class="grip" aria-label={m.header_link_move({ title: link.title })} aria-describedby="{id}-hint"
           onpointerdown={(event) => drag(event, link.id)} onkeydown={(event) => nudge(event, link.id)}>
           <Icon svg={grip} />
         </button>
         {link.title}
-        <button type="button" class="remove" aria-label="Remove {link.title}" onclick={() => remove(link.id)}>
+        <button type="button" class="remove" aria-label={m.header_link_remove({ title: link.title })} onclick={() => remove(link.id)}>
           <Icon svg={trash} />
         </button>
       </li>
     {/each}
   </ol>
-  <button type="button" class="add" onclick={() => (picking = true)}><Icon svg={plus} /> Add Link</button>
+  <button type="button" class="add" onclick={() => (picking = true)}><Icon svg={plus} /> {m.header_add_link()}</button>
   {#if ghost}
     <div class="chip ghost" style:translate="{ghost.x}px {ghost.y}px" aria-hidden="true">
       <span class="grip"><Icon svg={grip} /></span>{ghost.title}<span class="remove"><Icon svg={trash} /></span>
@@ -195,11 +196,11 @@ async function remove(linkId: string) {
   {/if}
   </div>
   <HeaderLinkPicker bind:open={picking} {links} {choices} {onchange} {name} />
-  <p id="{id}-hint" class="visually-hidden">Arrow keys move it.</p>
+  <p id="{id}-hint" class="visually-hidden">{m.header_link_move_hint()}</p>
   <p class="visually-hidden" aria-live="polite">{announcement}</p>
 {:else}
   <div class={['row', { reveal }]}>
-  <nav class="links" aria-label="Main" bind:this={nav} {@attach refit}>
+  <nav class="links" aria-label={m.header_links_nav_label()} bind:this={nav} {@attach refit}>
     {#each links as link, index (link.id)}
       <a href={link.href} aria-current={link.id === current ? 'true' : undefined} class={{ folded: index >= fit }}
         >{link.title}</a>
@@ -207,7 +208,7 @@ async function remove(linkId: string) {
     {#if folded.length > 0}
       <div class="more">
         <HeaderMenu>
-          {#snippet trigger()}More <Icon svg={angleDown} />{/snippet}
+          {#snippet trigger()}{m.header_more()} <Icon svg={angleDown} />{/snippet}
           <ul>
             {#each folded as link (link.id)}
               <li><a href={link.href} aria-current={link.id === current ? 'page' : undefined}>{link.title}</a></li>
@@ -218,9 +219,9 @@ async function remove(linkId: string) {
     {/if}
   </nav>
   {#if oncustomize}
-    <Tooltip text="Customize" placement="right">
+    <Tooltip text={m.header_customize()} placement="right">
       {#snippet trigger(tooltip)}
-        <button type="button" class="customize" aria-label="Customize header" onclick={oncustomize} {...tooltip}
+        <button type="button" class="customize" aria-label={m.header_customize_header()} onclick={oncustomize} {...tooltip}
           ><Icon svg={pen} /></button>
       {/snippet}
     </Tooltip>

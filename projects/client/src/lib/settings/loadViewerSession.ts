@@ -11,6 +11,7 @@ import { edgeCache } from '../utils/edgeCache.ts';
 import { browserTimeZone } from './browserTimeZone.ts';
 import { keptSettingsFetch } from './keptSettingsFetch.ts';
 import { localSettings } from './localSettings.ts';
+import { oneClickPrefs } from './oneClickPrefs.ts';
 import { SETTINGS_REVISION_COOKIE } from './settingsRevisionCookie.ts';
 import { toDarkKnight } from './toDarkKnight.ts';
 import { toDatePreferences } from './toDatePreferences.ts';
@@ -28,7 +29,8 @@ type Params = {
 
 /**
  * Pages inherit settings and datePreferences from this layout; server loaders can read them through parent().
- * The header uses the same response, with the member's own links from the og-header cookie. The sign-in and sign-out steps draw no header, so they skip it. Any failure
+ * The header uses the same response, with the member's own links from the og-header cookie. `oneClick` is what the
+ * watched and list buttons do on one click, from the og-one-click cookie. The sign-in and sign-out steps draw no header, so they skip it. Any failure
  * renders logged-out; only the client renews the token. A rate-limited read (`rateLimited`) keeps the session, so the
  * header stays signed in without a user instead of offering Sign In.
  * An expired token still counts as a session: `tokenExpired` keeps the header signed in until the browser renews it.
@@ -58,6 +60,7 @@ export async function loadViewerSession({ fetch, locals, cookies, request, route
     rateLimited: false,
     user: null,
     headerLinks: null,
+    oneClick: oneClickPrefs.DEFAULTS,
     settings: null,
     datePreferences: toDatePreferences(null, browserZone),
     searchType,
@@ -90,6 +93,7 @@ export async function loadViewerSession({ fetch, locals, cookies, request, route
       rateLimited: false,
       user,
       headerLinks: headerLinkPrefs.read(cookies.get(headerLinkPrefs.COOKIE), user.slug),
+      oneClick: oneClickPrefs.read(cookies.get(oneClickPrefs.COOKIE), user.slug),
       settings,
       datePreferences: toDatePreferences(settings, browserZone),
       searchType,

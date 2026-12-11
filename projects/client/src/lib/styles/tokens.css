@@ -1344,6 +1344,7 @@
   --space-menu-row: var(--space-menu-row-block) var(--space-menu-row-inline);
   --size-menu-fade-hide: 34px; /* an eye menu row's Fade or Hide icon button, and its label in the Show All row */
   --space-menu-check: 18px; /* between a row's label and its check */
+  --size-menu-setting: 128px; /* a settings row's select or switch, so they line up */
   --font-size-menu: 14px;
   --font-size-menu-check: 13px;
   --font-size-menu-header: 11px;

@@ -1,5 +1,6 @@
 import type { detectCrawler } from './lib/crawl/detectCrawler.ts';
 import type { Theme } from './lib/settings/Theme.ts';
+import type { OneClick } from './lib/settings/OneClick.ts';
 import type { loadViewerLists } from './lib/users/loadViewerLists.ts';
 import type { WatchingNow } from './lib/users/WatchingNow.ts';
 
@@ -35,6 +36,8 @@ declare global {
        * header's dot doesn't ask again. Left out everywhere else.
        */
       viewerWatching?: WatchingNow | null;
+      /** What one click on the watched and list buttons does for the viewer, from the root layout. */
+      oneClick?: OneClick;
     }
     // interface PageState {}
   }

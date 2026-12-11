@@ -142,6 +142,23 @@ describe('root layout settings', () => {
     expect((await layout()).headerLinks).toBeNull();
   });
 
+  it("should read what one click does from the member's cookie, and ask without one", async () => {
+    const cookie = JSON.stringify({
+      og_tester: { watch: 'now', list: 'watchlist' },
+      someone_else: { watch: 'unknown' },
+    });
+    const data = await load({
+      fetch: globalThis.fetch,
+      locals: { token: 'fake-token', tokenExpired: false },
+      cookies: { get: (name: string) => (name === 'og-one-click' ? cookie : undefined) },
+      request: request(),
+      route: { id: '/' },
+      untrack,
+    } as Parameters<typeof load>[0]);
+    expect(data.oneClick).toEqual({ watch: 'now', list: 'watchlist' });
+    expect((await layout()).oneClick).toEqual({ watch: 'ask', list: 'ask' });
+  });
+
   it('should render defaults without fetching when logged out', async () => {
     expect(await layout(null)).toEqual({
       hasSession: false,
@@ -149,6 +166,7 @@ describe('root layout settings', () => {
       rateLimited: false,
       user: null,
       headerLinks: null,
+      oneClick: { watch: 'ask', list: 'ask' },
       settings: null,
       datePreferences: { order: 'mdy', hour24: false, timeZone: 'UTC', weekStartDay: 0 },
       searchType: '',

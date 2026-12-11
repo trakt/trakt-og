@@ -9,9 +9,13 @@
   label?: string;
   /** Brings its own panel (the watching card): no menu chrome, and the body is only there while it's open. */
   card?: boolean;
+  /** Keeps it open when the mouse leaves, for a view someone works in (the profile menu's settings). */
+  pinned?: boolean;
+  /** Runs as it closes. */
+  onclose?: () => void;
   }
 
-  const { trigger, children, label, card = false }: Props = $props();
+  const { trigger, children, label, card = false, pinned = false, onclose }: Props = $props();
   const id = $props.id();
   let menu = $state<HTMLElement>();
   let open = $state(false);
@@ -30,7 +34,7 @@
       menu?.togglePopover(true);
     };
     const leave = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
+      if (event.pointerType !== 'mouse' || pinned) return;
       closing = setTimeout(() => menu?.togglePopover(false), CLOSE_DELAY_MS);
     };
     root.addEventListener('pointerenter', enter);
@@ -54,7 +58,7 @@
   A header dropdown: a trigger button and a popover menu under it, in the shared dropdown's card look (rounded,
   bordered, rows that soften on hover). Like OG it opens on mouse hover. Click, tap, Enter and Space open it too
   (show, not toggle, so the click after a hover doesn't shut it), and Esc, a click outside or the mouse leaving
-  closes it (Popover API). The menu hangs from the trigger's end edge, or its start edge when there's no room
+  closes it (Popover API). `pinned` takes the mouse leaving out, so only Esc or a click outside closes it. The menu hangs from the trigger's end edge, or its start edge when there's no room
   (the profile menu), and the header styles the trigger's open look.
   Rows are ul > li > a (or button), each led by a fixed-width icon, with <hr> as the divider and a `.heading` paragraph
   over a section. A `card` holds one panel of its own instead of rows, there only while it's open. `aria-current` marks the page you're on in bold white on red, and a `.small` row scales down a glyph
@@ -80,7 +84,10 @@
     class={['menu', { card }]}
     popover="auto"
     style:position-anchor="--menu-{id}"
-    onbeforetoggle={(event) => (open = event.newState === 'open')}
+    onbeforetoggle={(event) => {
+      open = event.newState === 'open';
+      if (!open) onclose?.();
+    }}
   ><div class="rows">{#if body}{@render children()}{/if}</div></div>
 </div>
 

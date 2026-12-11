@@ -9,7 +9,6 @@ import { loadListEditor } from '#lib/components/lists/loadListEditor.ts';
 import { saveList } from '#lib/components/lists/saveList.ts';
 import { ListWriteError } from '#lib/components/lists/ListWriteError.ts';
 import type { ListDraft } from '#lib/components/lists/ListDraft.ts';
-import { listCatalog } from '#lib/components/lists/listCatalog.svelte.ts';
 import { toast } from '#lib/components/toast/toast.svelte.ts';
 import { overlay } from '#lib/overlay/overlay.ts';
 import { withListLabel } from '#lib/overlay/listMembership.ts';
@@ -82,7 +81,6 @@ async function save(draft: ListDraft) {
     const wasNew = savedId === undefined;
     savedId = result.list.ids.trakt;
     if (wasNew && loaded) loaded = { ...loaded, count: loaded.count + 1 };
-    listCatalog.update(page.data.user?.slug ?? '', loaded?.count ?? 0);
     if (result.collaboratorError) {
       fields = { collaborators: [result.collaboratorError] };
       toast.error(result.collaboratorError);

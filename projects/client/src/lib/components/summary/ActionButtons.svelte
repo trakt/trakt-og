@@ -20,7 +20,6 @@ import MediaWatch from '#lib/components/history/MediaWatch.svelte';
 import type { WatchTarget } from '#lib/components/history/WatchTarget.ts';
 import MediaList from '#lib/components/lists/MediaList.svelte';
 import type { ListTarget } from '#lib/components/lists/ListTarget.ts';
-import { QUICK_ADD } from '#lib/settings/quickAdd.ts';
 import SummaryAction from '#lib/components/summary/SummaryAction.svelte';
 import SummaryActionTile from '#lib/components/summary/SummaryActionTile.svelte';
 import SummaryWatching from '#lib/components/summary/SummaryWatching.svelte';
@@ -107,7 +106,7 @@ const buttons = $derived(
     {
       kind: 'list',
       icon: list,
-      label: QUICK_ADD ? 'Add to watchlist' : 'Add to list',
+      label: page.data.oneClick?.list === 'watchlist' ? 'Add to watchlist' : 'Add to list',
       color: 'var(--brand-secondary)',
       side: 'Pick a list',
     },

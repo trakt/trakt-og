@@ -1,4 +1,4 @@
-/** The featured list. The owner's chosen one isn't in the API, so it's always the watchlist. */
+/** The featured list: the owner's top public list, or their watchlist. */
 export type FeaturedListView = {
   readonly name: string;
   readonly href: string;
@@ -8,6 +8,6 @@ export type FeaturedListView = {
   readonly image?: string;
   /** Up to three posters for the fanned stack. */
   readonly posters: readonly string[];
-  /** The first titles on it, next up: "The Pitt", "Andor", "Slow Horses". */
+  /** The watchlist's first titles, next up: "The Pitt", "Andor", "Slow Horses". Empty for a list. */
   readonly next: readonly string[];
 };

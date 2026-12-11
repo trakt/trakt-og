@@ -1,6 +1,7 @@
 <!--
-  Featured List: the watchlist over its first item's fanart, a fanned poster stack over its name, then its item count
-  and what's next up in the band, cut with an ellipsis when the titles run long, each with a tooltip. Empty, a plain card with its name.
+  Featured List: the owner's top public list, or the watchlist, over its first item's fanart, a fanned poster stack
+  over its name, then its item count and, for the watchlist, what's next up in the band, cut with an ellipsis when the
+  titles run long, each with a tooltip. Empty, a plain card with its name.
 -->
 <script lang="ts">
 import Stat from '#lib/components/stats/Stat.svelte';

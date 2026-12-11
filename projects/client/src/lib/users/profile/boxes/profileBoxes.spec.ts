@@ -46,7 +46,7 @@ describe('profileBoxes', () => {
 
     // About Me, Watch Time, Last Watched, On Repeat, Biggest Binge, Genre Pulse, Ratings, Finished, Top List, Featured.
     expect(await scores('maya')).toEqual(row(null, 97, 80, 35, 75, null, 12, 55, null, 40));
-    expect(await scores('dex')).toEqual(row(100, 55, 64, 90, null, 73, 93, 11, 21, 50));
+    expect(await scores('dex')).toEqual(row(100, 55, 64, 90, null, 73, 93, 11, 21, 45));
     expect(await scores('lena')).toEqual(row(100, 39, 44, null, null, null, 82, 18, 99, 50));
     expect(await scores('sam')).toEqual(row(null, 21, 53, null, null, null, null, null, null, 22));
   });

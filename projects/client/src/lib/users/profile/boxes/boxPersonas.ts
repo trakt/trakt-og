@@ -211,8 +211,10 @@ const list = (
   name: string,
   [likes, items, comments, daysAgo]: [number, number, number, number],
   posters: readonly Movie[],
+  privacy: 'public' | 'private' | 'friends' | 'link' = 'public',
 ) => ({
   name,
+  privacy,
   ids: { slug: name.toLowerCase().replace(/\W+/g, '-') },
   likes,
   item_count: items,

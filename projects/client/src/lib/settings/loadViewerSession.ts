@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import { api } from '../api/api.ts';
 import { isApiRateLimited } from '../api/isApiRateLimited.ts';
 import { isAuthStepRoute } from '../auth/isAuthStepRoute.ts';
+import { type LocaleChoice, localeChoice } from '../i18n/localeChoice.ts';
 import { headerLinkPrefs } from '../components/header/headerLinkPrefs.ts';
 import { toHeaderUser } from '../components/header/toHeaderUser.ts';
 import { isPhoneUserAgent } from '../components/mobile-splash/isPhoneUserAgent.ts';
@@ -54,6 +55,8 @@ export async function loadViewerSession({ fetch, locals, cookies, request, route
   const platform = toMobilePlatform(userAgent);
   const phone = isPhoneUserAgent(userAgent);
   const browserZone = browserTimeZone.read(cookies.get(browserTimeZone.COOKIE));
+  // The language picked in the profile menu's settings, which shows it as picked.
+  const language: LocaleChoice = localeChoice.fromRequest(request);
   const loggedOut = {
     hasSession,
     tokenExpired,
@@ -61,6 +64,7 @@ export async function loadViewerSession({ fetch, locals, cookies, request, route
     user: null,
     headerLinks: null,
     oneClick: oneClickPrefs.DEFAULTS,
+    language,
     settings: null,
     datePreferences: toDatePreferences(null, browserZone),
     searchType,
@@ -94,6 +98,7 @@ export async function loadViewerSession({ fetch, locals, cookies, request, route
       user,
       headerLinks: headerLinkPrefs.read(cookies.get(headerLinkPrefs.COOKIE), user.slug),
       oneClick: oneClickPrefs.read(cookies.get(oneClickPrefs.COOKIE), user.slug),
+      language,
       settings,
       datePreferences: toDatePreferences(settings, browserZone),
       searchType,

@@ -30,6 +30,7 @@ import { saveSettings, type SaveSettingsResult } from '#lib/settings/saveSetting
 import { settingsRequest } from '#lib/settings/settingsRequest.ts';
 import type { OneClick } from '#lib/settings/OneClick.ts';
 import { oneClickPrefs } from '#lib/settings/oneClickPrefs.ts';
+import type { LocaleChoice } from '#lib/i18n/localeChoice.ts';
 import type { SettingsBody } from '#lib/settings/SettingsBody.ts';
 import { traktUrls } from '#lib/traktUrls.ts';
 import { canSeeLive } from '#lib/live/canSeeLive.ts';
@@ -52,6 +53,7 @@ import { reviewLinks } from './reviewLinks.ts';
 import { viewerFetch } from '../../auth/viewerFetch.ts';
 import { authStep } from '../../auth/authStep.svelte.ts';
 import { signInHref } from '../../auth/signInHref.ts';
+import { m } from '#lib/paraglide/messages.js';
 
   interface Props {
     user: HeaderUser | null;
@@ -70,6 +72,8 @@ import { signInHref } from '../../auth/signInHref.ts';
     oneClick?: OneClick;
     /** Keeps a new one-click choice. The demo route passes one that leaves the browser's cookie alone. */
     keepOneClick?: (prefs: OneClick) => Promise<void>;
+    /** The language picked in the settings, from the og-locale cookie, or Auto. */
+    language?: LocaleChoice;
     /** The member's own bar from the og-header cookie, in order. Null keeps the default links. */
   links?: readonly string[] | null;
   /** What the member is checked in to or scrobbling, for the dot left of Help. */
@@ -94,6 +98,7 @@ const browserSave = (body: SettingsBody) =>
     save = browserSave,
     oneClick = oneClickPrefs.DEFAULTS,
     keepOneClick,
+    language = 'auto',
   links: savedLinks = null,
   watching = null,
   promotion = null,
@@ -137,21 +142,21 @@ const browserSave = (body: SettingsBody) =>
   });
 
   const profileTabs = [
-    { title: 'History', icon: clockRotateLeft },
-    { title: 'Progress', icon: barsProgress },
-    { title: 'Library', icon: collection, large: true },
-    { title: 'Ratings', icon: heart },
-    { title: 'Lists', icon: list },
-    { title: 'Watchlist', icon: bookmark },
-    { title: 'Comments', icon: comments, small: true },
-    { title: 'Notes', icon: memo },
-  { title: 'Network', icon: userGroup, small: true },
+    { path: 'history', title: m.header_link_history(), icon: clockRotateLeft },
+    { path: 'progress', title: m.header_link_progress(), icon: barsProgress },
+    { path: 'library', title: m.header_link_library(), icon: collection, large: true },
+    { path: 'ratings', title: m.header_link_ratings(), icon: heart },
+    { path: 'lists', title: m.header_link_lists(), icon: list },
+    { path: 'watchlist', title: m.header_link_watchlist(), icon: bookmark },
+    { path: 'comments', title: m.header_link_comments(), icon: comments, small: true },
+    { path: 'notes', title: m.header_link_notes(), icon: memo },
+  { path: 'network', title: m.header_link_network(), icon: userGroup, small: true },
   ];
 const profileLinks = $derived(
   user
     ? [
-      { title: 'Profile', icon: circleUser, href: `/users/${user.slug}` },
-      ...profileTabs.map((tab) => ({ ...tab, href: `/users/${user.slug}/${tab.title.toLowerCase()}` })),
+      { title: m.header_link_profile(), icon: circleUser, href: `/users/${user.slug}` },
+      ...profileTabs.map((tab) => ({ ...tab, href: `/users/${user.slug}/${tab.path}` })),
     ]
     : []);
 
@@ -213,13 +218,13 @@ const profileLinks = $derived(
   {#if editing}
     <div class="user">
       <button type="button" class="reset" onclick={() => changeLinks(headerLinkPrefs.DEFAULTS)}
-      ><Icon svg={resetIcon} />Reset</button>
+      ><Icon svg={resetIcon} />{m.header_reset()}</button>
 
       <button
         type="button"
         class="done"
         onclick={() => editing = false}
-      ><Icon svg={check} />Done</button>
+      ><Icon svg={check} />{m.header_done()}</button>
     </div>
   {:else}
     {#snippet getVip()}
@@ -233,7 +238,7 @@ const profileLinks = $derived(
             <span>for only <strong>{lines.price}</strong></span>
           </span>
         {:else}
-          <Icon svg={rocket} /> Get VIP
+          <Icon svg={rocket} /> {m.header_get_vip()}
         {/if}
       </a>
     {/snippet}
@@ -245,10 +250,10 @@ const profileLinks = $derived(
       <GettingStarted slug={user.slug} named={user.named} joinedAt={user.joinedAt} />
         {#if !user.isVip}{@render getVip()}{/if}
         <div class={['profile', { vip: user.isVip }]}>
-          <HeaderMenu label="{user.firstName}'s menu" pinned={settings} onclose={() => (settings = false)}>
+          <HeaderMenu label={m.header_user_menu({ name: user.firstName })} pinned={settings} onclose={() => (settings = false)}>
           {#snippet trigger()}<img class="avatar" src={user.avatarUrl} alt="" width="36" height="36" />{/snippet}
             {#if settings}
-            <HeaderSettings {darkKnight} {save} {oneClick} keep={keepOneClick ?? browserKeep} onback={leaveSettings} />
+            <HeaderSettings {darkKnight} {save} {oneClick} {language} keep={keepOneClick ?? browserKeep} onback={leaveSettings} />
             {:else}
             <p class="heading">{user.displayName}</p>
             <ul>
@@ -262,28 +267,28 @@ const profileLinks = $derived(
               {/each}
             </ul>
             <hr />
-            <p class="heading">Stats</p>
+            <p class="heading">{m.header_stats()}</p>
             <ul>
               {#each reviews as link (link.href)}
                 <li><a href={link.href} target="_blank" rel="noopener"><Icon svg={link.icon} fixedWidth /> {link.title}</a></li>
               {/each}
             </ul>
             <hr />
-            <p class="heading">Trakt Account</p>
+            <p class="heading">{m.header_trakt_account()}</p>
             <ul>
               {#if user.isVip}
-              <li><a href={traktUrls.vipFor('profile-settings-manage')} target="_blank" rel="noopener"><Icon svg={rocket} fixedWidth /> Manage VIP</a></li>
+              <li><a href={traktUrls.vipFor('profile-settings-manage')} target="_blank" rel="noopener"><Icon svg={rocket} fixedWidth /> {m.header_manage_vip()}</a></li>
               {/if}
             <li>
               <button bind:this={settingsRow} type="button" class="open-settings" onclick={() => (settings = true)}>
-                <Icon svg={gear} fixedWidth /> Settings <Icon svg={angleRight} />
+                <Icon svg={gear} fixedWidth /> {m.header_settings()} <Icon svg={angleRight} />
               </button>
             </li>
             </ul>
             <hr />
             <ul>
               <li>
-              <a href="/signout" onclick={authStep.signOut}><Icon svg={arrowRightFromBracket} fixedWidth /> Sign Out</a>
+              <a href="/signout" onclick={authStep.signOut}><Icon svg={arrowRightFromBracket} fixedWidth /> {m.header_sign_out()}</a>
               </li>
             </ul>
             {/if}
@@ -292,7 +297,7 @@ const profileLinks = $derived(
       {:else if !renewing}
         {@render getVip()}
         <!-- One page signs in and signs up, so one button. -->
-      <a class="sign-in" href={signInHref(page.url)} onclick={authStep.signIn('navbar')}>Sign In</a>
+      <a class="sign-in" href={signInHref(page.url)} onclick={authStep.signIn('navbar')}>{m.header_sign_in()}</a>
       {/if}
     </div>
   {/if}
@@ -466,14 +471,15 @@ const profileLinks = $derived(
     }
   }
 
-  .profile :global(.trigger) {
+  /* The avatar, not the settings' dropdowns inside its menu. */
+  .profile :global(.header-menu > .trigger) {
     padding: 0;
     border-radius: 50%;
     text-shadow: none;
   }
 
   /* Open, the avatar gets a soft glass ring. */
-  .profile :global(.header-menu:has(.menu:popover-open) .trigger) {
+  .profile :global(.header-menu:has(> .menu:popover-open) > .trigger) {
     box-shadow: 0 0 0 var(--header-avatar-open-ring) var(--color-header-avatar-open-ring);
   }
 

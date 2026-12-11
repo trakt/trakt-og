@@ -13,26 +13,27 @@ import lifeRing from '#lib/icons/solid/life-ring.svg?raw';
 import lightbulb from '#lib/icons/solid/lightbulb.svg?raw';
 import spaceStationMoon from '#lib/icons/solid/space-station-moon.svg?raw';
 import { traktUrls } from '#lib/traktUrls.ts';
+import { m } from '#lib/paraglide/messages.js';
 import HeaderMenu from './HeaderMenu.svelte';
 
   const og = $derived([
-  { title: 'Report a bug', icon: bug, href: newBugUrl(page.url.href) },
-  { title: 'Suggest a feature', icon: lightbulb, href: ogRepoUrls.newFeature },
-  { title: 'Discussions', icon: comments, href: ogRepoUrls.discussions, small: true },
+  { title: m.header_report_bug(), icon: bug, href: newBugUrl(page.url.href) },
+  { title: m.header_suggest_feature(), icon: lightbulb, href: ogRepoUrls.newFeature },
+  { title: m.header_discussions(), icon: comments, href: ogRepoUrls.discussions, small: true },
   ]);
 
   const trakt = [
-  { title: 'Help center', icon: lifeRing, href: traktUrls.support },
-    { title: 'Email support', icon: envelope, href: traktUrls.help },
-  { title: 'Service status', icon: spaceStationMoon, href: traktUrls.status },
+  { title: m.header_help_center(), icon: lifeRing, href: traktUrls.support },
+    { title: m.header_email_support(), icon: envelope, href: traktUrls.help },
+  { title: m.header_service_status(), icon: spaceStationMoon, href: traktUrls.status },
   ];
 
 const community = [{ title: 'r/trakt', icon: redditAlien, href: traktUrls.reddit }];
 
   const sections = $derived([
     { heading: 'OG Redux', links: og },
-    { heading: 'Trakt Account', links: trakt },
-  { heading: 'Community', links: community },
+    { heading: m.header_trakt_account(), links: trakt },
+  { heading: m.header_community(), links: community },
   ]);
 </script>
 
@@ -46,7 +47,7 @@ const community = [{ title: 'r/trakt', icon: redditAlien, href: traktUrls.reddit
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
 <div class="help">
-  <HeaderMenu label="Help">
+  <HeaderMenu label={m.header_help()}>
     {#snippet trigger()}<Signpost />{/snippet}
     {#each sections as section (section.heading)}
       <p class="heading">{section.heading}</p>

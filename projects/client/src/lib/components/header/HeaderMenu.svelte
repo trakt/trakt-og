@@ -158,14 +158,15 @@
     }
   }
 
+  /* A Dropdown in a row (the settings' choices) keeps its own trigger and rows. */
   .menu:where(:not(.card)) :global {
-    & ul {
+    & ul:not(.dropdown *) {
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
-    & :is(a, button) {
+    & :is(a, button):not(.dropdown *) {
       display: flex;
       align-items: center;
       justify-content: start;

@@ -167,6 +167,7 @@ describe('root layout settings', () => {
       user: null,
       headerLinks: null,
       oneClick: { watch: 'ask', list: 'ask' },
+      language: 'auto',
       settings: null,
       datePreferences: { order: 'mdy', hour24: false, timeZone: 'UTC', weekStartDay: 0 },
       searchType: '',

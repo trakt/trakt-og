@@ -23,6 +23,7 @@ Run these from `projects/client/`:
 - `bun run lint` and `bun run format`: ESLint, and Biome formatting with lint fixes.
 - `bun run icon <family> <name>`: extract one OG icon into `src/lib/icons/`.
 - `bun run emoji`: rebuild the emoji shortname table.
+- `bun run i18n`: rebuild the generated translation code in `src/lib/paraglide/` (check, lint, dev and builds run it).
 - `GEO_DATA_PATH=<dir> bun run world-map`: rebuild the home page's world map data from the source files in `<dir>`.
 
 ## Hard rules
@@ -35,6 +36,8 @@ Run these from `projects/client/`:
   from a mock: ask for one, and a designer makes it when the work is delegated.
 - Follow `.agents/rules/design-system.md` and the matching rules in `.agents/rules/` before changing code.
 - Adding, changing or removing a shared component updates its demo at `/_design` in the same PR (`design-system.md`, Demos).
+- Text in a translated area (the header and footer today) goes through the message catalog, and a PR that adds or changes
+  it translates it into every locale in the same PR (`.agents/rules/i18n.md`).
 - Follow the accessibility and testing rules in `.agents/rules/a11y.md` and `.agents/rules/testing.md`.
 - Merging to main deploys og.trakt.tv through GitHub Actions, unless the repo variable `OG_DEPLOY` is `off`. A redeploy
   of main is "Run workflow" on CI from main, for humans only. Agents never run wrangler deploys.

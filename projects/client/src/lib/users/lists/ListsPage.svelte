@@ -50,6 +50,8 @@
   import { moveList } from '#lib/users/lists/moveList.ts';
   import { saveListOrder } from '#lib/users/lists/saveListOrder.ts';
   import { visibleLists } from './visibleLists.ts';
+  import { featuredListKey } from './featuredListKey.ts';
+  import star from '#lib/icons/solid/star.svg?raw';
   import { viewerFetch } from '../../auth/viewerFetch.ts';
   import SmartListDialog from '#lib/components/lists/SmartListDialog.svelte';
   import { deleteSmartList } from '#lib/lists/smart/deleteSmartList.ts';
@@ -96,6 +98,7 @@ const allLists = $derived(
     (personal || !data.isSelf || row.id === null || !left.get(row.id))
   ).map(withSmartEdit),
 );
+  const featured = $derived(personal ? featuredListKey(allLists) : undefined);
   const canReorder = $derived(data.isSelf && personal && Boolean(data.user) && data.listsComplete);
   const lists = $derived(reordering ? allLists : visibleLists(allLists, query, shuffled));
   // New loader data replaces the page-scoped optimistic order (never persisted or shared between SSR requests).
@@ -414,7 +417,7 @@ const withPosters = (row: UserListRow): UserListRow =>
     likeCount={list.likeCount}
   likeTarget={list.id === null ? undefined : { id: list.id, ownerSlug: list.kind === 'personal' ? list.owner.slug : undefined, viewer: data.user?.slug ?? null }}
     commentCount={list.commentCount}
-    pills={list.pills}
+    pills={list.key === featured ? [...list.pills, 'Featured'] : list.pills}
     shareLink={list.shareLink}
   collaborators={list.id === null ? [] : (collaborators.get(list.id) ?? []).filter(({ slug }) => !left.get(list.id ?? 0) || slug !== data.user?.slug)}
     description={list.description}
@@ -531,6 +534,10 @@ const withPosters = (row: UserListRow): UserListRow =>
       {/each}
       {#if builtIns.length > 0 && lists.length > 0}<hr class="rule" transition:slide={{ duration }} />{/if}
     {/if}
+    {#if reordering}
+      <p class="featured-note" transition:slide={{ duration }}><Icon svg={star} />Your top public list is the Featured
+        List on your profile. Drag another list above it to feature that one instead.</p>
+    {/if}
     <div class="rows" bind:this={rowsElement} {@attach reorder.attach} aria-busy={busy}>
       {#each reorder.items as list (list.key)}
         <div data-list-key={list.key} class:dragging={reorder.dragging === list.key} out:slide={{ duration }} animate:flip={{ duration }} {@attach nearViewport(nearRow(list))}>
@@ -577,6 +584,19 @@ const withPosters = (row: UserListRow): UserListRow =>
 
   .empty {
     padding-block-start: var(--gutter);
+  }
+
+  /* Reorder's reminder of what the top spot does, in the Featured tag's star. */
+  .featured-note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-stat);
+    margin: var(--list-card-spacing) 0 0;
+    color: var(--color-text-muted);
+
+    & :global(.icon) {
+      color: var(--color-list-chip-featured);
+    }
   }
 
   .owner-tools {

@@ -3257,6 +3257,7 @@
   --list-picker-scroll-height: 320px;
   --space-list-picker-link: 8px; /* either side of a row's open link */
   --space-list-picker-row: 4px 10px; /* a row's toggle, tighter than a menu's */
+  --list-picker-shimmer-row: 28px; /* a row while the lists load: the row's 4px around a 20px line */
   --space-list-picker-search: 10px 10px 0; /* around the filter field; the first group's header spaces it from the rows */
   --space-list-picker-footer: 10px; /* around New list */
   --list-picker-search-ring: 3px;

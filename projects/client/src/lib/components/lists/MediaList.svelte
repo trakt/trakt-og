@@ -9,6 +9,9 @@ import { toast } from '#lib/components/toast/toast.svelte.ts';
 import { longPress } from '#lib/utils/longPress.ts';
 import { syncPickerOverlay } from '#lib/components/lists/syncPickerOverlay.ts';
 import { loadPickerLists } from '#lib/components/lists/loadPickerLists.ts';
+import { pickerCatalog } from '#lib/components/lists/pickerCatalog.ts';
+import OptionRowShimmers from '#lib/components/loading/OptionRowShimmers.svelte';
+import Shimmer from '#lib/components/loading/Shimmer.svelte';
 import { type PickerSection, pickerSections } from '#lib/components/lists/pickerSections.ts';
 import { toggleListItem } from '#lib/components/lists/toggleListItem.ts';
 import { createList } from '#lib/components/lists/createList.ts';
@@ -127,31 +130,59 @@ function knownMembership() {
   };
 }
 
+const viewer = () => page.data.user?.slug ?? '';
+// Each pick or new list, so a refresh that started before it doesn't draw over it.
+let edits = 0;
+function show(catalog: readonly PickerList[], picked: { ids: ReadonlySet<number>; watchlisted?: boolean }) {
+  lists = catalog.map((list) => ({ ...list, selected: picked.ids.has(list.id) }));
+  watchlisted = picked.watchlisted ?? Boolean(viewerState.watchlisted);
+  sections = pickerSections(lists, watchlisted);
+  loaded = true;
+}
+// The kept lists draw at once when the overlay knows this item's lists; the fresh read then draws over them.
 async function load() {
-  const result = await loadPickerLists({ fetch: authFetch(), target, known: knownMembership() });
+  const known = knownMembership();
+  const kept = pickerCatalog.peek(viewer());
+  if (kept && known) show(kept, known);
+  const before = edits;
+  const result = await loadPickerLists({
+    fetch: authFetch(),
+    target,
+    known,
+    catalog: pickerCatalog.load(viewer(), authFetch()),
+  });
+  if (edits !== before) return;
   lists = result.lists;
   watchlisted = result.watchlisted ?? Boolean(viewerState.watchlisted);
   sections = pickerSections(lists, watchlisted);
   loaded = true;
   syncPickerOverlay({ overlay, target, lists, watchlisted });
 }
+function prefetch() {
+  if (page.data.user && !pickerCatalog.peek(viewer())) void pickerCatalog.load(viewer(), authFetch()).catch(() => {});
+}
 async function open(force = false) {
   if (busy) return;
   if (!(await requireSignIn())) return;
-  busy = true;
-  try {
-    // A quick add needs no lists: the overlay already knows whether it's on the watchlist.
-    if (!force && watchlistMode && !selected) {
+  // A quick add needs no lists: the overlay already knows whether it's on the watchlist.
+  if (!force && watchlistMode && !selected) {
+    busy = true;
+    try {
       if (!loaded) watchlisted = Boolean(viewerState.watchlisted);
       await toggleWatchlist();
-      return;
+    } finally {
+      busy = false;
     }
+    return;
+  }
+  // Open first: rows shimmer until there's something to draw.
+  if (!popover?.matches(':popover-open')) popover?.showPopover();
+  try {
     await load();
-    popover?.togglePopover();
   } catch {
+    if (loaded) return;
+    popover?.hidePopover();
     toast.error("Doh! We couldn't load your lists. Please try again.");
-  } finally {
-    busy = false;
   }
 }
 async function toggleWatchlist() {
@@ -164,6 +195,7 @@ async function toggleWatchlist() {
 async function toggleRow(list?: PickerList) {
   if (busy) return;
   busy = true;
+  edits += 1;
   pendingRow = list?.id ?? 0;
   try {
     if (!list) {
@@ -182,8 +214,10 @@ async function toggleRow(list?: PickerList) {
       request,
       notify: toast,
     });
-    if (ok) changed = true;
-    else lists = lists.map((row) => row.id === list.id ? list : row);
+    if (ok) {
+      changed = true;
+      pickerCatalog.remember(viewer(), lists);
+    } else lists = lists.map((row) => row.id === list.id ? list : row);
   } finally {
     busy = false;
     pendingRow = null;
@@ -265,6 +299,7 @@ async function save(draft: Parameters<typeof createList>[0]['draft'] & { collabo
       selected: false,
     };
     changed = true;
+    edits += 1;
     lists = [row, ...lists];
     const added = await toggleListItem({
       target,
@@ -279,6 +314,7 @@ async function save(draft: Parameters<typeof createList>[0]['draft'] & { collabo
       lists = lists.map((list) => list.id === row.id ? { ...list, selected: true, count: list.count + 1 } : list);
     }
     sections = pickerSections(lists, watchlisted);
+    pickerCatalog.remember(viewer(), lists);
     const collaborations = await Promise.all(
       collaborators.map((slug) =>
         request(`/lists/${row.id}/collaborators/${encodeURIComponent(slug)}`, {}).then((response) => response.ok).catch(
@@ -311,6 +347,7 @@ async function save(draft: Parameters<typeof createList>[0]['draft'] & { collabo
       clippedTooltip={selected && !expanded ? namesTip : undefined} tooltipPlacement="left"
       aria-haspopup="dialog"
       aria-expanded={expanded} aria-controls="list-{id}" aria-keyshortcuts="ArrowDown" disabled={busy}
+      onpointerenter={prefetch} onfocus={prefetch}
       onpointerdown={press.down} onpointerup={press.release} onpointerleave={press.release}
       onpointercancel={press.release} oncontextmenu={(event) => event.preventDefault()} onkeydown={pickerKey} onclick={press.click}>
       {#snippet tiles()}
@@ -324,7 +361,8 @@ async function save(draft: Parameters<typeof createList>[0]['draft'] & { collabo
       {#snippet trigger(tooltip)}
         <button bind:this={triggerButton} type="button" class="trigger" aria-label={selected ? 'Manage lists' : label}
           aria-haspopup="dialog" aria-expanded={expanded} aria-controls="list-{id}" aria-busy={busy} disabled={busy}
-          aria-keyshortcuts="ArrowDown" onpointerdown={press.down} onpointerup={press.release}
+          aria-keyshortcuts="ArrowDown" onpointerenter={prefetch} onfocus={prefetch} onpointerdown={press.down}
+          onpointerup={press.release}
           onpointerleave={press.release} onpointercancel={press.release}
           oncontextmenu={(event) => event.preventDefault()} onkeydown={pickerKey} onclick={press.click} {...tooltip}>
           <Icon svg={listIcon} fixedWidth />
@@ -341,7 +379,8 @@ async function save(draft: Parameters<typeof createList>[0]['draft'] & { collabo
   <header class="head">
     <div class="title">
       <h3>Add to lists</h3>
-      <p>On <b>{count + Number(watchlisted)}</b> of {lists.length + 1}</p>
+      {#if loaded}<p>On <b>{count + Number(watchlisted)}</b> of {lists.length + 1}</p>{:else}<p><Shimmer
+          inline="var(--option-shimmer-short)" block="var(--font-size-small)" /></p>{/if}
     </div>
     <button type="button" class="tool" aria-label="Filter lists" aria-pressed={searching} onclick={searchToggle}><Icon
         svg={search} /></button>
@@ -356,6 +395,14 @@ async function save(draft: Parameters<typeof createList>[0]['draft'] & { collabo
     </div>
   </div>
   <div class="scroll" onscroll={() => placeCount(countRow)}>
+    {#if !loaded}
+      <h4><Shimmer inline="var(--option-shimmer-short)" block="var(--font-size-menu-header)" /></h4>
+      <ul aria-busy="true" aria-label="Loading lists">
+        <OptionRowShimmers rows={4} text="var(--font-size-menu)" height="var(--list-picker-shimmer-row)"
+          inset="var(--space-list-picker-row)" gap="var(--space-prompt-row-icon)"
+          before={[{ inline: 'var(--font-size-prompt-row-icon)', block: 'var(--font-size-prompt-row-icon)' }]} />
+      </ul>
+    {:else}
     {#each shown as section (section.key)}
       <h4 id="list-{id}-{section.key}">{section.title}</h4>
       <ul aria-labelledby="list-{id}-{section.key}">
@@ -371,6 +418,7 @@ async function save(draft: Parameters<typeof createList>[0]['draft'] & { collabo
     {:else}
       <div class="empty"><EmptyNote>No lists match “{terms.trim()}”.</EmptyNote></div>
     {/each}
+    {/if}
   </div>
   {#if countTip}<div class="count-tip" aria-hidden="true" style:top="{countTip.top}px"><TooltipBox side="left">{countTip.text}</TooltipBox></div>{/if}
   <footer><LinkButton onclick={openNew} variant="outline"><Icon svg={add} />New list</LinkButton></footer>

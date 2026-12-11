@@ -2,6 +2,7 @@ import { z } from 'zod/v4';
 import { isApiUnavailable } from '../../api/isApiUnavailable.ts';
 import { rawApiFetch } from '../../api/rawApiFetch.ts';
 import type { ListTarget } from './ListTarget.ts';
+import type { PickerList } from './PickerList.ts';
 import { loadListCatalog } from './loadListCatalog.ts';
 
 // Built-in rows (watchlist, favorites) can come without a list id.
@@ -53,12 +54,15 @@ export async function loadPickerLists({
   fetch,
   target,
   known,
+  catalog = loadListCatalog(fetch),
 }: {
   fetch: typeof globalThis.fetch;
   target: ListTarget;
   known?: KnownMembership;
+  /** The viewer's lists, when a read is already under way. */
+  catalog?: Promise<readonly PickerList[]>;
 }) {
-  const [lists, selected] = await Promise.all([loadListCatalog(fetch), known ?? membership(fetch, target)]);
+  const [lists, selected] = await Promise.all([catalog, known ?? membership(fetch, target)]);
   return {
     lists: lists.map((list) => ({ ...list, selected: selected.ids.has(list.id) })),
     watchlisted: selected.watchlisted,

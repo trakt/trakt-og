@@ -20,7 +20,7 @@ export default ts.config(
     },
   },
   {
-    ignores: ['.svelte-kit/', '.wrangler/', 'node_modules/'],
+    ignores: ['.svelte-kit/', '.wrangler/', 'node_modules/', 'src/lib/paraglide/'],
   },
   {
     rules: {

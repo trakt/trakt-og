@@ -15,6 +15,7 @@ import youtube from '#lib/icons/brands/youtube.svg?raw';
 import spaceStationMoon from '#lib/icons/solid/space-station-moon.svg?raw';
 import { resolve } from '$app/paths';
 import { traktUrls } from '#lib/traktUrls.ts';
+import { m } from '#lib/paraglide/messages.js';
 
   const { track: trackVipUpsell } = useTrack(AnalyticsEvent.VipUpsell);
   const { track: trackLink } = useTrack(AnalyticsEvent.Link);
@@ -30,22 +31,22 @@ import { traktUrls } from '#lib/traktUrls.ts';
       onclick: () => trackVipUpsell({ source: 'footer' }),
     impression: trackUpsellImpression('footer'),
     },
-    { title: 'Developer API', href: traktUrls.developer },
-    { title: 'Terms', href: traktUrls.terms },
-    { title: 'Privacy', href: traktUrls.privacy },
-  { title: 'Branding', href: traktUrls.branding },
+    { title: m.footer_developer_api(), href: traktUrls.developer },
+    { title: m.footer_terms(), href: traktUrls.terms },
+    { title: m.footer_privacy(), href: traktUrls.privacy },
+  { title: m.footer_branding(), href: traktUrls.branding },
   ];
 
   const social = [
     {
-      title: 'Trakt for iOS',
+      title: m.footer_ios_app(),
       href: traktUrls.appStore,
       icon: apple,
       target: 'ios-app'
     },
 
     {
-      title: 'Trakt for Android',
+      title: m.footer_android_app(),
       href: traktUrls.googlePlay,
       icon: googlePlay,
       color: 'var(--color-site-google-play)',
@@ -57,7 +58,7 @@ import { traktUrls } from '#lib/traktUrls.ts';
   { title: 'Mastodon', href: traktUrls.mastodon, icon: mastodon, color: 'var(--color-site-mastodon)', rel: 'me noopener' },
   { title: 'Twitter', href: traktUrls.twitter, icon: twitter, color: 'var(--color-site-twitter)' },
   { title: 'GitHub', href: traktUrls.github, icon: github, target: 'github-web' },
-  { title: 'Status', href: traktUrls.status, icon: spaceStationMoon, color: 'var(--color-site-status)', target: 'status' },
+  { title: m.footer_status(), href: traktUrls.status, icon: spaceStationMoon, color: 'var(--color-site-status)', target: 'status' },
   ];
 </script>
 
@@ -72,10 +73,10 @@ import { traktUrls } from '#lib/traktUrls.ts';
 
 <footer>
   <div class="links">
-    <nav aria-label="Footer">
+    <nav aria-label={m.footer_label()}>
       <ul>
-        <li><a href={resolve('about')}>About</a></li>
-        <li><a href={resolve('help')}>Help</a></li>
+        <li><a href={resolve('about')}>{m.footer_about()}</a></li>
+        <li><a href={resolve('help')}>{m.footer_help()}</a></li>
         {#each pages as link (link.title)}
           <li><a href={link.href} target="_blank" rel="noopener" onclick={link.onclick} {@attach link.impression}>{link.title}</a></li>
         {/each}
@@ -103,9 +104,9 @@ import { traktUrls } from '#lib/traktUrls.ts';
     ><TraktMark ink="currentColor" /></svg>
 
     <span>
-      © 2010-{new Date().getFullYear()} trakt, inc. All rights reserved.
+      {m.footer_copyright({ year: new Date().getFullYear() })}
       <br />
-      Hand crafted around the world.
+      {m.footer_hand_crafted()}
     </span>
   </p>
 </footer>

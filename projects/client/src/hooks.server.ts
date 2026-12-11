@@ -14,6 +14,7 @@ import { detectCrawler } from './lib/crawl/detectCrawler.ts';
 import { ENDPOINT_ROUTES } from './lib/crawl/endpointRoutes.ts';
 import { verifiedBotCategory } from './lib/crawl/verifiedBotCategory.ts';
 import { withCrawlHeaders } from './lib/crawl/withCrawlHeaders.ts';
+import { withLocale } from './lib/i18n/withLocale.ts';
 import { liveSocketPath } from './lib/live/liveSocketPath.ts';
 import { edgeCache } from './lib/utils/edgeCache.ts';
 
@@ -27,6 +28,7 @@ import { edgeCache } from './lib/utils/edgeCache.ts';
  * people pass over without opening, each one a Worker request and its API reads. A guest's links never preload, since a
  * click sends them to sign in (`isGuestGated`). Their page's code, which costs no API calls, loads as they scroll into view
  * (`app.html`).
+ * The page renders in the browser's language (`withLocale`), which `<html lang>` names for the browser's own renders.
  * `locals.crawler` says whether a search engine or link-preview bot asked, and `withCrawlHeaders` sets the page's
  * cache and robots headers from it and the session. A bot that isn't a verified search engine gets a page's head alone
  * (`previewHead`), from one or two API reads; endpoints still answer it as usual, so preview art loads.
@@ -49,9 +51,17 @@ export const handle: Handle = async ({ event, resolve }) => {
   const hasSession = token !== null || tokenExpired;
   const response = isHeadOnly(event)
     ? await headOnly(event)
-    : await resolve(event, {
-        transformPageChunk: ({ html }) =>
-          html.replace('%og.theme%', event.locals.theme ?? 'dark').replace('%og.preload%', preloadData(hasSession)),
+    : await withLocale({
+        request: event.request,
+        bot: event.locals.crawler.bot,
+        render: (locale) =>
+          resolve(event, {
+            transformPageChunk: ({ html }) =>
+              html
+                .replace('%og.lang%', locale)
+                .replace('%og.theme%', event.locals.theme ?? 'dark')
+                .replace('%og.preload%', preloadData(hasSession)),
+          }),
       });
   return withCrawlHeaders({
     response,

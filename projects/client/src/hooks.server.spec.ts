@@ -5,6 +5,7 @@ import { isHttpError } from '@sveltejs/kit';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { handle, handleFetch } from './hooks.server.ts';
 import { isApiRateLimited } from './lib/api/isApiRateLimited.ts';
+import { m } from './lib/paraglide/messages.js';
 import { load } from './routes/+layout.server.ts';
 import { waited } from './test/cloudflareWorkers.ts';
 
@@ -97,6 +98,34 @@ describe('hooks: theme', () => {
     expect(await render(undefined)).toBe('<html lang="en" data-theme="dark">');
     server.use(http.get('https://api.trakt.tv/users/settings', () => new HttpResponse(null, { status: 401 })));
     expect(await render('stale-token')).toBe('<html lang="en" data-theme="dark">');
+  });
+});
+
+describe('hooks: language', () => {
+  const visitIn = async ({ language, category }: { language: string; category?: string }) => {
+    const request = new Request('https://og.trakt.tv/shows/trending', { headers: { 'accept-language': language } });
+    if (category) Object.defineProperty(request, 'cf', { value: { verifiedBotCategory: category } });
+    const resolve: Handle['resolve'] = async (_, options) => {
+      const html = await options?.transformPageChunk?.({ html: APP_HTML, done: true });
+      return new Response(`${html}${m.footer_about()}`);
+    };
+    const html = await (await handle({ event: { ...pageEvent(undefined), request }, resolve })).text();
+    return { lang: /<html lang="([^"]+)"/.exec(html)?.at(1), about: html.split('</html>').at(-1)?.trim() };
+  };
+
+  it("should render in the browser's language", async () => {
+    expect(await visitIn({ language: 'de-AT,de;q=0.9,en;q=0.8' })).toEqual({ lang: 'de-DE', about: 'Über uns' });
+  });
+
+  it("should render English when og doesn't have the browser's language", async () => {
+    expect(await visitIn({ language: 'ko-KR' })).toEqual({ lang: 'en', about: 'About' });
+  });
+
+  it('should render English for a search engine, whatever it asks for', async () => {
+    expect(await visitIn({ language: 'de-DE', category: 'Search Engine Crawler' })).toEqual({
+      lang: 'en',
+      about: 'About',
+    });
   });
 });
 

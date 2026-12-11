@@ -3,7 +3,7 @@ import '#lib/styles/fonts.css';
 import '#lib/styles/tokens.css';
 import '#lib/styles/base.css';
 import figtreeLatin from '#lib/assets/fonts/figtree-latin.woff2';
-import { beforeNavigate, goto, invalidateAll } from '$app/navigation';
+import { beforeNavigate, goto, invalidateAll, replaceState } from '$app/navigation';
 import Analytics from '#lib/analytics/Analytics.svelte';
 import { navigating, page } from '$app/state';
 import { isStandardApi } from '#lib/api/isStandardApi.ts';
@@ -37,6 +37,7 @@ import { pollWatching } from '#lib/dashboard/pollWatching.ts';
 import { fetchViewerWatching } from '#lib/users/fetchViewerWatching.ts';
 import { viewerWatching } from '#lib/users/viewerWatching.svelte.ts';
 import { browserTimeZone } from '#lib/settings/browserTimeZone.ts';
+import { localeChoice } from '#lib/i18n/localeChoice.ts';
 import { toDarkKnight } from '#lib/settings/toDarkKnight.ts';
 import { toTheme } from '#lib/settings/toTheme.ts';
 import { onMount, untrack } from 'svelte';
@@ -103,6 +104,15 @@ $effect(() => {
 
 onMount(startBrokenImages);
 
+// A language pick comes back with `?og-locale=` for the server (`/api/locale`), which the address bar doesn't need.
+onMount(() => {
+  if (!page.url.searchParams.has(localeChoice.PARAM)) return;
+  const url = new URL(page.url.href);
+  url.searchParams.delete(localeChoice.PARAM);
+  // eslint-disable-next-line svelte/no-navigation-without-resolve -- the page's own URL, less one query parameter
+  replaceState(url, page.state);
+});
+
 // A guest sees the page a link brought them to; clicking on to another signs them in first, then opens it
 // (`isGuestGated`).
 beforeNavigate((navigation) => {
@@ -148,7 +158,7 @@ onMount(() => {
     {#if !errored}
       <a class="skip" href="#content">Skip to content</a>
       <Header user={data.user} renewing={data.tokenExpired || data.rateLimited} searchType={data.searchType} {darkKnight}
-        oneClick={data.oneClick} links={data.headerLinks} watching={viewerWatching.latest(page.data.viewerWatching ?? null)}
+        oneClick={data.oneClick} language={data.language} links={data.headerLinks} watching={viewerWatching.latest(page.data.viewerWatching ?? null)}
         promotion={offered ? promotion.current : null} />
     {/if}
     <main id="content" tabindex="-1" aria-busy={leaving || undefined}>

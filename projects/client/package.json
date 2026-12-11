@@ -12,7 +12,7 @@
     "test": "vitest run",
     "lint": "bun run i18n && eslint .",
     "format": "biome format --write . && bun run lint --fix",
-    "i18n": "paraglide-js compile --project ./i18n/project.inlang --outdir ./src/lib/paraglide --strategy custom-document custom-acceptLanguage baseLocale --silent",
+    "i18n": "paraglide-js compile --project ./i18n/project.inlang --outdir ./src/lib/paraglide --strategy custom-document custom-choice custom-acceptLanguage baseLocale --silent",
     "icon": "bun scripts/icon.ts",
     "setup": "bun scripts/setup.ts",
     "emoji": "bun scripts/emoji.ts",

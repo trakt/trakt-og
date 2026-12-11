@@ -42,12 +42,13 @@ export default defineConfig(({ mode }) => ({
     include: ['@trakt/api'],
   },
   plugins: [
-    // The server picks the browser's language (Accept-Language) and writes it to `<html lang>`, which the browser reads
-    // back (`custom-document`, hooks.client.ts), so both render the same strings. Bots render English (`withLocale`).
+    // The server picks the language from the settings' cookie (`custom-choice`), else the browser's (Accept-Language),
+    // and writes it to `<html lang>`, which the browser reads back (`custom-document`, hooks.client.ts), so both render
+    // the same strings. Bots render English (`withLocale`).
     paraglideVitePlugin({
       project: './i18n/project.inlang',
       outdir: './src/lib/paraglide',
-      strategy: ['custom-document', 'custom-acceptLanguage', 'baseLocale'],
+      strategy: ['custom-document', 'custom-choice', 'custom-acceptLanguage', 'baseLocale'],
     }),
     {
       name: 'zod-openapi-shim',

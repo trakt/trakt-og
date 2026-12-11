@@ -1,11 +1,14 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { LocaleChoice } from '#lib/i18n/localeChoice.ts';
 import type { DarkKnight } from '#lib/settings/DarkKnight.ts';
 import type { OneClick } from '#lib/settings/OneClick.ts';
 import type { SettingsBody } from '#lib/settings/SettingsBody.ts';
 import HeaderSettings from './HeaderSettings.svelte';
 
 vi.mock('$app/navigation', () => ({ invalidateAll: vi.fn(() => Promise.resolve()) }));
+// happy-dom has no Popover API; picking a row closes the dropdown's menu.
+HTMLElement.prototype.hidePopover ??= () => {};
 
 const mounted: Record<string, unknown>[] = [];
 
@@ -17,29 +20,39 @@ afterEach(() => {
 function render({
   oneClick = { watch: 'ask', list: 'ask' },
   darkKnight = 'auto',
+  language = 'auto',
 }: {
   oneClick?: OneClick;
   darkKnight?: DarkKnight;
+  language?: LocaleChoice;
 } = {}) {
   const keep = vi.fn((_prefs: OneClick) => Promise.resolve());
   const save = vi.fn((_body: SettingsBody) => Promise.resolve({ saved: true, errors: [] }));
   const onback = vi.fn();
-  mounted.push(mount(HeaderSettings, { target: document.body, props: { darkKnight, save, oneClick, keep, onback } }));
+  mounted.push(
+    mount(HeaderSettings, { target: document.body, props: { darkKnight, save, oneClick, language, keep, onback } }),
+  );
   flushSync();
   return { keep, save, onback };
 }
 
-const select = (label: string) => {
-  const id = [...document.querySelectorAll('label')].find((row) => row.textContent?.trim() === label)?.htmlFor;
-  return document.getElementById(id ?? '') as HTMLSelectElement | null;
-};
+const row = (label: string) =>
+  [...document.querySelectorAll('.setting')].find(
+    (setting) => setting.firstElementChild?.textContent?.trim() === label,
+  );
+const rowOptions = (label: string) => [...(row(label)?.querySelectorAll<HTMLButtonElement>('li button') ?? [])];
+const picked = (label: string) =>
+  rowOptions(label)
+    .find((option) => option.getAttribute('aria-current') === 'true')
+    ?.textContent?.replace(/\s+/g, ' ')
+    .trim();
 const theme = (value: DarkKnight) =>
   document.querySelector<HTMLInputElement>(`[role="radiogroup"] input[value="${value}"]`);
 
-function pick(target: HTMLSelectElement | null, value: string) {
-  if (!target) return;
-  target.value = value;
-  target.dispatchEvent(new Event('change', { bubbles: true }));
+function pick(label: string, option: string) {
+  rowOptions(label)
+    .find((button) => button.textContent?.replace(/\s+/g, ' ').trim() === option)
+    ?.click();
   flushSync();
 }
 
@@ -47,14 +60,22 @@ describe('component: HeaderSettings', () => {
   it('should show what each button does now', () => {
     render({ oneClick: { watch: 'released', list: 'watchlist' } });
 
-    expect(select('Watched')?.value).toBe('released');
-    expect(select('Lists')?.value).toBe('watchlist');
+    expect(picked('Watched')).toBe('Release date');
+    expect(picked('Lists')).toBe('Watchlist');
+  });
+
+  it('should name the picked choice on its dropdown, with the setting for screen readers', () => {
+    render({ oneClick: { watch: 'released', list: 'ask' } });
+
+    expect(row('Watched')?.querySelector('.trigger')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Watched: Release date',
+    );
   });
 
   it("should keep a new choice for one button and the other button's as it was", () => {
     const { keep } = render({ oneClick: { watch: 'ask', list: 'watchlist' } });
 
-    pick(select('Watched'), 'now');
+    pick('Watched', 'Just finished');
 
     expect(keep).toHaveBeenCalledWith({ watch: 'now', list: 'watchlist' });
   });
@@ -62,8 +83,8 @@ describe('component: HeaderSettings', () => {
   it('should keep both choices made one after the other', () => {
     const { keep } = render();
 
-    pick(select('Watched'), 'unknown');
-    pick(select('Lists'), 'watchlist');
+    pick('Watched', 'Unknown date');
+    pick('Lists', 'Watchlist');
 
     expect(keep).toHaveBeenLastCalledWith({ watch: 'unknown', list: 'watchlist' });
   });
@@ -83,6 +104,21 @@ describe('component: HeaderSettings', () => {
       flushSync();
 
       expect(save).toHaveBeenCalledWith({ browsing: { dark_knight: 'auto' } });
+    });
+  });
+
+  describe('for the language', () => {
+    it("should follow the browser's until one is picked", () => {
+      render();
+
+      expect(picked('Language')).toBe('Auto');
+      expect(rowOptions('Language')[0]?.textContent?.trim()).toBe('Auto');
+    });
+
+    it('should show the picked one with its flag, named in its own language', () => {
+      render({ language: 'ja-JP' });
+
+      expect(picked('Language')).toBe('🇯🇵 日本語');
     });
   });
 

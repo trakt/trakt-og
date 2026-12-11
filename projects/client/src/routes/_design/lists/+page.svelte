@@ -203,10 +203,10 @@ const following = [{ slug: 'teodoro_2', name: 'Elsy Murphy (@teodoro_2)' }];
 </Specimen>
 
 <Specimen title="List tags"
-  note="How the viewer knows the owner (Friend, Following), then the list's status, tinted in its color: on a list row across from its name, and on a list page beside its title. Link and Me explain themselves in a tooltip. Last, the owner's tag on someone else's pinned list, their avatar in the icon's place.">
+  note="How the viewer knows the owner (Friend, Following), then the list's status, tinted in its color: on a list row across from its name, and on a list page beside its title. Link, Featured and Me explain themselves in a tooltip. Featured marks the owner's top public list on their Lists page: the one their profile's Featured List box shows. Last, the owner's tag on someone else's pinned list, their avatar in the icon's place.">
   <div class="buttons">
     <ListTag relation="friend" /><ListTag relation="following" />
-    {#each ['Private', 'Following', 'Official List', 'Smart', 'Link', 'Me'] as tag (tag)}<ListTag {tag} />{/each}
+    {#each ['Private', 'Following', 'Official List', 'Smart', 'Link', 'Featured', 'Me'] as tag (tag)}<ListTag {tag} />{/each}
     <ListOwnerTag username="sean" avatar={PLACEHOLDER_AVATAR} />
   </div>
 </Specimen>

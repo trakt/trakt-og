@@ -46,6 +46,10 @@
     };
   };
 
+  export function close() {
+    menu?.hidePopover();
+  }
+
   // Client-side navigation keeps the page, so close the menu once a link in it has done its job.
   afterNavigate(({ shallow, type }) => {
     if (shallow && type === 'goto') return;
@@ -158,14 +162,15 @@
     }
   }
 
+  /* A Dropdown in a row (the settings' choices) keeps its own trigger and rows. */
   .menu:where(:not(.card)) :global {
-    & ul {
+    & ul:not(.dropdown *) {
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
-    & :is(a, button) {
+    & :is(a, button):not(.dropdown *) {
       display: flex;
       align-items: center;
       justify-content: start;

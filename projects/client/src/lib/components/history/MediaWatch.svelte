@@ -25,7 +25,6 @@ import { watchAction } from '#lib/components/history/watchAction.ts';
 import type { HistoryPlay } from '#lib/components/history/HistoryPlay.ts';
 import type { WatchTarget } from '#lib/components/history/WatchTarget.ts';
 import { quickIconFill } from '#lib/components/media/quickIconFill.ts';
-import { QUICK_ADD } from '#lib/settings/quickAdd.ts';
 import PlaysTip from '#lib/components/media/PlaysTip.svelte';
 import { playsHistoryHref } from '#lib/components/media/playsHistoryHref.ts';
 import ProgressTip from '#lib/components/media/ProgressTip.svelte';
@@ -36,6 +35,8 @@ import { countLabel } from '#lib/utils/countLabel.ts';
 import { formatDate } from '#lib/utils/formatDate.ts';
 import { formatRuntime } from '#lib/utils/formatRuntime.ts';
 import { viewerFetch } from '../../auth/viewerFetch.ts';
+import TipLines from '#lib/components/tooltip/TipLines.svelte';
+import { ONE_CLICK_WATCH } from '#lib/settings/oneClickOptions.ts';
 
 interface Props {
   target: WatchTarget;
@@ -84,7 +85,12 @@ const ticks = $derived(
     (_, index) => target.episodeIds?.length === target.airedEpisodes ? target.episodeIds?.at(index) : undefined,
   ),
 );
-const defaultAt = $derived(QUICK_ADD ? page.data.settings?.browsing?.watch_popup_action : undefined);
+const defaultAt = $derived(page.data.oneClick?.watch);
+// The date one click adds with, when the member picked one and a click adds rather than asks or removes.
+const oneClickDate = $derived.by(() => {
+  const action = watchAction({ fill: onremove ? 1 : fill.watched, force: false, defaultAt, rewatchNext: target.rewatchNext });
+  return action === defaultAt ? ONE_CLICK_WATCH.find(({ value }) => value === action)?.label : undefined;
+});
 const { type, id } = $derived(target);
 const oncheckin = $derived(
   variant === 'card' && (type === 'movie' || type === 'episode') && target.released !== false &&
@@ -211,7 +217,7 @@ async function open(force: boolean): Promise<'date' | 'remove' | 'partial' | nul
   {variant} {small} {busy} {plural} {locked}
   fill={onremove ? 1 : fill.watched} selected={Boolean(onremove) || started}
   datePreferences={dates}
-  tooltip={variant === 'card' ? fill.tips.watched || fill.tips.plays ? watchedTip : fill.titles.watched ?? (onremove ? 'Remove from history' : 'Add to watched history') : undefined}
+  tooltip={variant === 'card' ? fill.tips.watched || fill.tips.plays ? watchedTip : oneClickDate ? oneClickTip : fill.titles.watched ?? (onremove ? 'Remove from history' : 'Add to watched history') : undefined}
   summary={{ icon: viewerState.rewatching ? backward : checkThick, iconShift: viewerState.rewatching ? undefined : 'var(--quick-icon-trakt-shift)', text: percent ? rewatching ? 'rewatched' : 'watched' : label, percent, detail: started ? detail : undefined }}
   more={hasHistory || dropped ? more : undefined}
   onremovePlay={removePlay ? () => void watch(null, false, removePlay) : undefined}
@@ -226,6 +232,7 @@ async function open(force: boolean): Promise<'date' | 'remove' | 'partial' | nul
   {#if plural}{completed} / {target.airedEpisodes} eps &mdash; {countLabel(plays ?? 0, 'play')} {#if target.runtime}<em>({formatRuntime((plays ?? 0) * target.runtime)})</em>{/if}
   {:else if viewerState.lastWatchedAt}{viewerState.lastWatchedAt.startsWith('1970-01-01') ? 'Unknown date' : formatDate(viewerState.lastWatchedAt, { ...dates, time: true })}{/if}
 {/snippet}
+{#snippet oneClickTip()}<span class="one-click-tip"><TipLines text={`${fill.titles.watched ?? 'Add to watched history'}\n${oneClickDate}`} /></span>{/snippet}
 {#snippet watchedTip()}{@const href = playsHistoryHref(page.data.user?.slug, target)}{#if fill.tips.watched}<ProgressTip
       progress={fill.tips.watched} bar={progressTipBar} {href} />{:else if fill.tips.plays}<PlaysTip plays={fill.tips.plays} {href} />{/if}{/snippet}
 {#snippet more()}
@@ -289,5 +296,10 @@ async function open(force: boolean): Promise<'date' | 'remove' | 'partial' | nul
   & .done {
     background: var(--brand-tertiary);
   }
+}
+
+/* The date one click adds with reads as a note under the action. */
+.one-click-tip :global(.detail) {
+  font-style: italic;
 }
 </style>

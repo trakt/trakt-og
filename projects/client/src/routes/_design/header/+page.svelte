@@ -16,6 +16,8 @@ import Variant from '#lib/design/Variant.svelte';
 import type { WatchingNow } from '#lib/users/WatchingNow.ts';
 import type { HeaderUser } from '#lib/components/header/HeaderUser.ts';
 import type { DarkKnight } from '#lib/settings/DarkKnight.ts';
+import type { OneClick } from '#lib/settings/OneClick.ts';
+import { oneClickPrefs } from '#lib/settings/oneClickPrefs.ts';
 import type { SettingsBody } from '#lib/settings/SettingsBody.ts';
 import { PLACEHOLDER_AVATAR } from '#lib/users/placeholderAvatar.ts';
 import { dayIn } from '#lib/utils/dayIn.ts';
@@ -101,6 +103,7 @@ let bar = $state('Default');
 let backdrop = $state('Dark art');
 const art = $derived(BACKDROPS[backdrop]);
 let darkKnight = $state<DarkKnight>('false');
+let oneClick = $state<OneClick>(oneClickPrefs.DEFAULTS);
 const user = $derived(users[who] ?? null);
 const threeSeen = libraryStages.find(({ id }) => id === 'three') ?? libraryStages[0];
 seedOverlay(() => (who === NEW_MEMBER ? toDemoLibrary(threeSeen, []) : null));
@@ -113,10 +116,16 @@ function save(body: SettingsBody) {
   if (next === 'false' || next === 'true' || next === 'auto') darkKnight = next;
   return Promise.resolve({ saved: true, errors: [] });
 }
+
+// Its one-click choices stay on this page instead of the browser's cookie.
+function keepOneClick(prefs: OneClick) {
+  oneClick = prefs;
+  return Promise.resolve();
+}
 </script>
 
 <Specimen title="Top bar" bleed
-  note="Pick a viewer and the art behind the bar, which tints its glass. Click the magnifier or press / to search (shimmering rows hold the starting list's place while it loads; pick Lists for the popular personal and official lists side by side, with ← → between them), and hover the signpost or the profile button for their menus. Signed in and watching, a dot sits left of the signpost: hover it for the watching card. Signed in, put the mouse anywhere on the bar and the pencil after the links fades in; click it to edit: drag a link's grip or use its arrow keys, trash links, and add pages, charts and calendars from Add Link's popup. Set Offer to Running, signed out or without VIP, for the Get VIP pill turned into the offer. Narrow the window with Many to see links fold into More.">
+  note="Pick a viewer and the art behind the bar, which tints its glass. Click the magnifier or press / to search (shimmering rows hold the starting list's place while it loads; pick Lists for the popular personal and official lists side by side, with ← → between them), and hover the signpost or the profile button for their menus. In the profile menu, Settings swaps the rows for Dark Knight's Auto, Off and On switch and selects for what one click on the watched and list buttons does; the menu then stays open when the mouse leaves, until Esc or a click outside. Signed in and watching, a dot sits left of the signpost: hover it for the watching card. Signed in, put the mouse anywhere on the bar and the pencil after the links fades in; click it to edit: drag a link's grip or use its arrow keys, trash links, and add pages, charts and calendars from Add Link's popup. Set Offer to Running, signed out or without VIP, for the Get VIP pill turned into the offer. Narrow the window with Many to see links fold into More.">
   <div class="knobs">
     <DemoChoice label="Viewer" options={Object.keys(users).map((value) => ({ value, label: value }))} bind:value={who} />
     <DemoChoice label="Backdrop" options={Object.keys(BACKDROPS).map((value) => ({ value, label: value }))}
@@ -127,7 +136,7 @@ function save(body: SettingsBody) {
       bind:value={playing} />
   </div>
   <div class="site">
-    <Header {user} {renewing} searchType={data.searchType} {darkKnight} {save} links={LINKS[bar] ?? null}
+    <Header {user} {renewing} searchType={data.searchType} {darkKnight} {save} {oneClick} {keepOneClick} links={LINKS[bar] ?? null}
       watching={WATCHING[playing] ?? null} {promotion} />
     {#if art}
       <div class="backdrop" style:background-image="url('{art}')" {@attach headerArt(art)}></div>

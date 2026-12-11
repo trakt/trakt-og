@@ -6,8 +6,6 @@ import { tick } from 'svelte';
 import { rawApiFetch } from '#lib/api/rawApiFetch.ts';
 import { overlay } from '#lib/overlay/overlay.ts';
 import { toast } from '#lib/components/toast/toast.svelte.ts';
-import { listCatalog } from '#lib/components/lists/listCatalog.svelte.ts';
-import { QUICK_ADD } from '#lib/settings/quickAdd.ts';
 import { longPress } from '#lib/utils/longPress.ts';
 import { syncPickerOverlay } from '#lib/components/lists/syncPickerOverlay.ts';
 import { loadPickerLists } from '#lib/components/lists/loadPickerLists.ts';
@@ -77,14 +75,7 @@ const shown = $derived(
 );
 const count = $derived(lists.filter((list) => list.selected).length);
 const watchlistCount = $derived(overlay.watchlistCount());
-const membership = $derived(overlay.slices().listMembership);
-const catalogCount = $derived(membership?.lists.size ?? listCatalog.count(page.data.user?.slug ?? ''));
-const watchlistMode = $derived(
-  QUICK_ADD && (
-    (loaded ? lists.length : catalogCount ?? 0) === 0 ||
-    page.data.settings?.browsing?.list_popup_action === 'watchlist'
-  ),
-);
+const watchlistMode = $derived(page.data.oneClick?.list === 'watchlist');
 const listedOn = $derived(viewerState.lists ?? []);
 const listedCount = $derived((viewerState.watchlisted ? 1 : 0) + listedOn.length);
 const label = $derived(
@@ -124,12 +115,6 @@ const request = (path: string, body: unknown) =>
     init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
   });
 
-$effect(() => {
-  if (variant === 'summary' && page.data.user && !membership && overlay.failed().includes('listMembership')) {
-    void listCatalog.load(page.data.user.slug, authFetch()).catch(() => {});
-  }
-});
-
 function knownMembership() {
   const slices = overlay.slices();
   if (!slices.listMembership || !slices.watchlist || overlay.failed().some((name) => name === 'listMembership' || name === 'watchlist')) {
@@ -145,7 +130,6 @@ function knownMembership() {
 async function load() {
   const result = await loadPickerLists({ fetch: authFetch(), target, known: knownMembership() });
   lists = result.lists;
-  listCatalog.update(page.data.user?.slug ?? '', lists.length);
   watchlisted = result.watchlisted ?? Boolean(viewerState.watchlisted);
   sections = pickerSections(lists, watchlisted);
   loaded = true;
@@ -163,10 +147,6 @@ async function open(force = false) {
       return;
     }
     await load();
-    if (QUICK_ADD && !force && lists.length === 0) {
-      await toggleWatchlist();
-      return;
-    }
     popover?.togglePopover();
   } catch {
     toast.error("Doh! We couldn't load your lists. Please try again.");
@@ -286,7 +266,6 @@ async function save(draft: Parameters<typeof createList>[0]['draft'] & { collabo
     };
     changed = true;
     lists = [row, ...lists];
-    listCatalog.update(page.data.user?.slug ?? '', lists.length);
     const added = await toggleListItem({
       target,
       list: row,

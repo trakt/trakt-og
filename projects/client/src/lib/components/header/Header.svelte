@@ -1,5 +1,6 @@
 <script lang="ts">
 import { afterNavigate, invalidateAll } from '$app/navigation';
+import { tick } from 'svelte';
 import { AnalyticsEvent } from '#lib/analytics/AnalyticsEvent.ts';
 import { useTrack } from '#lib/analytics/useTrack.ts';
 import { trackUpsellImpression } from '#lib/analytics/trackUpsellImpression.ts';
@@ -18,22 +19,20 @@ import gear from '#lib/icons/solid/gear.svg?raw';
 import heart from '#lib/icons/solid/heart.svg?raw';
 import list from '#lib/icons/solid/list.svg?raw';
 import memo from '#lib/icons/solid/memo.svg?raw';
-import moon from '#lib/icons/solid/moon.svg?raw';
+import angleRight from '#lib/icons/regular/angle-right.svg?raw';
 import resetIcon from '#lib/icons/regular/arrow-rotate-left.svg?raw';
 import check from '#lib/icons/solid/check.svg?raw';
 import rocket from '#lib/icons/solid/rocket.svg?raw';
 import collection from '#lib/icons/trakt/collection-thick.svg?raw';
 import userGroup from '#lib/icons/solid/user-group.svg?raw';
-import { toast } from '#lib/components/toast/toast.svelte.ts';
 import type { DarkKnight } from '#lib/settings/DarkKnight.ts';
 import { saveSettings, type SaveSettingsResult } from '#lib/settings/saveSettings.ts';
-import { setDarkKnight } from '#lib/settings/setDarkKnight.ts';
 import { settingsRequest } from '#lib/settings/settingsRequest.ts';
-import { showsDark } from '#lib/settings/showsDark.ts';
+import type { OneClick } from '#lib/settings/OneClick.ts';
+import { oneClickPrefs } from '#lib/settings/oneClickPrefs.ts';
 import type { SettingsBody } from '#lib/settings/SettingsBody.ts';
 import { traktUrls } from '#lib/traktUrls.ts';
 import { canSeeLive } from '#lib/live/canSeeLive.ts';
-import { MediaQuery } from 'svelte/reactivity';
 import HeaderHelp from './HeaderHelp.svelte';
 import HeaderWatching from './HeaderWatching.svelte';
 import type { WatchingNow } from '#lib/users/WatchingNow.ts';
@@ -41,6 +40,7 @@ import { headerLinkChoices } from './headerLinkChoices.ts';
 import { headerLinkPrefs } from './headerLinkPrefs.ts';
 import HeaderLinks from './HeaderLinks.svelte';
 import HeaderMenu from './HeaderMenu.svelte';
+import HeaderSettings from './HeaderSettings.svelte';
 import GettingStarted from '#lib/components/first-night/GettingStarted.svelte';
 import HeaderSearch from './HeaderSearch.svelte';
 import HeaderTint from './HeaderTint.svelte';
@@ -62,10 +62,14 @@ import { signInHref } from '../../auth/signInHref.ts';
     renewing?: boolean;
     /** The `search_type` cookie, so SSR renders the search type picker's label. */
     searchType?: string;
-    /** The viewer's saved Dark Knight setting, which the profile menu's "Dark Knight" item toggles. */
+    /** The viewer's saved Dark Knight setting, which the profile menu's settings toggle. */
     darkKnight?: DarkKnight;
     /** Saves the toggled setting. The demo route passes one that doesn't touch the API. */
     save?: (body: SettingsBody) => Promise<SaveSettingsResult>;
+    /** What one click on the watched and list buttons does, from the og-one-click cookie. */
+    oneClick?: OneClick;
+    /** Keeps a new one-click choice. The demo route passes one that leaves the browser's cookie alone. */
+    keepOneClick?: (prefs: OneClick) => Promise<void>;
     /** The member's own bar from the og-header cookie, in order. Null keeps the default links. */
   links?: readonly string[] | null;
   /** What the member is checked in to or scrobbling, for the dot left of Help. */
@@ -86,8 +90,10 @@ const browserSave = (body: SettingsBody) =>
     user,
     renewing = false,
     searchType,
-    darkKnight: saved = 'false',
+    darkKnight = 'false',
     save = browserSave,
+    oneClick = oneClickPrefs.DEFAULTS,
+    keepOneClick,
   links: savedLinks = null,
   watching = null,
   promotion = null,
@@ -158,23 +164,18 @@ const profileLinks = $derived(
     return path === href || !exact && path.startsWith(`${href}/`) ? 'page' : undefined;
   };
 
-  // What the page shows now: the saved setting until a toggle answers, and Auto follows the system.
-  let darkKnight = $derived(saved);
-  const prefersDark = new MediaQuery('(prefers-color-scheme: dark)');
-  const dark = $derived(showsDark({ darkKnight, prefersDark: prefersDark.current }));
+  const browserKeep = (prefs: OneClick) => {
+    if (user) oneClickPrefs.save(user.slug, prefs);
+    return invalidateAll();
+  };
 
-  // OG flips what the page shows and saves it, so from Auto it saves an explicit On or Off (global.js:4011-4017).
-  async function toggleDarkKnight() {
-    const before = darkKnight;
-    darkKnight = dark ? 'false' : 'true';
-    const done = await setDarkKnight({
-      value: darkKnight,
-      save,
-      reload: invalidateAll,
-      notify: toast.error,
-    root: document.documentElement,
-    });
-    if (!done) darkKnight = before;
+  // The profile menu shows its rows or, from Settings, the settings in their place until it closes.
+  let settings = $state(false);
+  let settingsRow = $state<HTMLButtonElement>();
+  async function leaveSettings() {
+    settings = false;
+    await tick();
+    settingsRow?.focus();
   }
 </script>
 
@@ -244,8 +245,11 @@ const profileLinks = $derived(
       <GettingStarted slug={user.slug} named={user.named} joinedAt={user.joinedAt} />
         {#if !user.isVip}{@render getVip()}{/if}
         <div class={['profile', { vip: user.isVip }]}>
-          <HeaderMenu label="{user.firstName}'s menu">
+          <HeaderMenu label="{user.firstName}'s menu" pinned={settings} onclose={() => (settings = false)}>
           {#snippet trigger()}<img class="avatar" src={user.avatarUrl} alt="" width="36" height="36" />{/snippet}
+            {#if settings}
+            <HeaderSettings {darkKnight} {save} {oneClick} keep={keepOneClick ?? browserKeep} onback={leaveSettings} />
+            {:else}
             <p class="heading">{user.displayName}</p>
             <ul>
               {#each profileLinks as link, index (link.href)}
@@ -270,12 +274,11 @@ const profileLinks = $derived(
               {#if user.isVip}
               <li><a href={traktUrls.vipFor('profile-settings-manage')} target="_blank" rel="noopener"><Icon svg={rocket} fixedWidth /> Manage VIP</a></li>
               {/if}
-              <li>
-              <button type="button" class="dark-knight" role="switch" aria-checked={dark} onclick={toggleDarkKnight}>
-                <Icon svg={moon} fixedWidth /> Dark Knight
+            <li>
+              <button bind:this={settingsRow} type="button" class="open-settings" onclick={() => (settings = true)}>
+                <Icon svg={gear} fixedWidth /> Settings <Icon svg={angleRight} />
               </button>
-              </li>
-            <li><a href={traktUrls.settings} target="_blank" rel="noopener"><Icon svg={gear} fixedWidth /> Settings</a></li>
+            </li>
             </ul>
             <hr />
             <ul>
@@ -283,6 +286,7 @@ const profileLinks = $derived(
               <a href="/signout" onclick={authStep.signOut}><Icon svg={arrowRightFromBracket} fixedWidth /> Sign Out</a>
               </li>
             </ul>
+            {/if}
           </HeaderMenu>
         </div>
       {:else if !renewing}
@@ -487,11 +491,9 @@ const profileLinks = $derived(
     }
   }
 
-  /* Dark Knight on: blue on a blue tint, hovered or not. */
-  .profile .dark-knight[aria-checked="true"] {
-    background-color: var(--color-dark-knight-on-bg);
-    color: var(--color-dark-knight-on);
-    font-weight: var(--font-weight-headings-heavy);
+  /* Settings opens a view, so its arrow sits at the row's end. */
+  .open-settings :global(.icon:last-child) {
+    margin-inline-start: auto;
   }
 
   @media (prefers-reduced-motion: reduce) {

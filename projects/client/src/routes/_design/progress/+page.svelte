@@ -205,7 +205,7 @@ const data = $derived({
 <!-- The variants only change this page's query, so resolve() has nothing to add. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 <Specimen title="Progress list" bleed
-  note="The status dropdown groups Shows (Watching, Rewatching, Dropped) and Movies (Franchises). Open a row's seasons to see them shimmer while they load. Loading holds the shimmering rows; the list variants show them under the band naming the list, then the filtered rows. A list with nothing for the tab says so and points across: a movies-only list to its franchises, a shows-only list back to its show progress.">
+  note="The status dropdown groups Shows (Watching, Rewatching, Dropped) and Movies (Franchises). Open a row's seasons to see them shimmer while they load. A row's next episode card carries its air date over the title, and signed in, a show or episode you rated gets your rating in its card's corner. Loading holds the shimmering rows; the list variants show them under the band naming the list, then the filtered rows. A list with nothing for the tab says so and points across: a movies-only list to its franchises, a shows-only list back to its show progress.">
   <nav class="variants" aria-label="Progress variants">
     {#each variants as variant (variant.label)}
       <a href="{page.url.pathname}{variant.query}" aria-current={page.url.search === variant.query ? 'page' : undefined}>

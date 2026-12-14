@@ -1,8 +1,8 @@
 <!--
   One show on the progress page, as a ledger row: the poster, stamped on the Dropped tab; the title, its status menu (`ProgressStatus`), the tick
   bar, the counts as stats, then Seasons beside a chip in the watched tag's colors linking the episode you last watched; then the up-next card,
-  og's fanart card for the next episode with its quick icons, or once every episode is done the show's art
-  over the caught up bar with its status (Dropped keeps its tag and quick icons). The poster and
+  og's fanart card for the next episode with its air date and quick icons, or once every episode is done the show's art
+  over the caught up bar with its status, either with your rating in the corner (Dropped keeps its tag and quick icons). The poster and
   the card are the same height, and the text about matches them. Seasons reads the show's catalog (`onneed`) and
   opens the season list across the whole row, under the poster and the card (`ProgressSeasonGrid`), shimmering
   seasons holding its place until the catalog lands; once read, the
@@ -257,11 +257,12 @@ const changeSeasons = (hide: boolean) => (seasons: readonly number[]) => {
   <div class="card">
     {#if row.upNext}
       {@const next = row.upNext}
+      {@const nextState = overlay.state('episode', next.target.id, next.target.season)}
       <FanartCard framed href={next.href} title={next.title} number={next.number} image={next.image}
-        spoilerImage={next.spoilerImage} tags={next.tags}
+        spoilerImage={next.spoilerImage} tags={next.tags} userRating={nextState.rating}
         icons={{
           fill: quickIconFill({
-            state: overlay.state('episode', next.target.id, next.target.season),
+            state: nextState,
             runtime: next.target.runtime,
             datePreferences,
           }),
@@ -275,7 +276,8 @@ const changeSeasons = (hide: boolean) => (seasons: readonly number[]) => {
         }} />
     {:else if type !== 'dropped' && !findsNext}
       {#snippet caughtUpBar()}<CaughtUpBar status={row.status} />{/snippet}
-      <FanartCard framed href={row.href} title={row.title} image={row.fanart} hideTitle bar={caughtUpBar} />
+      <FanartCard framed href={row.href} title={row.title} image={row.fanart} hideTitle bar={caughtUpBar}
+        userRating={overlay.state('show', row.id).rating} />
     {:else}
       <FanartCard framed href={row.href} title={row.status ?? row.title} image={row.fanart}
         tags={findsNext ? [] : [{ text: 'Dropped', kind: 'generic' }]}

@@ -80,16 +80,13 @@ describe('toProgressRow', () => {
       });
     });
 
-    it('should card the next episode as up next, with its episode type and rating', () => {
+    it('should card the next episode with its episode type, air date and rating', () => {
       expect(expanded('Game of Thrones').upNext).toMatchObject({
         number: '3x01',
         title: 'Episode 1',
         href: '/shows/game-of-thrones/seasons/3/episodes/1',
         image: `https://media.trakt.tv/episodes/139061/medium/screenshot.webp#fallback=${encodeURIComponent('https://media.trakt.tv/shows/1390/medium/fanart.webp')}`,
-        tags: [
-          { text: 'Up next', kind: 'primary' },
-          { text: 'Season Premiere', kind: 'season-premiere' },
-        ],
+        tags: [{ text: 'Season Premiere', kind: 'season-premiere' }, { text: 'Sep 4, 2026 1:01 PM' }],
         rating: 8.1,
         released: true,
         target: {
@@ -100,6 +97,12 @@ describe('toProgressRow', () => {
           runtime: 55,
         },
       });
+    });
+
+    it('should leave the air date off a next episode without one', () => {
+      const next = { id: 501, season: 2, number: 3 };
+
+      expect(toProgressRow({ item: progressItemFixture(7, { next }), datePreferences, now }).upNext?.tags).toEqual([]);
     });
 
     it('should open the next episode to watches from a day before it streams or airs', () => {

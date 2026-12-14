@@ -28,7 +28,7 @@ export type ProgressUpNext = {
   readonly image?: string;
   /** The show's fanart, in place of an unwatched episode's screenshot when spoilers are hidden. */
   readonly spoilerImage?: string;
-  /** "Up next", then its episode type. */
+  /** Its episode type, then its air date ("Sep 29, 2026 9:00 PM"), like OG's above the title. */
   readonly tags: readonly Tag[];
   /** The Trakt rating, 0 to 10. */
   readonly rating?: number;
@@ -110,13 +110,14 @@ export const tagged = (episode: CatalogEpisode) => ({
   number_abs: episode.numberAbs,
 });
 
-function toUpNext({ item, now }: ToProgressRowParams): ProgressUpNext | undefined {
+function toUpNext({ item, datePreferences, now }: ToProgressRowParams): ProgressUpNext | undefined {
   const { show, detail } = item;
   const episode = item.next ?? detail?.next;
   if (!episode) return undefined;
 
   const label = episodeType(tagged(episode));
   const number = episodeNumber(tagged(episode), show.genres);
+  const aired = episode.firstAired && !isUnknownDate(episode.firstAired) ? episode.firstAired : undefined;
   return {
     number,
     title: episode.title ?? '',
@@ -129,7 +130,10 @@ function toUpNext({ item, now }: ToProgressRowParams): ProgressUpNext | undefine
       fallback: mediaImage({ type: 'show', id: show.id, slot: 'fanart', size: 'medium' }),
     }),
     spoilerImage: mediaImage({ type: 'show', id: show.id, slot: 'fanart', size: 'medium' }),
-    tags: [{ text: 'Up next', kind: 'primary' }, ...(label ? [label] : [])],
+    tags: [
+      ...(label ? [label] : []),
+      ...(aired ? [{ text: formatDate(aired, { ...datePreferences, time: true }) }] : []),
+    ],
     rating: episode.rating,
     released: isEpisodeWatchable(episode.releasedAt ?? episode.firstAired, now.getTime()),
     target: {

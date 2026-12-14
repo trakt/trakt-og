@@ -8,6 +8,7 @@ node_modules
 .output
 .vercel
 .svelte-kit
+.cloudflare
 build
 projects/client/i18n/project.inlang/cache
 
@@ -46,6 +47,7 @@ node_modules
 .netlify
 .wrangler
 .svelte-kit
+.cloudflare
 build
 
 # OS

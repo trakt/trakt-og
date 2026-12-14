@@ -99,7 +99,7 @@ Run these from the repository root.
 | `bun run client:ci`              | Formatting, lint, types, tests and the production build: everything CI runs. |
 | `bun run client:seo-check [url]` | Checks what crawlers and link previews see, against the dev server or a URL. |
 
-To try the production build locally, run `bun run preview` in `projects/client/`. It builds, then serves the Cloudflare Worker with `wrangler dev`.
+To try the production build locally, run `bun run preview` in `projects/client/`. It builds, then serves the Cloudflare Worker with `vite preview`.
 
 ## Deploys
 

@@ -19,7 +19,7 @@ const withWatchingNowLive = (base: Adapter): Adapter => ({
   async adapt(builder) {
     await base.adapt(builder);
     await appendFile(
-      '.svelte-kit/cloudflare/worker/index.js',
+      '.cloudflare/output/v1/workers/default/bundle/index.js',
       `\nexport { WatchingNowLive } from './server/${WATCHING_NOW_LIVE_ENTRY}.js';\n`,
     );
   },

@@ -40,7 +40,7 @@ Run these from `projects/client/`:
   it translates it into every locale in the same PR (`.agents/rules/i18n.md`).
 - Follow the accessibility and testing rules in `.agents/rules/a11y.md` and `.agents/rules/testing.md`.
 - Merging to main deploys og.trakt.tv through GitHub Actions, unless the repo variable `OG_DEPLOY` is `off`. A redeploy
-  of main is "Run workflow" on CI from main, for humans only. Agents never run wrangler deploys.
+  of main is "Run workflow" on CI from main, for humans only. Agents never run `cf` or wrangler deploys.
 
 ## Working an issue
 

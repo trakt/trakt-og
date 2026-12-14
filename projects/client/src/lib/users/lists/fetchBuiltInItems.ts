@@ -8,11 +8,11 @@ export async function fetchBuiltInItems(
   { id, kind, type }: { id: string; kind: 'watchlist' | 'favorites'; type: string },
   token: string | null,
 ) {
-  const response = await withViewer(token, (viewer) =>
-    api({ fetch, token: viewer }).users[kind].typedSorted({
-      params: { id, type, sort_by: 'rank', sort_how: 'asc' },
-      query: { limit: 5 },
-    }),
+  const request = { params: { id, type, sort_by: 'rank', sort_how: 'asc' }, query: { limit: 5 } } as const;
+  // The two replies have different shapes, so each kind gets its own read.
+  const response = await (kind === 'watchlist'
+    ? withViewer(token, (viewer) => api({ fetch, token: viewer }).users.watchlist.typedSorted(request))
+    : withViewer(token, (viewer) => api({ fetch, token: viewer }).users.favorites.typedSorted(request))
   ).catch(() => null);
   if (response?.status !== 200) return { items: [], itemCount: 0 };
   const items = listItemsSchema.safeParse(response.body);

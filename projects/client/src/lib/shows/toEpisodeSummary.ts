@@ -23,6 +23,7 @@ import { genreLabel } from '../utils/genreLabel.ts';
 import { toEpisodeLinks } from './toEpisodeLinks.ts';
 import type { ItemStats } from './ItemStats.ts';
 import type { PortraitOf } from '../images/castHeadshot.ts';
+import { watchedShowsHref } from './watchedShowsHref.ts';
 
 interface Params {
   show: ShowResponse;
@@ -127,11 +128,16 @@ export function toEpisodeSummary(params: Params) {
             date: formatDate(episode.first_aired, { ...params.datePreferences, format: 'LL', time: true }),
           }
         : undefined,
-      network: show.network ? { name: show.network, href: popular('networks', show.network) } : undefined,
+      network: show.network ? { name: show.network, href: watchedShowsHref('networks', show.network) } : undefined,
       runtime: (episode.runtime ?? show.runtime) ? formatRuntime(episode.runtime ?? show.runtime ?? 0) : undefined,
       ...toCrewNames(params.people),
-      country: show.country ? { name: countryName(show.country), href: popular('countries', show.country) } : undefined,
-      languages: (show.languages ?? []).map((code) => ({ name: languageName(code), href: popular('languages', code) })),
+      country: show.country
+        ? { name: countryName(show.country), href: watchedShowsHref('countries', show.country) }
+        : undefined,
+      languages: (show.languages ?? []).map((code) => ({
+        name: languageName(code),
+        href: watchedShowsHref('languages', code),
+      })),
       genres: (show.genres ?? []).map((genre) => ({ name: genreLabel(genre), href: popular('genres', genre) })),
       originalTitle:
         episode.original_title && episode.original_title.toLowerCase() !== title.toLowerCase()

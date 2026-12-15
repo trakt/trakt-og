@@ -118,7 +118,7 @@ describe('toShowSummary', () => {
 
       expect(facts.airs).toEqual({
         when: 'Monday at 2:00 AM',
-        network: { name: 'AMC', href: '/shows/popular?networks=AMC' },
+        network: { name: 'AMC', href: '/shows/watched/all?networks=AMC' },
       });
       expect(facts.status).toBeUndefined();
       expect(facts.network).toBeUndefined();
@@ -129,14 +129,14 @@ describe('toShowSummary', () => {
       const { facts } = toShowSummary({ ...base, studios });
 
       expect(facts.studios).toEqual([
-        { name: 'AMC Studios', slug: 'amc-studios', href: '/shows/popular?studios=amc-studios' },
+        { name: 'AMC Studios', slug: 'amc-studios', href: '/shows/watched/all?studios=amc-studios' },
       ]);
     });
 
     it('should link a network with a plus by the name the API filters on', () => {
       const { facts } = toShowSummary({ ...base, show: show({ status: 'ended', network: 'Disney+' }) });
 
-      expect(facts.network?.href).toBe('/shows/popular?networks=Disney%2B');
+      expect(facts.network?.href).toBe('/shows/watched/all?networks=Disney%2B');
     });
 
     it('should give an upcoming show its status and premiere', () => {

@@ -19,6 +19,7 @@ import { seasonName } from '../utils/seasonName.ts';
 import { genreLabel } from '../utils/genreLabel.ts';
 import { toSeasonLinks } from './toSeasonLinks.ts';
 import type { PortraitOf } from '../images/castHeadshot.ts';
+import { watchedShowsHref } from './watchedShowsHref.ts';
 
 interface Params {
   show: ShowResponse;
@@ -62,7 +63,7 @@ export function toSeasonSummary(params: Params) {
   const premiered = !!first && new Date(first) <= now;
   const network = season.network ?? show.network;
   const popular = (key: string, value: string) => `/shows/popular?${key}=${encodeURIComponent(value)}`;
-  const networkLink = network ? { name: network, href: popular('networks', network) } : undefined;
+  const networkLink = network ? { name: network, href: watchedShowsHref('networks', network) } : undefined;
   const aired = episodes.filter((episode) => hasEpisodeAired(episodeReleasedAt(episode), now.getTime()));
   const total = season.total_runtime ?? aired.reduce((sum, episode) => sum + (episode.runtime ?? show.runtime ?? 0), 0);
 
@@ -122,8 +123,13 @@ export function toSeasonSummary(params: Params) {
         total > 0
           ? { time: formatRuntime(total), episodes: countLabel(season.aired_episodes ?? aired.length, 'episode') }
           : undefined,
-      country: show.country ? { name: countryName(show.country), href: popular('countries', show.country) } : undefined,
-      languages: (show.languages ?? []).map((code) => ({ name: languageName(code), href: popular('languages', code) })),
+      country: show.country
+        ? { name: countryName(show.country), href: watchedShowsHref('countries', show.country) }
+        : undefined,
+      languages: (show.languages ?? []).map((code) => ({
+        name: languageName(code),
+        href: watchedShowsHref('languages', code),
+      })),
       genres: (show.genres ?? []).map((genre) => ({ name: genreLabel(genre), href: popular('genres', genre) })),
     },
     links: toSeasonLinks({ show, number: season.number, justwatch: params.justwatch }),

@@ -80,8 +80,8 @@ let width = $state(0);
 // Unmeasured on the server, the desktop page.
 const perPage = $derived(width > 0 && width < SMALL_TABLET ? TABLET_PAGE : PAGE);
 let historyLate = $state(false);
-// Smart picks come without reasons. Only VIPs get any, and the route is Official-only.
-const reasons = $derived(Boolean(page.data.user?.isVip) && !isStandardApi());
+// Smart picks come without reasons, from an Official-only route: VIPs get every one, free members the strongest.
+const reasons = $derived(Boolean(page.data.user) && !isStandardApi());
 // Until the viewer's watch history is in, the placeholders stay, so the filter can't swap the spotlight under them.
 // Signed out there's none to wait for, and after a few seconds the list shows unfiltered rather than not at all.
 const historyKnown = $derived(

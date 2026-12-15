@@ -271,7 +271,8 @@ const reasonsAfter = (result: (typeof recommendationsFixture)[number]['why'] | n
   new Promise<typeof result>((done) => setTimeout(() => done(result), 1200));
   const smartReasons = [
   { label: 'Loads its reasons', load: reasonsAfter(smartPick?.why ?? null) },
-  { label: 'Only a person', load: reasonsAfter({ titles: [], likes: [], people: smartPick?.why.people ?? [] }) },
+  { label: 'Free: one title', load: reasonsAfter({ titles: smartPick?.why.titles.slice(0, 1) ?? [], likes: [], people: [] }) },
+  { label: 'Free: one person', load: reasonsAfter({ titles: [], likes: [], people: smartPick?.why.people.slice(0, 1) ?? [] }) },
   { label: 'No reasons', load: reasonsAfter({ titles: [], likes: [], people: [] }) },
   { label: 'Failed', load: reasonsAfter(null) },
   ] as const;
@@ -484,7 +485,7 @@ const reasonsAfter = (result: (typeof recommendationsFixture)[number]['why'] | n
 
 {#if smartPick}
   <Specimen title="Why this? on a Smart pick"
-    note="Open Why this?: the reasons shimmer for a moment, then land, with the people behind the pick under You keep watching. A failed load retries on the next open.">
+    note="Open Why this?: the reasons shimmer for a moment, then land, with the people behind the pick under You keep watching. Free members get one reason: a title, or a person when no title explains the pick. A failed load retries on the next open.">
     <div class="why-states">
       {#each smartReasons as { label, load } (label)}
         <Variant label={label}>

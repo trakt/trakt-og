@@ -11,7 +11,7 @@ type FetchRecommendationReasonsParams = {
 
 /**
  * Why one Smart pick was made, loaded when its "Why this?" opens: the list leaves reasons out to stay fast. VIPs get
- * the titles, people and subgenres behind it, everyone else none. Null when the request fails.
+ * the titles, people and subgenres behind it, free members the strongest one. Null when the request fails.
  */
 export async function fetchRecommendationReasons({
   fetch,

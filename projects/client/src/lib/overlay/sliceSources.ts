@@ -346,7 +346,7 @@ export const sliceSources: { [K in keyof OverlaySlices]: SliceSource<K> } = {
     load: (get) => loadHiddenShows(get, 'dropped'),
   },
   progressHidden: {
-    activity: (a) => join(a.shows?.hidden_at, a.seasons?.hidden_at),
+    activity: (a) => `${join(a.shows?.hidden_at, a.seasons?.hidden_at)}|aired-v1`,
     load: async (get) => {
       const [watched, collected] = await Promise.all([
         loadHiddenProgress(get, 'progress_watched'),

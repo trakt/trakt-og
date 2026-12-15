@@ -37,6 +37,16 @@ describe('mapper: toStatsPanel', () => {
       expect(finished?.meter?.dropped).toBeCloseTo((1 / 978) * 100);
     });
 
+    it('should leave the shows hidden from progress out of in progress and the meter, as the progress page does', () => {
+      const { finished } = toStatsPanel(heavy, 28);
+
+      expect(finished?.started).toEqual({ text: '500', word: 'in progress' });
+      expect(finished?.meter?.started).toBeCloseTo((500 / 950) * 100);
+      expect(
+        toStatsPanel({ ...heavy, progress: { finished: 1, started: 2, dropped: 0 } }, 5).finished?.started.text,
+      ).toBe('0');
+    });
+
     it('should leave the meter out with no shows', () => {
       const progress = { finished: 0, started: 0, dropped: 0 };
       expect(toStatsPanel({ ...newStats, progress }).finished?.meter).toBeNull();

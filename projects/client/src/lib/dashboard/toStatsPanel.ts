@@ -43,8 +43,9 @@ function meter({ finished, started, dropped }: Progress) {
   return { finished: share(finished, total), started: share(started, total), dropped: share(dropped, total) };
 }
 
-function finished(progress: Progress | null, watched: number) {
-  if (!progress) return null;
+function finished(counted: Progress | null, watched: number, hiddenInProgress: number) {
+  if (!counted) return null;
+  const progress = { ...counted, started: Math.max(counted.started - hiddenInProgress, 0) };
   return {
     finished: exact(progress.finished),
     watched: exact(watched),
@@ -57,11 +58,12 @@ function finished(progress: Progress | null, watched: number) {
 /**
  * The dashboard greeting's stats panel: the all-time total with its plays, the shows finished, then what was watched
  * of shows and of movies, each with its watch time, plays and watched count, as OG's dashboard band counted them.
+ * In Progress leaves out the `hiddenInProgress` shows, as the progress page does.
  */
-export function toStatsPanel(stats: UserStats): StatsPanel {
+export function toStatsPanel(stats: UserStats, hiddenInProgress = 0): StatsPanel {
   return {
     allTime: allTime(stats),
-    finished: finished(stats.progress, stats.shows.watched),
+    finished: finished(stats.progress, stats.shows.watched, hiddenInProgress),
     shows: {
       time: time(stats.episodes.minutes),
       plays: count(stats.episodes.plays, 'play'),

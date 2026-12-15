@@ -6,7 +6,7 @@ import type { ApiGet } from './sliceSources.ts';
 const rowsSchema = readableRows(
   z.object({
     type: z.string(),
-    show: z.object({ ids: z.object({ trakt: z.number() }) }).nullish(),
+    show: z.object({ ids: z.object({ trakt: z.number() }), aired_episodes: z.number().nullish() }).nullish(),
     season: z.object({ number: z.number() }).nullish(),
   }),
 );
@@ -28,11 +28,17 @@ export async function loadHiddenProgress(
   const rest = await Promise.all(Array.from({ length: first.pages - 1 }, (_, index) => load(index + 2)));
   const rows = [first, ...rest].flatMap(({ rows }) => rows);
 
-  const shows = new Set(rows.flatMap((row) => (row.type === 'show' && row.show ? [row.show.ids.trakt] : [])));
+  const hiddenShows = rows.flatMap((row) => (row.type === 'show' && row.show ? [row.show] : []));
+  const shows = new Set(hiddenShows.map(({ ids }) => ids.trakt));
+  const aired = new Map(
+    hiddenShows.flatMap(({ ids, aired_episodes }) =>
+      aired_episodes == null ? [] : [[ids.trakt, aired_episodes] as const],
+    ),
+  );
   const seasons = rows.reduce((all, row) => {
     if (row.type !== 'season' || !row.show || !row.season) return all;
     const id = row.show.ids.trakt;
     return new Map(all).set(id, new Set([...(all.get(id) ?? []), row.season.number]));
   }, new Map<number, ReadonlySet<number>>());
-  return { shows, seasons };
+  return { shows, seasons, aired };
 }

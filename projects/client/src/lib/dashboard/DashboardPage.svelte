@@ -54,6 +54,7 @@ import { playsAreFresh } from '#lib/dashboard/playsAreFresh.ts';
 import { refreshOnReturn } from '#lib/dashboard/refreshOnReturn.ts';
 import { overlay } from '#lib/overlay/overlay.ts';
 import { toStatsPanel } from '#lib/dashboard/toStatsPanel.ts';
+import { hiddenInProgress } from '#lib/dashboard/hiddenInProgress.ts';
 import type { loadDashboard } from '#lib/dashboard/loadDashboard.ts';
 import type { DatePreferences } from '#lib/settings/DatePreferences.ts';
 import type { ViewerSettings } from '#lib/settings/ViewerSettings.ts';
@@ -171,6 +172,13 @@ $effect(() => {
     : null;
 });
 const stats = $derived(data.stats ?? (data.countedStats ? (countedStats ?? PENDING) : null));
+// Both counts take every started show as in progress; the progress page leaves out the ones you hid from it.
+const hiddenStarted = $derived.by(() => {
+  const { progressHidden, watchedShows, dropped, rewatching } = overlay.slices();
+  return progressHidden && watchedShows && dropped && rewatching
+    ? hiddenInProgress({ progressHidden, watchedShows, dropped, rewatching })
+    : 0;
+});
 
 // A recap month's hover card splits its plays from the browser, the first time it opens.
 const loadRecapSplit = (span: RecapSpan) =>
@@ -331,7 +339,7 @@ let customizing = $state(false);
     {#await stats}
       <StatsPanel panel={null} slug={username} />
     {:then stats}
-      <StatsPanel panel={toStatsPanel(stats)} slug={username} fresh={stats.movies.plays + stats.episodes.plays === 0} />
+      <StatsPanel panel={toStatsPanel(stats, hiddenStarted)} slug={username} fresh={stats.movies.plays + stats.episodes.plays === 0} />
     {:catch}
       <!-- Without its stats the greeting goes without the panel. -->
     {/await}

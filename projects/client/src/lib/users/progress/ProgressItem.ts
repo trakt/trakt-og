@@ -72,7 +72,10 @@ export type ProgressItem = {
   readonly last?: CatalogEpisode;
   readonly resetAt?: string;
   readonly droppedAt?: string;
-  /** The endpoint files it as completed: its newest aired episode is watched, even with earlier ones unwatched. */
+  /**
+   * The endpoint files it as completed: its newest aired episode is watched, even with earlier ones unwatched. False
+   * when it files the show as unfinished, unset for a show it left out.
+   */
   readonly latestWatched?: boolean;
   /** The seasons hidden from this tab, by number, known before the catalog is. */
   readonly hiddenSeasons?: readonly number[];

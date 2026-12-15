@@ -47,6 +47,23 @@ describe('filterProgress', () => {
     expect(ids(filterProgress([exact], { hide: ['completed'], onScreen }))).toEqual([5]);
   });
 
+  describe('for a show the endpoint files as unfinished', () => {
+    // A season aired out of order: the endpoint's aired count stops at the episode that aired last.
+    const outOfOrder = progressItemFixture(6, { aired: 11, completed: 11, latestWatched: false });
+
+    it('should not count its guessed counts as completed', () => {
+      expect(ids(filterProgress([outOfOrder], { hide: ['completed'] }))).toEqual([6]);
+      expect(ids(filterProgress([outOfOrder], { hide: ['latest-watched'] }))).toEqual([6]);
+      expect(ids(filterProgress([outOfOrder], { hide: ['not-completed'] }))).toEqual([]);
+    });
+
+    it('should count it as completed once its exact counts say so', () => {
+      const exact = { ...outOfOrder, exact: true };
+      expect(ids(filterProgress([exact], { hide: ['completed'] }))).toEqual([]);
+      expect(ids(filterProgress([exact], { hide: ['not-completed'] }))).toEqual([6]);
+    });
+  });
+
   it('should drop shows with no plays only while Include Watchlisted is off', () => {
     const unstarted = progressItemFixture(4, { completed: 0, plays: 0, minutesWatched: 0 });
     expect(ids(filterProgress([...items, unstarted], { hide: [], hideUnstarted: true }))).toEqual([1, 2, 3]);

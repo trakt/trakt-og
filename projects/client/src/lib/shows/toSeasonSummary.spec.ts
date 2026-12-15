@@ -98,7 +98,7 @@ describe('toSeasonSummary', () => {
     });
     expect(view.cast.at(0)?.episodes).toBe(0);
     expect(view.episodes.at(0)?.type).toBeUndefined();
-    expect(view.facts.country?.href).toBe('/shows/popular?countries=us');
+    expect(view.facts.country?.href).toBe('/shows/watched/all?countries=us');
     expect(view.facts.totalRuntime?.time).toBe('2h');
     expect(view.links.map(({ label }) => label)).not.toContain('Official Site');
   });

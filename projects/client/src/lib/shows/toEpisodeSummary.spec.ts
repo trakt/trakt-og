@@ -57,6 +57,13 @@ describe('toEpisodeSummary', () => {
     expect(view.facts.directors.at(0)?.href).toBe('/people/vince-gilligan');
     expect(view.facts.writers.at(0)?.note).toBe('story');
   });
+  it('should link narrow show filters to the all-time watched chart and genres to popular', () => {
+    const { facts } = toEpisodeSummary(base);
+    expect(facts.network?.href).toBe('/shows/watched/all?networks=AMC');
+    expect(facts.country?.href).toBe('/shows/watched/all?countries=us');
+    expect(facts.languages.at(0)?.href).toBe('/shows/watched/all?languages=en');
+    expect(facts.genres.at(0)?.href).toBe('/shows/popular?genres=crime');
+  });
   it('should navigate across seasons in number order with accessible episode names', () => {
     const view = toEpisodeSummary(base);
     expect(view.previous).toEqual({

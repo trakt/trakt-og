@@ -78,7 +78,7 @@ describe('toScheduleDays', () => {
     it('should link the network to its popular shows', () => {
       const [today] = toScheduleDays(base);
 
-      expect(today?.items.at(0)?.network?.href).toBe('/shows/popular?networks=Prime%20Video');
+      expect(today?.items.at(0)?.network?.href).toBe('/shows/watched/all?networks=Prime%20Video');
     });
 
     it('should keep a plus in a network as the API filters on it', () => {
@@ -91,7 +91,7 @@ describe('toScheduleDays', () => {
       const [today] = toScheduleDays({ ...base, days: plusDays });
       const severance = today?.items.find((entry) => entry.title === 'Severance');
 
-      expect(severance?.network?.href).toBe('/shows/popular?networks=Apple%20TV%2B');
+      expect(severance?.network?.href).toBe('/shows/watched/all?networks=Apple%20TV%2B');
     });
   });
 

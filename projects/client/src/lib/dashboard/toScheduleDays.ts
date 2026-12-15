@@ -10,6 +10,7 @@ import type { SeasonPoster } from './fetchSeasonPosters.ts';
 import type { ScheduleDay } from './ScheduleDay.ts';
 import type { ScheduleItem } from './ScheduleItem.ts';
 import { scheduleWatchNowPath } from './scheduleWatchNowPath.ts';
+import { watchedShowsHref } from '../shows/watchedShowsHref.ts';
 
 type ToScheduleDaysParams = {
   days: readonly CalendarDay[];
@@ -109,7 +110,7 @@ function toItem(item: CalendarItem, context: Context): ScheduleItem {
     network: show.network
       ? {
           name: show.network,
-          href: `/shows/popular?networks=${encodeURIComponent(show.network)}`,
+          href: watchedShowsHref('networks', show.network),
         }
       : undefined,
     watchNow: watchNow(item, context),

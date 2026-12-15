@@ -19,6 +19,7 @@ import { toCrewGroups } from '../components/summary/toCrewGroups.ts';
 import { seasonName } from '../utils/seasonName.ts';
 import { ratingPercent } from '../utils/ratingPercent.ts';
 import { toShowLinks } from './toShowLinks.ts';
+import { watchedShowsHref } from './watchedShowsHref.ts';
 import { episodeReleasedAt } from './episodeReleasedAt.ts';
 import { hasEpisodeAired } from './hasEpisodeAired.ts';
 import { type EpisodeCardContext, toEpisodeCard } from './toEpisodeCard.ts';
@@ -133,7 +134,7 @@ type Facts = Pick<ShowSummaryParams, 'show' | 'studios' | 'people' | 'now'> & {
 // with the last air date and the network. Then Premiered and the shared facts.
 function facts({ show, studios, people, now, day, airs }: Facts) {
   const upcoming = !!show.first_aired && new Date(show.first_aired) > now;
-  const network = show.network ? { name: show.network, href: popular('networks', show.network) } : undefined;
+  const network = show.network ? { name: show.network, href: watchedShowsHref('networks', show.network) } : undefined;
   const slot = airsAt(show.airs, now);
   const airing =
     !upcoming && !['ended', 'canceled', 'pilot'].includes(show.status ?? '') && !!show.first_aired && !!slot;
@@ -159,12 +160,14 @@ function facts({ show, studios, people, now, day, airs }: Facts) {
         }
       : undefined,
     creators: (people?.crew?.['created by'] ?? []).map(person),
-    country: show.country ? { name: countryName(show.country), href: popular('countries', show.country) } : undefined,
+    country: show.country
+      ? { name: countryName(show.country), href: watchedShowsHref('countries', show.country) }
+      : undefined,
     languages: (show.languages ?? []).map((code) => ({
       name: languageName(code),
-      href: popular('languages', code),
+      href: watchedShowsHref('languages', code),
     })),
-    studios: studios.map(({ name, ids }) => ({ name, slug: ids.slug, href: popular('studios', ids.slug) })),
+    studios: studios.map(({ name, ids }) => ({ name, slug: ids.slug, href: watchedShowsHref('studios', ids.slug) })),
     genres: (show.genres ?? []).map((genre) => ({
       name: genreLabel(genre),
       href: popular('genres', genre),

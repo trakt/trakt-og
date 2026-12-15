@@ -40,7 +40,7 @@ interface Props {
   pick: number;
   title: string;
   poster?: string;
-  /** Without inline sources, whether the panel can load them: a VIP's Smart pick, not a trending stand-in. */
+  /** Without inline sources, whether the panel can load them: a Smart pick, not a trending stand-in. */
   reasons?: boolean;
   /** Demos pass sample reasons. */
   loadReasons?: LoadReasons;

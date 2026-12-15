@@ -57,13 +57,13 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-const director: HeaderUser = {
+const vip: HeaderUser = {
   slug: 'og_tester',
   firstName: 'Og',
   displayName: 'og_tester',
   avatarUrl: '',
   isVip: true,
-  isDirector: true,
+  isDirector: false,
   joinedAt: null,
   named: false,
 };
@@ -109,24 +109,22 @@ describe('loadCredits', () => {
       return data.credits.actors[0]?.people.map(({ image }) => image?.split('#')[0]);
     };
 
-    it("should show a director the actors in character, by the show's id and the episode's season", async () => {
-      expect(await images(director)).toEqual([
+    it("should show a VIP the actors in character, by the show's id and the episode's season", async () => {
+      expect(await images(vip)).toEqual([
         'https://media.trakt.tv/portraits/show-1388-s1-1/thumb/portrait.webp?verify=1794787200-mac',
       ]);
     });
 
     it('should keep the headshots for everyone else, without asking for the token', async () => {
       expect(await images(null)).toEqual(['https://media.trakt.tv/people/1/thumb/headshot.webp']);
-      expect(await images({ ...director, isDirector: false })).toEqual([
-        'https://media.trakt.tv/people/1/thumb/headshot.webp',
-      ]);
+      expect(await images({ ...vip, isVip: false })).toEqual(['https://media.trakt.tv/people/1/thumb/headshot.webp']);
       expect(requests.some(({ pathname }) => pathname === '/portraits/token')).toBe(false);
     });
 
     it('should keep the headshots when the API gives no token', async () => {
       server.use(http.get(`${API}/portraits/token`, () => new HttpResponse('Forbidden', { status: 403 })));
 
-      expect(await images(director)).toEqual(['https://media.trakt.tv/people/1/thumb/headshot.webp']);
+      expect(await images(vip)).toEqual(['https://media.trakt.tv/people/1/thumb/headshot.webp']);
     });
   });
 

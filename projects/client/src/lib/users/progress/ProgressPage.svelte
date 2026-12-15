@@ -27,6 +27,7 @@ let cached: { slug: string; items: readonly ProgressItem[]; at: number } | null 
   import { showCache } from '#lib/shows/cache/showCache.ts';
   import type { ShowCatalog } from '#lib/shows/cache/ShowCatalog.ts';
   import type { ProfileUser } from '#lib/users/ProfileUser.ts';
+  import { isAiredUndercounted } from './filterProgress.ts';
   import { loadDroppedShows } from './loadDroppedShows.ts';
   import { loadNitroProgress } from './loadNitroProgress.ts';
   import type { loadProgress } from './loadProgress.ts';
@@ -206,6 +207,19 @@ const items = $derived(
       loading.delete(id);
     }
   }
+
+  // A show whose guessed counts look completed while the endpoint files it as unfinished reads its catalog at once, so
+  // its counts turn exact without opening its seasons. Each is tried once, so a failed read isn't retried in a loop.
+  const recounted = new SvelteSet<number>();
+  $effect(() => {
+    const undercounted = (items ?? []).filter(isAiredUndercounted).map(({ show }) => show.id);
+    untrack(() => {
+      for (const id of undercounted.filter((id) => !recounted.has(id))) {
+        recounted.add(id);
+        void need(id, true);
+      }
+    });
+  });
 </script>
 
 <!--
@@ -218,7 +232,8 @@ const items = $derived(
   to a tab (dropped, rewatching and hidden shows), the endpoint's own reset dates standing in for rewatching until
   that slice is in; the Dropped tab reads `/users/hidden/dropped` only for dropped
   shows the endpoint leaves out. Opening a row's seasons reads that show's catalog once (cached for 12 hours); with
-  Simple Progress Bars off, a part-watched show reads it as its row nears the screen, to place each episode's tick.
+  Simple Progress Bars off, a part-watched show reads it as its row nears the screen, to place each episode's tick. A
+  show whose guessed counts look completed while the endpoint files it as unfinished reads it at once, to recount.
 -->
 
 <ProgressList

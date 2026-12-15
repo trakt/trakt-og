@@ -23,11 +23,20 @@ type FilterProgressParams = {
 
 const ENDED = new Set(['ended', 'canceled']);
 
-const isCompleted = ({ aired, completed }: ProgressItem) => aired > 0 && completed >= aired;
+const looksCompleted = ({ aired, completed }: ProgressItem) => aired > 0 && completed >= aired;
+
+/**
+ * Guessed counts that look completed on a show the endpoint files as unfinished. A season aired out of order stops the
+ * endpoint's aired count at the episode that aired last, below the real total, so only the catalog's count settles it.
+ */
+export const isAiredUndercounted = (item: ProgressItem) =>
+  looksCompleted(item) && !item.exact && item.latestWatched === false;
+
+const isCompleted = (item: ProgressItem) => looksCompleted(item) && !isAiredUndercounted(item);
 
 const HIDES: Record<ProgressHide, (item: ProgressItem) => boolean> = {
   completed: isCompleted,
-  'not-completed': ({ aired, completed }) => completed < aired,
+  'not-completed': (item) => item.aired > 0 && !isCompleted(item),
   // Long runners followed from the newest episode on: back once a newer one airs and the endpoint refiles them.
   'latest-watched': (item) => Boolean(item.latestWatched) || isCompleted(item),
   ended: ({ show }) => ENDED.has(show.status ?? ''),

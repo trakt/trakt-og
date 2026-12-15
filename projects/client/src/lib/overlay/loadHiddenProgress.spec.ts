@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { loadHiddenProgress } from './loadHiddenProgress.ts';
 
-const show = (id: number) => ({ type: 'show', hidden_at: '2026-01-01T00:00:00.000Z', show: { ids: { trakt: id } } });
+const show = (id: number) => ({
+  type: 'show',
+  hidden_at: '2026-01-01T00:00:00.000Z',
+  show: { ids: { trakt: id }, aired_episodes: id * 10 },
+});
 const season = (id: number, number: number) => ({ type: 'season', show: { ids: { trakt: id } }, season: { number } });
 
 describe('loadHiddenProgress', () => {
@@ -22,6 +26,12 @@ describe('loadHiddenProgress', () => {
     ]);
     expect(hidden.shows).toEqual(new Set([1, 4]));
     expect(hidden.seasons).toEqual(new Map([[2, new Set([1, 3])]]));
+    expect(hidden.aired).toEqual(
+      new Map([
+        [1, 10],
+        [4, 40],
+      ]),
+    );
   });
 
   it('should throw when a page fails', async () => {

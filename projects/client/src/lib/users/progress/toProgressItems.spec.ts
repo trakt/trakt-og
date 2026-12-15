@@ -7,7 +7,11 @@ import { progressItemFixture } from './progressItemFixture.ts';
 import { toProgressItems } from './toProgressItems.ts';
 
 const options = { includeSpecials: false, useLastActivity: false };
-const none = { shows: new Set<number>(), seasons: new Map<number, ReadonlySet<number>>() };
+const none = {
+  shows: new Set<number>(),
+  seasons: new Map<number, ReadonlySet<number>>(),
+  aired: new Map<number, number>(),
+};
 
 // Shows 1 to 5 from the endpoint: 2 is being rewatched, 3 was dropped, 4 is hidden from progress, 5 hidden just now.
 const nitro = [1, 2, 3, 4, 5].map((id) => progressItemFixture(id));
@@ -17,7 +21,7 @@ const slices: Partial<OverlaySlices> = {
     [3, '2026-02-01T00:00:00.000Z'],
     [6, '2026-03-01T00:00:00.000Z'],
   ]),
-  progressHidden: { watched: { shows: new Set([4]), seasons: new Map() }, collected: none },
+  progressHidden: { watched: { shows: new Set([4]), seasons: new Map(), aired: new Map() }, collected: none },
   hidden: new Map([['progress_watched', new Set(['show:5'])]]),
   // Show 1: two episodes watched, one of them twice. The endpoint claims 5.
   watchedShows: new Map([

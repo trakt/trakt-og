@@ -9,7 +9,7 @@ import { hideProgressSeasons } from './hideProgressSeasons.ts';
 const API = 'https://api.trakt.tv';
 const AT = '2026-11-04T12:00:00.000Z';
 const show = { id: 1, title: 'The Bold and the Beautiful' };
-const empty: HiddenProgress = { shows: new Set(), seasons: new Map() };
+const empty: HiddenProgress = { shows: new Set(), seasons: new Map(), aired: new Map() };
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
@@ -19,6 +19,7 @@ async function setup(hiddenSeasons: readonly number[] = []) {
   const watched: HiddenProgress = {
     shows: new Set(),
     seasons: new Map(hiddenSeasons.length > 0 ? [[show.id, new Set(hiddenSeasons)]] : []),
+    aired: new Map(),
   };
   const overlay = createOverlay({
     get: () => Promise.resolve(new Response(null, { status: 503 })),

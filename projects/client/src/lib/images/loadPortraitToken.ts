@@ -7,7 +7,7 @@ const portraitTokenSchema = z.object({ token: z.string().min(1) });
 
 type Params = {
   fetch: typeof globalThis.fetch;
-  user: Pick<HeaderUser, 'isDirector'> | null;
+  user: Pick<HeaderUser, 'isVip' | 'isDirector'> | null;
 };
 
 /**

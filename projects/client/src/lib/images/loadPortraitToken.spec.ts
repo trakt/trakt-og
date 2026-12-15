@@ -16,18 +16,19 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-const director = { isDirector: true };
+const vip = { isVip: true, isDirector: false };
 // MSW swaps in its fetch when the server starts listening.
-const read = (user: { isDirector: boolean } | null) => loadPortraitToken({ fetch: globalThis.fetch, user });
+const read = (user: { isVip: boolean; isDirector: boolean } | null) =>
+  loadPortraitToken({ fetch: globalThis.fetch, user });
 
 describe('loadPortraitToken', () => {
-  it("should read the week's token for a director", async () => {
-    expect(await read(director)).toBe('1794787200-mac');
+  it("should read the week's token for a VIP", async () => {
+    expect(await read(vip)).toBe('1794787200-mac');
   });
 
   it('should not ask for a viewer who sees no portraits', async () => {
     expect(await read(null)).toBeNull();
-    expect(await read({ isDirector: false })).toBeNull();
+    expect(await read({ isVip: false, isDirector: false })).toBeNull();
     expect(requests).toEqual([]);
   });
 
@@ -38,6 +39,6 @@ describe('loadPortraitToken', () => {
   ])('should give no token on %s', async (_, answer) => {
     server.use(http.get(TOKEN, answer));
 
-    expect(await read(director)).toBeNull();
+    expect(await read(vip)).toBeNull();
   });
 });

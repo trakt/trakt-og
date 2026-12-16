@@ -1,6 +1,7 @@
 <!--
   One list item as a poster card: the poster, the
-  quick icons, the title and OG's two sort-dependent lines, and the owner's notes over the poster. With `oneditnotes`, a
+  quick icons, the title and OG's two sort-dependent lines (Clean Up's reasons in a box instead), and the owner's notes
+  over the poster. With `oneditnotes`, a
   poster without notes shows an Add Note pill on hover, and open notes bring a note bar with edit and delete
   (`ondeletenotes`). The list page and the dashboard's Watchlist panel both render
   these.
@@ -54,6 +55,7 @@ const fill = $derived(quickIconFill({
   datePreferences,
 }));
 const viewerLine = $derived(sortBy && state ? viewerSortLine(sortBy, state, datePreferences) : undefined);
+const reasons = $derived(sortBy === 'cleanup' ? (item.cleanupReasons ?? []) : undefined);
 const myRating = $derived(sortBy === 'my_rating' ? (state?.rating ?? undefined) : undefined);
 // A site sort's line, for the types the sort applies to: no season or person has other sites' ratings.
 const siteTarget = $derived.by((): ExternalRatingsTarget | undefined => {
@@ -72,7 +74,7 @@ const siteTarget = $derived.by((): ExternalRatingsTarget | undefined => {
   showTitle={item.showTitle}
   image={item.image}
   episodeBadge={item.episodeBadge}
-  subtitles={myRating || siteTarget ? linesBeforeRating(item) : viewerLine ? withViewerLine(item, viewerLine) : item.lines}
+  subtitles={myRating || siteTarget || reasons ? linesBeforeRating(item) : viewerLine ? withViewerLine(item, viewerLine) : item.lines}
   faded={fade.some((option) =>
     matchesListFade({ option, notes: item.notes, release: item.release, now: new Date(), state: state ?? {}, fill }),
   )}
@@ -104,10 +106,35 @@ const siteTarget = $derived.by((): ExternalRatingsTarget | undefined => {
   {:else if siteTarget && sortBy}
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the card's own resolved link, as its title's -->
     <a class="rating-link" href={item.href}><ExternalSortLine target={siteTarget} {sortBy} /></a>
+  {:else if reasons?.length}
+    <ul class="reasons">{#each reasons as reason (reason)}<li>{reason}</li>{/each}</ul>
   {/if}
 </PosterCard>
 
 <style>
+.reasons {
+  display: grid;
+  gap: var(--list-reasons-gap);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: var(--space-card-subtitle) auto 0;
+  padding: var(--list-reasons-padding);
+  border: 1px solid var(--color-list-reasons-border);
+  border-radius: var(--radius-list-reasons);
+  background-color: var(--color-list-reasons-bg);
+  color: var(--color-list-reasons-text);
+  font-family: var(--font-headings);
+  font-size: var(--font-size-card-subtitle);
+  line-height: var(--line-height-card-subtitle);
+  list-style: none;
+
+  & li {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .rating-link {
   display: block;
   color: inherit;

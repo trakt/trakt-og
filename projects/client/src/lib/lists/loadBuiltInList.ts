@@ -117,6 +117,7 @@ export async function loadBuiltInList({ fetch, locals, params, url, parent, cook
       needsToken: viewerFirst,
       ownerIsVip: Boolean(profile.vip),
       viewerSignedIn: user !== null,
+      picks: kind === 'watchlist' && Boolean(profile.vip) && user?.slug === profile.slug,
       datePreferences,
     }),
     loadListFilterSources({ fetch, watchnow: query.watchnow, settings }),
@@ -137,6 +138,8 @@ export async function loadBuiltInList({ fetch, locals, params, url, parent, cook
     filterSources,
     // Someone else's list read without a token: the API sends only its newest items.
     depth: visitorDepth(first.headers),
+    // A non-VIP owner's watchlist offers the picks as a way to VIP.
+    pickUpsell: kind === 'watchlist' && !profile.vip && user?.slug === profile.slug,
     collaborators: [] as readonly Collaborator[],
     isCollaborator: false,
   };

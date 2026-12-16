@@ -29,4 +29,9 @@ describe('util: sortDirectionHint', () => {
   it('should have nothing for random', () => {
     expect(sortDirectionHint('random', 'asc')).toBeUndefined();
   });
+
+  it('should give the picks their one order', () => {
+    expect(sortDirectionHint('for_you', 'desc')).toBe('best match first');
+    expect(sortDirectionHint('cleanup', 'asc')).toBe('worst first');
+  });
 });

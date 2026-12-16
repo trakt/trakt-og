@@ -92,7 +92,7 @@
   import playThick from '#lib/icons/trakt/play2-thick.svg?raw';
   import { listPrivacy } from '#lib/lists/listPrivacy.ts';
   import ListManageBar from '#lib/lists/ListManageBar.svelte';
-  import { listSortHow, reverseHow } from '#lib/lists/listItemSorts.ts';
+  import { hasSortDirection, isPickSort, listSortHow, reverseHow } from '#lib/lists/listItemSorts.ts';
   import { listTitleActions } from '#lib/lists/listTitleActions.ts';
   import ListStats from '#lib/lists/ListStats.svelte';
   import { createCountedListStats } from '#lib/lists/createCountedListStats.svelte.ts';
@@ -235,7 +235,16 @@ const genreLabel = $derived(
       .join(', ')
     : 'All',
 );
-const sorts = $derived(visibleListSorts({ types: data.query.types, signedIn: data.user !== null }));
+// For You and Clean Up: a VIP's own watchlist only, the one list Trakt orders by them.
+// A non-VIP owner sees them too, each linking to VIP.
+const picks = $derived(Boolean(data.list && data.picks));
+const pickUpsell = $derived(Boolean(data.list && 'pickUpsell' in data && data.pickUpsell));
+const sorts = $derived(
+  visibleListSorts({ types: data.query.types, signedIn: data.user !== null, picks: picks || pickUpsell }).map((sort) =>
+    pickUpsell && isPickSort(sort.by) ? { ...sort, description: `${sort.description}. Upgrade to VIP to use it.` } : sort,
+  ),
+);
+const upsellSource = (by: string) => `watchlist-${by.replaceAll('_', '-')}`;
 const statsRead = $derived(data.list ? data.statsRead : null);
 // A longer list's stats count in the browser: the server renders the bar's shimmer, and effects only run here.
 const counting = createCountedListStats(() => statsRead);
@@ -689,6 +698,7 @@ const draggable = $derived(
   };
 
   const { track: trackSort } = useTrack(AnalyticsEvent.ListSort);
+  const { track: trackVipUpsell } = useTrack(AnalyticsEvent.VipUpsell);
 
   let noteCard = $state<ListItemCard | null>(null);
   let noteOpen = $state(false);
@@ -835,11 +845,17 @@ const draggable = $derived(
           <SortMenu
             sorts={sorts}
             current={data.sort.by}
-            href={(sort) => listHref(page.url, { sort: { by: sort.by, how: listSortHow(sort.by) } })}
-            onpick={(sort) => trackSort({ sortBy: sort.by, sortHow: listSortHow(sort.by) })} />
+            href={(sort) =>
+              pickUpsell && isPickSort(sort.by)
+                ? traktUrls.vipFor(upsellSource(sort.by))
+                : listHref(page.url, { sort: { by: sort.by, how: listSortHow(sort.by) } })}
+            onpick={(sort) =>
+              pickUpsell && isPickSort(sort.by)
+                ? trackVipUpsell({ source: upsellSource(sort.by) })
+                : trackSort({ sortBy: sort.by, sortHow: listSortHow(sort.by) })} />
         </Dropdown>
-        <!-- Flipped is away from the sort's own direction; Random has none. -->
-        <SortDirection joined descending={listSortHow(data.sort.by) === 'desc'} disabled={data.sort.by === 'random'}
+        <!-- Flipped is away from the sort's own direction; Random and the picks have none. -->
+        <SortDirection joined descending={listSortHow(data.sort.by) === 'desc'} disabled={!hasSortDirection(data.sort.by)}
           bind:flipped={
             () => data.sort.how !== listSortHow(data.sort.by),
             (next) => {
@@ -1056,7 +1072,7 @@ const draggable = $derived(
 </section>
 
   {#if ownerKind && owner}
-    {#if editing}<BuiltInListEditor kind={ownerKind} posters={listPosters} count={data.list?.itemCount}
+    {#if editing}<BuiltInListEditor kind={ownerKind} {picks} posters={listPosters} count={data.list?.itemCount}
   privacy={data.list ? listPrivacy(data.list) : undefined} allowComments={data.list?.allowComments}
         displayNumbers={data.list?.displayNumbers}
         description={savedDescription}

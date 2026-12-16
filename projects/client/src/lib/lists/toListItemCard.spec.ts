@@ -142,6 +142,16 @@ describe('toListItemCard', () => {
     expect(card(personRow, 'rank').sortFacts).toEqual({ title: 'Al Pacino', listedAt });
   });
 
+  it('should word Clean Up’s reasons, dropping ones og does not know', () => {
+    const reasons = [{ type: 'ended', status: 'canceled', seasons: 4 }, { type: 'mood' }, { type: 'age', years: 6 }];
+    const [flagged] = listItemRowsSchema.parse([
+      { type: 'show', show, ...listed, cleanup_reasons: reasons },
+    ]) as ListItemRow[];
+
+    expect(card(flagged, 'cleanup').cleanupReasons).toEqual(['Canceled after 4 seasons', 'On your list 6 years']);
+    expect(card(movieRow, 'cleanup')).not.toHaveProperty('cleanupReasons');
+  });
+
   it('should skip rows the schema cannot read', () => {
     expect(
       listItemRowsSchema.parse([

@@ -269,7 +269,8 @@ const sentiment = $derived({
   note="A movie's page as it opens: the title tags and ratings strip on the art, the poster rising into it, the section links (Sentiment ends in its verdict's icon, following the Sentiment demo's Verdict pick, and glides there), the links out ending in the share tile, the overview and the action stack. In a window shorter than the sidebar, it scrolls with the page until its last tool shows, then stays put. Each action works for a signed-in viewer, and a signed-in viewer's shared link carries their share code.">
   <FanartHeader image={noWayHome.fanart}>
     <SummaryTitle title={noWayHome.title} year={noWayHome.year} certification={noWayHome.certification}
-      links={[noWayHome.collection]} credits={noWayHome.credits} />
+      links={[noWayHome.collection]} credits={noWayHome.credits}
+      awards={{ count: null, text: 'Oscar nominee', won: false, wins: 0, nominations: 1, href: `${noWayHome.href}/awards` }} />
     {#snippet stats()}
       <RatingsStrip rating={{ value: noWayHome.rating, votes: noWayHome.votes, href: `${noWayHome.href}/stats` }}
         rateLabel="movie" {ratingTarget} external={noWayHome.external}

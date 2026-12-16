@@ -2,8 +2,8 @@
   The tag bar above a title on summaries and subpages: one glass bar in parts. First an optional page label ("Stats",
   "Comments") on a lighter wash, then the way up (a movie's collection, a season's show, an episode's show and
   season), each a block that fills the bar's height on hover, split by a slash that leans like a typed "/" and clips
-  each block's fill and click area to its side, then full-color tags: the episode type and Post Credits, "×2" for two
-  scenes.
+  each block's fill and click area to its side, then a title's awards (bronze for a win, gunmetal for nominations,
+  opening its awards page), then full-color tags: the episode type and Post Credits, "×2" for two scenes.
   Nothing renders without a part.
     <TitleTags links={[{ title: 'Ted Lasso', href: '/shows/ted-lasso' }, { title: 'Season 1', href }]} {type} {credits} />
 -->
@@ -11,6 +11,11 @@
 import Icon from '#lib/icons/Icon.svelte';
 import Tooltip from '#lib/components/tooltip/Tooltip.svelte';
 import { postCredits } from './postCredits.ts';
+import trophy from '#lib/icons/solid/trophy.svg?raw';
+import type { AwardPill } from '#lib/awards/toAwardPill.ts';
+import { AnalyticsEvent } from '#lib/analytics/AnalyticsEvent.ts';
+import { useTrack } from '#lib/analytics/useTrack.ts';
+import { formatCount } from '#lib/utils/formatCount.ts';
 
 interface Props {
   /** A gold part that leads the bar and catches the light once: a person's "70th birthday". */
@@ -26,17 +31,35 @@ interface Props {
   type?: { readonly text: string; readonly kind: string };
   /** The API's `during_credits` and `after_credits`. */
   credits?: { readonly duringCredits?: boolean | null; readonly afterCredits?: boolean | null };
+  /** A movie's or show's headline award and its awards page. */
+  awards?: AwardPill & { readonly href: string };
 }
 
-const { highlight, label, links = [], type, credits }: Props = $props();
+const { highlight, label, links = [], type, credits, awards }: Props = $props();
 const scenes = $derived(postCredits({ during: credits?.duringCredits, after: credits?.afterCredits }));
+const { track: trackAwards } = useTrack(AnalyticsEvent.Awards);
+// The totals only say more than the part when it doesn't already count every nomination: "2 Oscars" of 5, not "2
+// Emmy nominations" of 2.
+const totals = $derived(awards && awards.nominations !== (awards.count ?? 1));
 const slashed = (i: number) => ({ 'before-slash': i < links.length - 1, 'after-slash': i > 0 });
 </script>
+
+<!-- The awards part's totals, a line each with its number bold, the nominations in TipLines' gray under the wins:
+     "2 wins", "5 nominations". Left out when the part already says it all. -->
+{#snippet awardsTip()}
+  {#if awards}
+    <span class="tip-lines">
+      {#if awards.wins > 0}<span><b>{formatCount(awards.wins)}</b> {awards.wins === 1 ? 'win' : 'wins'}</span>{/if}
+      <span class={{ detail: awards.wins > 0 }}><b>{formatCount(awards.nominations)}</b>
+        {awards.nominations === 1 ? 'nomination' : 'nominations'}</span>
+    </span>
+  {/if}
+{/snippet}
 
 <!-- The links are canonical API slugs, and resolve() only takes literal routes. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
-{#if highlight || label || links.length > 0 || type || scenes}
+{#if highlight || label || links.length > 0 || awards || type || scenes}
   <div class="title-tags">
     {#if highlight}<span class="part highlight">{#if highlight.svg}<Icon svg={highlight.svg} />{/if}{highlight.text}</span>{/if}
     {#if label}<span class="part label">{label}</span>{/if}
@@ -51,6 +74,15 @@ const slashed = (i: number) => ({ 'before-slash': i < links.length - 1, 'after-s
           {/if}
         {/each}
       </span>
+    {/if}
+    {#if awards}
+      <Tooltip content={totals ? awardsTip : undefined}>
+        {#snippet trigger(tooltip)}
+          <a class={['part', 'awards', { nominee: !awards.won }]} href={awards.href} {...tooltip}
+            onclick={() => trackAwards({ source: 'chip' })}><Icon svg={trophy} />{#if
+              awards.count}<b>{awards.count}</b>{/if}{awards.text}</a>
+        {/snippet}
+      </Tooltip>
     {/if}
     {#if type}<span class="part tag" style:--tag="var(--episode-{type.kind})">{type.text}</span>{/if}
     {#if scenes}
@@ -203,6 +235,35 @@ a.link:is(:hover, :focus-visible) {
   );
 }
 
+.awards {
+  gap: var(--title-tags-awards-gap);
+  background-image: var(--title-tags-awards-fill);
+  color: var(--color-title-tags-awards-text);
+  font-weight: var(--font-weight-headings-heavy);
+  text-decoration: none;
+
+  &:is(:hover, :focus-visible) {
+    background-image: var(--title-tags-awards-hover);
+    color: var(--color-title-tags-awards-text);
+    outline: none;
+    text-decoration: none;
+  }
+}
+
+.nominee {
+  background-image: var(--title-tags-awards-nominee-fill);
+  color: var(--color-title-tags-awards-nominee-text);
+
+  & :global(svg) {
+    color: var(--color-title-tags-awards-nominee-icon);
+  }
+
+  &:is(:hover, :focus-visible) {
+    background-image: var(--title-tags-awards-nominee-hover);
+    color: var(--color-title-tags-awards-nominee-text);
+  }
+}
+
 .tag {
   background-color: var(--tag);
   color: var(--color-text-inverse);
@@ -213,6 +274,14 @@ a.link:is(:hover, :focus-visible) {
   --tag: var(--color-title-tags-credits-bg);
   color: var(--color-title-tags-credits-text);
   cursor: default;
+}
+
+.tip-lines {
+  display: grid;
+}
+
+.detail {
+  color: var(--color-tooltip-muted);
 }
 
 .count {

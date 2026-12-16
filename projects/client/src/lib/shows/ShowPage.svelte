@@ -53,6 +53,7 @@ const viewerProgress = createViewerShowProgress(() => ({
 const progress = $derived(viewerProgress.view);
 const recent = $derived(progress?.recent ?? show.recent);
 const parental = $derived({ page: `${show.href}/parental-guide`, guide: data.parentalGuide });
+const awards = $derived(data.awards ? { ...data.awards, href: `${show.href}/awards` } : undefined);
 // The GIF picker's header, in every comment box on the page.
 gifArtContext.set(() => show.fanart);
 const ratingTarget = $derived({ type: 'show' as const, id: show.id, title: show.fullTitle });
@@ -79,6 +80,7 @@ const sections = $derived([
   { label: 'Overview', href: '#overview' },
   { label: 'Stats', href: `${show.href}/stats`, page: true },
   { label: 'Parental Guide', href: `${show.href}/parental-guide`, page: true },
+  ...(awards ? [{ label: 'Awards', href: awards.href, page: true }] : []),
   { label: 'Activity', href: '#activity' },
   { label: 'Recent Episodes', href: '#recent-episodes' },
   ...(show.cast.length > 0 || show.guestStars.count > 0
@@ -118,7 +120,7 @@ const sections = $derived([
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
 <FanartHeader image={show.fanart} dropped={overlay.state('show', show.id).dropped}>
-  <SummaryTitle title={show.title} year={show.year} certification={show.certification} {parental} />
+  <SummaryTitle title={show.title} year={show.year} certification={show.certification} {awards} {parental} />
   {#snippet stats()}
     <RatingsStrip rating={show.rating} rateLabel="show" {ratingTarget} external={show.external} counts={show.counts}
       statsHref="{show.href}/stats" />

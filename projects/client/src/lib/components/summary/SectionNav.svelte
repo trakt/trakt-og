@@ -6,6 +6,7 @@
   import Icon from '#lib/icons/Icon.svelte';
   import arrowRightLong from '#lib/icons/regular/arrow-right-long.svg?raw';
   import { isPlainClick } from '#lib/utils/isPlainClick.ts';
+  import { formatCount } from '#lib/utils/formatCount.ts';
   import { trackSectionDrilldown } from '#lib/analytics/trackSectionDrilldown.ts';
   import { prefersReducedMotion } from 'svelte/motion';
 
@@ -19,6 +20,8 @@
   readonly page?: boolean;
     /** An icon at the link's far end, in a CSS color, its label for screen readers: the sentiment's verdict. */
   readonly icon?: { readonly svg: string; readonly color: string; readonly label: string };
+    /** A gray count tag at the link's far end, like the people pages' dropdowns: an awards page's ceremony. */
+  readonly count?: number;
   }
 
   interface Props {
@@ -117,10 +120,11 @@
         {#if section.page}
           <a class="section page" href={section.href}>{section.label}<span class="arrow"><Icon svg={arrowRightLong} /></span></a>
         {:else}
-          <a class={['section', { 'has-icon': section.icon }]} href={section.href}
+          <a class={['section', { 'has-icon': section.icon || section.count !== undefined }]} href={section.href}
             aria-current={section.href === current ? 'location' : undefined}
             onclick={(event) => jump(event, section.href)}>{section.label}{#if section.icon}<span
-                style:color={section.icon.color}><Icon svg={section.icon.svg} label={section.icon.label} fixedWidth /></span>{/if}</a>
+                style:color={section.icon.color}><Icon svg={section.icon.svg} label={section.icon.label} fixedWidth /></span>{/if}{#if
+              section.count !== undefined}<span class="count">{formatCount(section.count)}</span>{/if}</a>
         {/if}
         {#if section.more}
           <span class="more" {@attach section.more.drilldown ? trackSectionDrilldown({ source: section.more.drilldown }) : undefined}
@@ -195,6 +199,17 @@ ul {
       transition: none;
     }
   }
+
+/* The dropdowns' gray count tag. */
+.count {
+  padding: var(--space-menu-tag);
+  border-radius: var(--radius-tag);
+  background-color: var(--color-menu-tag-bg);
+  color: var(--color-menu-tag);
+  font-size: var(--font-size-small);
+  font-weight: normal;
+  line-height: var(--line-height-base);
+}
 
 .more {
   position: absolute;

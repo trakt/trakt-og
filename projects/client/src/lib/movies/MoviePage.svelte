@@ -51,6 +51,7 @@ const { data }: Props = $props();
 const movie = $derived(data.movie);
 const viewerNote = createViewerNote(() => data.privateNotes);
 const parental = $derived({ page: `${movie.href}/parental-guide`, guide: data.parentalGuide });
+const awards = $derived(data.awards ? { ...data.awards, href: `${movie.href}/awards` } : undefined);
 // The GIF picker's header, in every comment box on the page.
 gifArtContext.set(() => movie.fanart);
 const ratingTarget = $derived({ type: 'movie' as const, id: movie.id, title: movie.fullTitle });
@@ -67,6 +68,7 @@ const sections = $derived([
   { label: 'Overview', href: '#overview' },
   { label: 'Stats', href: `${movie.href}/stats`, page: true },
   { label: 'Parental Guide', href: `${movie.href}/parental-guide`, page: true },
+  ...(awards ? [{ label: 'Awards', href: awards.href, page: true }] : []),
   { label: 'Activity', href: '#activity' },
   ...(movie.cast.length > 0
     ? [{ label: 'People', href: '#people', more: { href: `${movie.href}/people`, text: 'All people', drilldown: 'social' } }]
@@ -105,6 +107,7 @@ const textLinks = $derived(movie.links.filter(({ icon }) => !icon));
     certification={movie.certification}
     links={movie.collection ? [movie.collection] : undefined}
     credits={movie.postCredits}
+    {awards}
     {parental}
   />
   {#snippet stats()}

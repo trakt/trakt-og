@@ -57,6 +57,7 @@ export const AnalyticsEvent = {
   Trailer: buildEventKey(MEDIA_ACTION_PREFIX, 'trailer'),
   Soundtrack: buildEventKey(MEDIA_ACTION_PREFIX, 'soundtrack'),
   StreamOn: buildEventKey(MEDIA_ACTION_PREFIX, 'stream-on'),
+  Awards: buildEventKey(MEDIA_ACTION_PREFIX, 'awards'),
   HideRecommendation: buildEventKey(MEDIA_ACTION_PREFIX, 'hide-recommendation'),
 
   Settings: buildEventKey(USER_ACTION_PREFIX, 'settings'),

@@ -102,6 +102,12 @@ export const designCatalog: readonly DesignGroup[] = [
         summary: "The title badge's guide lines and tooltip, and the parental guide page's levels and ratings by age.",
         source: 'parental',
       },
+      {
+        slug: 'awards',
+        title: 'Awards',
+        summary: "The tag bar's awards part, and the awards page's tiles, win boxes and nominations.",
+        source: 'awards',
+      },
     ],
   },
   {

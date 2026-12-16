@@ -3,7 +3,8 @@
   own account on an official list), the OG or EP tag as a
   darker red segment, and past one year a light gray segment with a black star and the year count. It sits after a name.
   The default size goes in headings; `pill`, `small` and `quiet` are the small size for comment headers, cards, list
-  rows and promotional lines, and only change the spacing around it. The tag and the years show tooltips on top. They
+  rows and promotional lines, and only change the spacing around it. `tiny` is smaller still, after a sort's name in a
+  menu row (the watchlist's VIP sorts): just "VIP" in a squarer pill, no logo and no space before it. The tag and the years show tooltips on top. They
   stay out of the tab order, since a label repeats on every comment and list row: the years are in the text, and the
   tag's full name is its description.
     <VipLabel badge={toVipBadge(user)} />
@@ -23,15 +24,17 @@ interface Props {
   small?: boolean;
   /** In a comment header, next to its outline tags. */
   quiet?: boolean;
+  /** After a sort's name in a menu row. */
+  tiny?: boolean;
 }
 
-const { badge, pill = false, small = false, quiet = false }: Props = $props();
+const { badge, pill = false, small = false, quiet = false, tiny = false }: Props = $props();
 const LABELS: Record<VipBadge['kind'], string> = { vip: 'VIP', director: 'Director', official: 'Official' };
 const years = $derived(badge.kind === 'vip' ? badge.years : null);
 </script>
 
-<span class={['label-vip', { compact: pill || small || quiet, pill, quiet }]}>
-  <span class="name"><span class="mark"><Icon svg={trakt} /></span>{LABELS[badge.kind]}</span>
+<span class={['label-vip', { compact: pill || small || quiet, pill, quiet, tiny }]}>
+  <span class="name">{#if !tiny}<span class="mark"><Icon svg={trakt} /></span>{/if}{LABELS[badge.kind]}</span>
   {#if badge.kind === 'vip' && badge.tag}
     {@const tag = badge.tag}
     <Tooltip text={tag.title}>
@@ -86,6 +89,13 @@ const years = $derived(badge.kind === 'vip' ? badge.years : null);
   &.quiet {
     margin-inline-start: 0;
   }
+
+  &.tiny {
+    block-size: var(--label-vip-height-tiny);
+    margin-inline-start: 0;
+    border-radius: var(--radius-label-vip-tiny);
+    font-size: var(--font-size-label-vip-tiny);
+  }
 }
 
 .name,
@@ -103,6 +113,10 @@ const years = $derived(badge.kind === 'vip' ? badge.years : null);
     gap: var(--label-vip-gap-small);
     padding: var(--label-vip-name-padding-small);
   }
+
+  .tiny & {
+    padding: var(--label-vip-name-padding-tiny);
+  }
 }
 
 /* Centered top to bottom, so the round logo keeps an even ring of red at any size. */
@@ -117,6 +131,7 @@ const years = $derived(badge.kind === 'vip' ? badge.years : null);
   .compact & {
     font-size: var(--label-vip-mark-small);
   }
+
 }
 
 .tag,

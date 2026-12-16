@@ -4,8 +4,11 @@ import type { SortHow } from './ListQuery.ts';
 /** A list type in OG's type dropdown and in the API's type path segment. */
 export type ListItemType = 'movie' | 'show' | 'season' | 'episode' | 'person';
 
-/** The list dialogs' sort field group. `site` and `votes` get a header over them, `mine` is signed-in only. */
-export type ListSortGroup = 'main' | 'site' | 'votes' | 'mine';
+/**
+ * The list dialogs' sort field group. `site` and `votes` get a header over them, `mine` is signed-in only, and `picks`
+ * is a VIP's own watchlist only.
+ */
+export type ListSortGroup = 'main' | 'site' | 'votes' | 'mine' | 'picks';
 
 export type ListItemSort = {
   readonly by: string;
@@ -20,6 +23,8 @@ export type ListItemSort = {
   readonly site?: SortSite;
   /** Its name under its site or group in the sort menu, without the site ("Votes" for IMDB Votes). */
   readonly short?: string;
+  /** What it does, in a tooltip on its sort menu row. */
+  readonly description?: string;
 };
 
 const ratedTypes: readonly ListItemType[] = ['movie', 'show', 'episode'];
@@ -107,14 +112,45 @@ export const listItemSorts: readonly ListItemSort[] = [
 ];
 
 /**
+ * The watchlist sorts only Trakt orders, for a VIP reading their own watchlist; anyone else gets Rank. Each has one
+ * order, so there's no direction to flip.
+ */
+export const watchlistPickSorts: readonly ListItemSort[] = [
+  { by: 'for_you', label: 'For You', group: 'picks', descending: true, description: 'Best match for your taste first' },
+  {
+    by: 'cleanup',
+    label: 'Clean Up',
+    group: 'picks',
+    descending: true,
+    description: 'Titles you may want to drop first',
+  },
+];
+
+export const isPickSort = (by: string) => watchlistPickSorts.some((sort) => sort.by === by);
+
+/** Any list sort by its key, the watchlist's picks included. */
+export const findListSort = (by: string) =>
+  listItemSorts.find((sort) => sort.by === by) ?? watchlistPickSorts.find((sort) => sort.by === by);
+
+/** A sort's name, or its key in words for one og doesn't know ("new_sort" reads "New Sort"). */
+export const listSortLabel = (by: string) =>
+  findListSort(by)?.label ??
+  by
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
+/** Random and the picks have one order, so their direction button is off. */
+export const hasSortDirection = (by: string) => by !== 'random' && !isPickSort(by);
+
+/**
  * OG's Popularity sorts by the same vote count as Trakt Votes, so the menu leaves it out, and old links, lists saved
  * with it as their default and the API's own defaults read as Trakt Votes.
  */
 export const canonicalSortBy = (by: string) => (by === 'popularity' ? 'votes' : by);
 
 /** The direction a sort starts in when it's picked. */
-export const listSortHow = (by: string): SortHow =>
-  listItemSorts.find((sort) => sort.by === by)?.descending ? 'desc' : 'asc';
+export const listSortHow = (by: string): SortHow => (findListSort(by)?.descending ? 'desc' : 'asc');
 
 /** A sort's direction, flipped or not from its own. */
 export const reverseHow = (by: string, flipped: boolean): SortHow => {

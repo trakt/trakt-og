@@ -40,7 +40,8 @@ import NotesDialog from '#lib/components/notes/NotesDialog.svelte';
 import PosterGrid from '#lib/components/media/PosterGrid.svelte';
 import SectionToolbar from '#lib/components/toolbar/SectionToolbar.svelte';
 import ListItemPoster from '#lib/lists/ListItemPoster.svelte';
-import { listItemSorts } from '#lib/lists/listItemSorts.ts';
+import { findListSort, listItemSorts, watchlistPickSorts } from '#lib/lists/listItemSorts.ts';
+import { cleanupReasonText } from '#lib/lists/cleanupReasonText.ts';
 import Dropdown from '#lib/components/dropdown/Dropdown.svelte';
 import SortLabel from '#lib/components/sort/SortLabel.svelte';
 import SortMenu from '#lib/components/sort/SortMenu.svelte';
@@ -83,6 +84,16 @@ const heat = card(3, 'Heat', 'heat-1995', {
 });
 const alien = card(4, 'Alien', 'alien-1979', { notes: longNotes });
 const aliens = card(5, 'Aliens', 'aliens-1986');
+// Clean Up's reasons box under the title; Alien keeps its notes pill beside them.
+const withReasons = (item: ListItemCard, ...reasons: Parameters<typeof cleanupReasonText>[0][]): ListItemCard => ({
+  ...item,
+  cleanupReasons: reasons.map(cleanupReasonText),
+});
+const flagged = [
+  withReasons(alien, { type: 'age', years: 6 }, { type: 'taste' }),
+  withReasons(heat, { type: 'rating', rating: 5.2 }),
+  aliens,
+];
 // The site sorts read the real movies' scores, so these carry their real Trakt ids.
 const scored = [heat, alien, aliens].map((item, i) => ({ ...item, id: [789, 295, 553][i] ?? item.id }));
 
@@ -127,6 +138,7 @@ const rowDrag = createDragReorder({
 let open = $state(false);
 let demoSort = $state('imdb_votes');
 let builtInOpen = $state(false);
+let builtInPicks = $state(false);
 const transferSource = toBuiltInListView({
   kind: 'watchlist',
   profile: { slug: 'og_tester', isPrivate: false },
@@ -176,7 +188,7 @@ const following = [{ slug: 'teodoro_2', name: 'Elsy Murphy (@teodoro_2)' }];
 <!-- The OG references are screenshots on og-shots, outside the app. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 <Specimen title="List picker"
-  note="The summary's list button (once listed, it reads On 3 lists over the names on one line, lists them in a tooltip on its left only when they don't fit, and its pencil tile manages them; both tooltips hide while the picker is open), then the new list and edit list dialogs, and a watchlist's edit dialog. Collaborator routes are Official-only, so another app's client ID edits without them.">
+  note="The summary's list button (once listed, it reads On 3 lists over the names on one line, lists them in a tooltip on its left only when they don't fit, and its pencil tile manages them; both tooltips hide while the picker is open), then the new list and edit list dialogs, and a watchlist's edit dialog. A VIP's watchlist offers For You and Clean Up as its default sort, which have one order, so the direction is off. Collaborator routes are Official-only, so another app's client ID edits without them.">
   <p>
     Local OG references: <a href="https://og-shots.trakt.tv/135/2d64380a-rails-add.png">Add list</a>,
     <a href="https://og-shots.trakt.tv/135/68548be2-rails-edit.png">Edit list</a> and
@@ -189,7 +201,8 @@ const following = [{ slug: 'teodoro_2', name: 'Elsy Murphy (@teodoro_2)' }];
     <DemoButton onclick={() => { mode = 'add'; open = true; }}>Preview add</DemoButton>
     <DemoButton onclick={() => { mode = 'edit'; open = true; }}>Preview edit</DemoButton>
     <DemoButton onclick={() => { mode = 'unavailable'; open = true; }}>Preview edit, no collaborators</DemoButton>
-    <DemoButton onclick={() => builtInOpen = true}>Preview watchlist edit</DemoButton>
+    <DemoButton onclick={() => { builtInPicks = false; builtInOpen = true; }}>Preview watchlist edit</DemoButton>
+    <DemoButton onclick={() => { builtInPicks = true; builtInOpen = true; }}>Preview VIP watchlist edit</DemoButton>
   </div>
 </Specimen>
 
@@ -281,11 +294,20 @@ const following = [{ slug: 'teodoro_2', name: 'Elsy Murphy (@teodoro_2)' }];
 </Specimen>
 
 <Specimen title="Sort menu"
-  note="The everyday sorts, then a row per site and one for My Data that open their sorts beside them: on hover, on a tap, or with Enter or the right arrow (the left arrow comes back). The row holding the picked sort turns red, and the trigger shows a site's sort as its logo and short name.">
+  note="On a VIP's own watchlist, For You and Clean Up head the menu with a VIP label, and hovering one shows what it does in a tooltip on its left. A non-VIP owner sees them too, linking to VIP in a new tab. Then the everyday sorts, then a row per site and one for My Data that open their sorts beside them: on hover, on a tap, or with Enter or the right arrow (the left arrow comes back). The row holding the picked sort turns red, and the trigger shows a site's sort as its logo and short name.">
   <Dropdown joined section="Sort">
-    {#snippet trigger()}<SortLabel sort={listItemSorts.find(({ by }) => by === demoSort)} />{/snippet}
-    <SortMenu sorts={listItemSorts} current={demoSort} onpick={(sort) => (demoSort = sort.by)} />
+    {#snippet trigger()}<SortLabel sort={findListSort(demoSort)} />{/snippet}
+    <SortMenu sorts={[...watchlistPickSorts, ...listItemSorts]} current={demoSort} onpick={(sort) => (demoSort = sort.by)} />
   </Dropdown>
+</Specimen>
+
+<Specimen title="Sorted by Clean Up"
+  note="A VIP's own watchlist sorted by Clean Up: up to two reasons each title may be worth dropping sit in a box under its title, and a title with none has no box. For You orders the list without a line.">
+  <PosterGrid>
+    {#each flagged as item (item.key)}
+      <ListItemPoster {item} sortBy="cleanup" rank={item.rank} {datePreferences} />
+    {/each}
+  </PosterGrid>
 </Specimen>
 
 <Specimen title="Sorted by a site"
@@ -457,8 +479,9 @@ const following = [{ slug: 'teodoro_2', name: 'Elsy Murphy (@teodoro_2)' }];
 
 <NotesDialog bind:open={notesOpen} bind:draft={notesDraft} item={notesItem.noteTitle} privacy="public"
   onsave={() => notesOpen = false} />
-<BuiltInListDialog bind:open={builtInOpen} kind="watchlist" count={12} busy={false} description={undefined}
-  sortBy="rank" sortHow="asc" onsave={() => builtInOpen = false} />
+<BuiltInListDialog bind:open={builtInOpen} kind="watchlist" picks={builtInPicks} count={12} busy={false}
+  description={undefined} sortBy={builtInPicks ? 'cleanup' : 'rank'} sortHow={builtInPicks ? 'desc' : 'asc'}
+  onsave={() => builtInOpen = false} />
 {#if smartOpen}
   <SmartListDialog bind:open={smartOpen} editing={smartMode === 'edit'} source="Trending shows" chips={smartChips}
     fanart={cover} atLimit={smartMode === 'limit'}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listItemSorts } from '../../lists/listItemSorts.ts';
+import { listItemSorts, watchlistPickSorts } from '../../lists/listItemSorts.ts';
 import { flyoutHolds, type SortMenuEntry, sortMenu, withTraktSorts } from './sortMenu.ts';
 
 const names = (section: readonly SortMenuEntry[]) =>
@@ -11,6 +11,17 @@ describe('util: sortMenu', () => {
       ['rank', 'added', 'title', 'released', 'runtime', 'random'],
       ['Trakt', 'IMDb', 'TMDB', 'Rotten Tomatoes', 'Metacritic'],
       ['My Data'],
+    ]);
+  });
+
+  it('should head the menu with a VIP’s picks', () => {
+    expect(
+      sortMenu([...watchlistPickSorts, ...listItemSorts])
+        .map(names)
+        .slice(0, 2),
+    ).toEqual([
+      ['for_you', 'cleanup'],
+      ['rank', 'added', 'title', 'released', 'runtime', 'random'],
     ]);
   });
 

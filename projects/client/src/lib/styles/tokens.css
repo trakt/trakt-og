@@ -465,6 +465,14 @@
   /* The stats bar */
   --list-stat-shimmer-percent-width: 28px; /* a percentage's place until the list's stats land */
   --list-stat-shimmer-runtime-width: 52px; /* the time to watch's, as wide as "2d 16h" */
+  /* Clean Up's reasons under a watchlist poster's title: an amber box, worth a look, as wide as its lines. */
+  --list-reasons-padding: 4px 8px;
+  --list-reasons-gap: 3px;
+  --radius-list-reasons: var(--radius-tag);
+  --color-list-reasons-bg: rgb(240 173 78 / 0.1); /* --brand-warning */
+  --color-list-reasons-border: rgb(240 173 78 / 0.4);
+  --color-list-reasons-text: light-dark(var(--state-warning-text), #e9d3ad);
+
   /* A list poster's notes: a glass pill centred over the bottom (the profile pills' glass), and a glass sheet that slides
      up the poster with the notes. Notes taller than the poster scroll, the bottom edge fading until the end. */
   --read-notes-pill-bottom: 10px;
@@ -1719,6 +1727,10 @@
   --label-vip-height-small: var(--comment-tag-height); /* in comment headers, cards and list rows */
   --font-size-label-vip: 16px; /* OG's label size */
   --font-size-label-vip-small: 11px;
+  --label-vip-height-tiny: 14px; /* after a sort's name in a menu row */
+  --font-size-label-vip-tiny: 10px;
+  --radius-label-vip-tiny: 3px;
+  --label-vip-name-padding-tiny: 0 4px;
   --label-vip-mark: 20px;
   --label-vip-mark-small: 14px;
   --label-vip-gap: 6px;

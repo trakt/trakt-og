@@ -26,4 +26,14 @@ describe('resolveListSort', () => {
       how: 'asc',
     });
   });
+
+  it('should take a pick only where Trakt orders by it, a VIP’s own watchlist', () => {
+    const saved = { by: 'cleanup', how: 'desc' } as const;
+    expect(resolveListSort({ query: {}, fallback: saved, picks: true })).toEqual(saved);
+    expect(resolveListSort({ query: {}, fallback: saved })).toEqual({ by: 'rank', how: 'desc' });
+    expect(resolveListSort({ query: { sortBy: 'for_you' }, fallback, picks: false })).toEqual({
+      by: 'rank',
+      how: 'desc',
+    });
+  });
 });

@@ -1,14 +1,23 @@
 <!--
   The list dialogs' default sort: a labelled sort dropdown, with the list page's flyouts, joined to its direction
   button. The trigger says the order in words in a pill after the sort ("Rank [first to last]"), so the direction icon
-  reads at a glance.
+  reads at a glance. `picks` offers a VIP's watchlist sorts, For You and Clean Up, which have one order each. A saved
+  sort the field doesn't offer still shows its name.
     <ListSortField bind:by bind:how />
 -->
 <script lang="ts">
 import FieldLabel from '#lib/components/dialog/FieldLabel.svelte';
 import Dropdown from '#lib/components/dropdown/Dropdown.svelte';
 import SortDirection from '#lib/components/dropdown/SortDirection.svelte';
-import { listItemSorts, listSortHow, reverseHow } from '#lib/lists/listItemSorts.ts';
+import {
+  findListSort,
+  hasSortDirection,
+  listItemSorts,
+  listSortHow,
+  listSortLabel,
+  reverseHow,
+  watchlistPickSorts,
+} from '#lib/lists/listItemSorts.ts';
 import SortMenu from '#lib/components/sort/SortMenu.svelte';
 import SortLabel from '#lib/components/sort/SortLabel.svelte';
 import { sortDirectionHint } from '#lib/lists/sortDirectionHint.ts';
@@ -16,13 +25,15 @@ import { sortDirectionHint } from '#lib/lists/sortDirectionHint.ts';
 interface Props {
   by: string;
   how: string;
+  /** A VIP's own watchlist: For You and Clean Up on top. */
+  picks?: boolean;
   disabled?: boolean;
 }
 
-let { by = $bindable(), how = $bindable(), disabled = false }: Props = $props();
+let { by = $bindable(), how = $bindable(), picks = false, disabled = false }: Props = $props();
 const id = $props.id();
 // The API saves every sort but the ones it can't order by itself.
-const sorts = listItemSorts.filter((sort) => !sort.browseOnly);
+const sorts = $derived([...(picks ? watchlistPickSorts : []), ...listItemSorts].filter((sort) => !sort.browseOnly));
 const hint = $derived(sortDirectionHint(by, how));
 </script>
 
@@ -30,14 +41,14 @@ const hint = $derived(sortDirectionHint(by, how));
   <FieldLabel text="Default sorting" id="{id}-label" />
   <span class="sort">
     <Dropdown joined block>
-      {#snippet trigger()}<SortLabel sort={listItemSorts.find((sort) => sort.by === by)} />{#if hint}<span class="hint">{hint}</span>{/if}{/snippet}
+      {#snippet trigger()}<SortLabel sort={findListSort(by)} fallback={listSortLabel(by)} />{#if hint}<span class="hint">{hint}</span>{/if}{/snippet}
       <SortMenu {sorts} current={by} onpick={(sort) => {
         by = sort.by;
         how = listSortHow(sort.by);
       }} />
     </Dropdown>
-    <!-- Flipped is away from the sort's own direction; Random has none. -->
-    <SortDirection joined descending={listSortHow(by) === 'desc'} disabled={disabled || by === 'random'}
+    <!-- Flipped is away from the sort's own direction; Random and the picks have none. -->
+    <SortDirection joined descending={listSortHow(by) === 'desc'} disabled={disabled || !hasSortDirection(by)}
       bind:flipped={() => how !== listSortHow(by), (flipped) => (how = reverseHow(by, flipped))} />
   </span>
 </div>

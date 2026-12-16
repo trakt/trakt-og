@@ -59,11 +59,23 @@ const person = z.object({
   ids: z.object({ trakt: z.number(), slug: z.string() }),
 });
 
+const cleanupReason = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('ended'), status: z.enum(['ended', 'canceled']), seasons: z.number() }),
+  z.object({ type: z.literal('rating'), rating: z.number() }),
+  z.object({ type: z.literal('taste') }),
+  z.object({ type: z.literal('age'), years: z.number() }),
+  z.object({ type: z.literal('runtime'), minutes: z.number() }),
+]);
+
+export type CleanupReason = z.infer<typeof cleanupReason>;
+
 const listed = {
   rank: z.number(),
   id: z.number(),
   listed_at: z.string(),
   notes: z.string().nullish(),
+  /** Why the watchlist's Clean Up sort flags it. A reason og doesn't know is dropped, not the row. */
+  cleanup_reasons: z.array(cleanupReason.nullable().catch(null)).nullish().catch(null),
 };
 
 const row = z.discriminatedUnion('type', [

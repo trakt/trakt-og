@@ -8,7 +8,10 @@ export type MenuSort = {
   readonly site?: SortSite;
   /** Its name under its site or group, without the site ("Votes" for IMDB Votes). */
   readonly short?: string;
+  /** `picks` heads the menu, VIP-labelled. */
   readonly group?: string;
+  /** What it does, in a tooltip: the picks have one. */
+  readonly description?: string;
 };
 
 /** A row of the sort menu that opens its sorts beside it. */
@@ -52,14 +55,16 @@ export const withTraktSorts = <S extends { readonly by: string; readonly label: 
 const flyout = <T extends MenuSort>(key: string, label: string, sorts: readonly T[]): SortMenuEntry<T>[] =>
   sorts.length > 0 ? [{ kind: 'flyout', flyout: { key, label, sorts } }] : [];
 
+const rows = <T extends MenuSort>(sorts: readonly T[]) =>
+  sorts.map((sort): SortMenuEntry<T> => ({ kind: 'sort', sort }));
+
 /**
- * A sort menu in sections, a rule between each: the everyday sorts, then one row per site and one for the viewer's
- * own data, each opening its sorts beside it. A row or section with no sorts is left out.
+ * A sort menu in sections, a rule between each: a VIP's picks, the everyday sorts, then one row per
+ * site and one for the viewer's own data, each opening its sorts beside it. A row or section with no sorts is left out.
  */
 export function sortMenu<T extends MenuSort>(sorts: readonly T[]): readonly (readonly SortMenuEntry<T>[])[] {
-  const main = sorts
-    .filter((sort) => !sort.site && sort.group !== 'mine')
-    .map((sort): SortMenuEntry<T> => ({ kind: 'sort', sort }));
+  const picks = rows(sorts.filter((sort) => sort.group === 'picks'));
+  const main = rows(sorts.filter((sort) => !sort.site && sort.group !== 'mine' && sort.group !== 'picks'));
   const sites = SORT_SITES.flatMap(([site, label]) =>
     flyout(
       site,
@@ -72,7 +77,7 @@ export function sortMenu<T extends MenuSort>(sorts: readonly T[]): readonly (rea
     'My Data',
     sorts.filter((sort) => sort.group === 'mine' && !sort.site),
   );
-  return [main, sites, mine].filter((section) => section.length > 0);
+  return [picks, main, sites, mine].filter((section) => section.length > 0);
 }
 
 /** The flyout holding the picked sort, so its row shows it's there. */

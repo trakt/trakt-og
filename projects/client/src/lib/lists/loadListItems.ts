@@ -102,6 +102,8 @@ type LoadListItemsParams = {
   ownerIsVip: boolean;
   /** A signed-in viewer's stats carry the ids the Watched and Collected percentages look up. */
   viewerSignedIn: boolean;
+  /** A VIP's own watchlist, which Trakt can order by the picks. */
+  picks?: boolean;
   datePreferences: DatePreferences;
 };
 
@@ -121,9 +123,10 @@ export async function loadListItems({
   needsToken,
   ownerIsVip,
   viewerSignedIn,
+  picks = false,
   datePreferences,
 }: LoadListItemsParams) {
-  const sort = resolveListSort({ query, fallback });
+  const sort = resolveListSort({ query, fallback, picks });
   // The worker answers these in rank order, so the page gets the whole list and the browser orders it.
   const sortInBrowser = Boolean(token) && isBrowserSort(sort.by);
   // The hides apply in the browser too, over the whole list in the page's sort, up to the stats bar's cap.
@@ -198,6 +201,7 @@ export async function loadListItems({
 
   return {
     sort,
+    picks,
     /** `cards` is the whole list in rank order, for the page to sort by the viewer's overlay. */
     sortInBrowser: wholeList && sortInBrowser,
     /** `cards` is the whole list, for the page to hide, sort and cut to its page. */

@@ -18,6 +18,8 @@ type Saved = { description?: string; sort_by: string; sort_how: string };
 
 interface Props {
   kind: BuiltInListKind;
+  /** A VIP's own watchlist: the default sort offers For You and Clean Up. */
+  picks?: boolean;
   /** The description, when the page knows it; left out, the dialog keeps the saved one unless it's edited. */
   description?: string;
   posters?: readonly string[];
@@ -30,7 +32,7 @@ interface Props {
   onsaved?: (saved: Saved) => void;
 }
 
-const { kind, description, posters, count, privacy, allowComments, displayNumbers, onclose, onsaved }: Props =
+const { kind, picks = false, description, posters, count, privacy, allowComments, displayNumbers, onclose, onsaved }: Props =
   $props();
 const request = (path: string, init?: Parameters<typeof rawApiFetch>[0]['init']) =>
   rawApiFetch({ fetch: viewerFetch(), path, init });
@@ -68,7 +70,7 @@ async function save(body: Saved) {
 </script>
 
 {#if defaults}
-  <BuiltInListDialog bind:open {kind} {busy} {description} {posters} {count} {privacy} {allowComments}
+  <BuiltInListDialog bind:open {kind} {picks} {busy} {description} {posters} {count} {privacy} {allowComments}
   {displayNumbers} sortBy={defaults.by}
   sortHow={defaults.how} onsave={save} onclose={onclose} />
 {:else}

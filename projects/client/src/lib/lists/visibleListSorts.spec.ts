@@ -21,4 +21,9 @@ describe('visibleListSorts', () => {
     expect(shows).not.toContain('metascore');
     expect(bys({ types: ['season'], signedIn: true })).not.toContain('imdb_rating');
   });
+
+  it('should put the picks first on a VIP’s own watchlist only', () => {
+    expect(bys({ types: [], signedIn: true, picks: true }).slice(0, 3)).toEqual(['for_you', 'cleanup', 'rank']);
+    expect(bys({ types: [], signedIn: true })).not.toContain('for_you');
+  });
 });

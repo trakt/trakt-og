@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalSortBy, listSortHow, reverseHow } from './listItemSorts.ts';
+import { canonicalSortBy, hasSortDirection, listSortHow, listSortLabel, reverseHow } from './listItemSorts.ts';
 
 describe('listSortHow', () => {
   it('should start dates, scores and votes newest or highest first', () => {
@@ -34,5 +34,19 @@ describe('canonicalSortBy', () => {
   it('should read OG’s Popularity as Trakt Votes, which sorts the same way', () => {
     expect(canonicalSortBy('popularity')).toBe('votes');
     expect(canonicalSortBy('imdb_votes')).toBe('imdb_votes');
+  });
+});
+
+describe('listSortLabel', () => {
+  it('should name every sort, the picks too, and put an unknown one’s key in words', () => {
+    expect(listSortLabel('imdb_rating')).toBe('IMDB Rating');
+    expect(listSortLabel('cleanup')).toBe('Clean Up');
+    expect(listSortLabel('most_loved')).toBe('Most Loved');
+  });
+});
+
+describe('hasSortDirection', () => {
+  it('should turn the direction off for Random and the picks, which have one order', () => {
+    expect(['rank', 'random', 'for_you', 'cleanup'].map(hasSortDirection)).toEqual([true, false, false, false]);
   });
 });

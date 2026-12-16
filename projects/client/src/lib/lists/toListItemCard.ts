@@ -8,6 +8,7 @@ import { episodeBadge } from '../users/profile/toProfileSummary.ts';
 import type { ListItemRow } from './listItemRowsSchema.ts';
 import { listItemRuntime } from './toListStats.ts';
 import { seasonName } from '../utils/seasonName.ts';
+import { cleanupReasonText } from './cleanupReasonText.ts';
 
 type Link = { readonly text: string; readonly href: string };
 /** The Trakt rating line: the heart, "72%" and the votes. */
@@ -40,6 +41,8 @@ export interface ListItemCard {
   readonly episodeBadge?: ReturnType<typeof episodeBadge>;
   /** OG's two lines under the title, `under_title` and `under_title2`. A blank one is a non-breaking space. */
   readonly lines: readonly [ListCardLine, ListCardLine];
+  /** Why the watchlist's Clean Up sort flags it, in words: up to two. */
+  readonly cleanupReasons?: readonly string[];
   /** The owner's notes on the item, markdown with emoji. */
   readonly notes?: string;
   /** The release date and status the release and airing hides read: a season or episode has no status. */
@@ -132,11 +135,13 @@ export function toListItemCard(row: ListItemRow, { sortBy, datePreferences, now 
   const known = (date: string | null | undefined) => (date ? out(date) : undefined);
   const rated = (rating: number | null | undefined, date: string | null | undefined) =>
     out(date) ? (rating ?? undefined) : undefined;
+  const cleanupReasons = (row.cleanup_reasons ?? []).flatMap((reason) => (reason ? [cleanupReasonText(reason)] : []));
   const base = {
     key: row.id,
     rank: row.rank,
     listRuntime: listItemRuntime(row),
     ...(row.notes?.trim() && { notes: row.notes.trim() }),
+    ...(cleanupReasons.length > 0 && { cleanupReasons }),
   };
   const sortFacts = (title: string, facts: Pick<Facts, 'releasedDate' | 'firstAired' | 'runtime'> = {}): SortFacts => {
     const at = facts.releasedDate ?? facts.firstAired;

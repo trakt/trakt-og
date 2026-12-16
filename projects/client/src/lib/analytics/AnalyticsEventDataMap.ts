@@ -260,6 +260,8 @@ export type AnalyticsEventDataMap = {
   [AnalyticsEvent.Trailer]: { slug: string };
   [AnalyticsEvent.Soundtrack]: SoundtrackType;
   [AnalyticsEvent.StreamOn]: StreamOnType;
+  // trakt-web's event; og opens the awards page only from the tag bar's chip.
+  [AnalyticsEvent.Awards]: { source: 'chip' };
   [AnalyticsEvent.HideRecommendation]: { type: MediaType };
 
   [AnalyticsEvent.Settings]: { settings: string };

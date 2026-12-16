@@ -9,6 +9,7 @@ const LINES = {
   Videos: (title: string) => `Trailers, teasers and clips for ${title}.`,
   'Release Dates': (title: string) => `Release dates for ${title} around the world.`,
   'Parental Guide': (title: string) => `The parental guide and age ratings around the world for ${title}.`,
+  Awards: (title: string) => `Oscars, Emmys, Golden Globes and other awards won by and nominated for ${title}.`,
   Comments: (title: string) => `Reviews and shouts about ${title} from the Trakt community.`,
   Seasons: (title: string) => `Every season of ${title}, with ratings and air dates.`,
   Episodes: (title: string) => `Every episode of ${title}, season by season.`,

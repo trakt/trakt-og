@@ -1830,6 +1830,15 @@
   --color-title-tags-credits-bg: #f2f2f2;
   --color-title-tags-credits-text: #111;
   --opacity-title-tags-count: 0.7;
+  /* The awards part: bronze with gold type for a win, gunmetal for nominations only. */
+  --title-tags-awards-gap: 6px; /* the trophy to "2 Oscars" */
+  --title-tags-awards-fill: linear-gradient(180deg, #6b4e12, #3d2b07);
+  --title-tags-awards-hover: linear-gradient(180deg, #82601a, #4c360b);
+  --color-title-tags-awards-text: #f5c451;
+  --title-tags-awards-nominee-fill: linear-gradient(180deg, #4a4a4a, #2b2b2b);
+  --title-tags-awards-nominee-hover: linear-gradient(180deg, #5a5a5a, #383838);
+  --color-title-tags-awards-nominee-text: #fff;
+  --color-title-tags-awards-nominee-icon: #bdbdbd;
 
   /* Sentiment: the summary's section above Comments, its boxes and verdict tag, and the sidebar link's verdict icon. */
   --color-sentiment-pro: var(--brand-success); /* the pros' up carets */
@@ -2239,6 +2248,45 @@
   --color-stats-tile-bg: light-dark(#f2f2f2, #262626);
   --color-stats-tile-hover: light-dark(#e2e2e2, #343434);
   --font-size-stats-tile-value: 28px;
+  /* A title's awards page: a section per ceremony, its years down the person credits' rail, a credit-style row per
+     award with a medal for its result and its people as pills. */
+  --color-award-won: light-dark(#8a5d00, #f5c451); /* a win's year mark, wins count and the hovered headshot's ring */
+  --color-award-nominee: light-dark(#8c8c8c, #6f6f6f);
+  --award-row-padding: var(--person-credit-row-padding);
+  --award-row-gap: var(--person-credit-row-gap);
+  --award-row-tags-gap: var(--person-credit-row-tags-gap); /* the category to its people */
+  --space-award-heading: 12px; /* a ceremony's name, its night and its tally */
+  --font-size-award-tally: 15px;
+  --award-year-padding: 14px; /* above and below a ceremony's year, inside its rule */
+  --award-person-gap: 8px;
+  --award-person-padding: 3px 12px 3px 3px; /* round at the headshot's end, roomier after the name */
+  --award-person-name-gap: 8px;
+  --award-person-headshot: 26px;
+  --award-person-ring: 1.5px; /* a winner's gold ring */
+  --radius-award-person: 999px;
+  --font-size-award-person: 13px;
+  --color-award-person-hover: light-dark(#e2e2e2, #343434);
+  --award-medal-width: var(--person-credit-row-poster-width);
+  --radius-award-medal: var(--radius-person-credit-row-poster);
+  --award-medal-gap: 4px; /* the ceremony's icon to "Won" */
+  --award-medal-padding: 5px; /* "Nominee" and "Pending" off the medal's sides */
+  --font-size-award-medal-icon: 22px;
+  --font-size-award-medal-result: 8px;
+  --font-size-award-medal-won: 12px;
+  --letter-spacing-award-medal-result: 0.02em;
+  --award-medal-shine-delay: 0.4s;
+  /* A win's medal: gold and white specks, and a fleck of the brand red, scattered over its glow. */
+  --award-medal-confetti:
+    radial-gradient(circle at 16% 12%, #f5c451 0 1.5px, transparent 2px),
+    radial-gradient(circle at 82% 18%, #fff3c4 0 1px, transparent 1.5px),
+    radial-gradient(circle at 64% 8%, #ed1c24 0 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 52%, #f5c451 0 1px, transparent 1.5px),
+    radial-gradient(circle at 10% 58%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 24% 88%, #ffd27a 0 1.5px, transparent 2px),
+    radial-gradient(circle at 78% 90%, #f5c451 0 1.5px, transparent 2px);
+  --award-medal-won-glow: radial-gradient(circle at 50% 35%, rgb(245 196 81 / 0.38), transparent 65%);
+  --color-award-medal-won-line: rgb(245 196 81 / 0.55);
+  --award-headshot-gap: 6px;
   /* The parental guide page's ratings by age: a box per age, the origin country's ringed in its red. */
   --certification-group-min: 200px; /* four across the page's column, gutters between, so names don't wrap */
   --space-certification-group: 12px;

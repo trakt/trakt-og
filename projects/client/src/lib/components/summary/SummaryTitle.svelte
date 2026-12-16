@@ -1,6 +1,6 @@
 <!--
-  The title block pinned to the bottom of a summary's fanart: the tag bar above (a movie's collection and post-credits
-  scenes, a season's show), then the h1 with the year in a lighter span and the certification. A movie's or show's
+  The title block pinned to the bottom of a summary's fanart: the tag bar above (a movie's collection, a title's awards
+  and post-credits scenes, a season's show), then the h1 with the year in a lighter span and the certification. A movie's or show's
   `parental` links the rating to its parental guide page and, with a guide, adds the badge's guide half.
   Render it as FanartHeader's children.
 -->
@@ -19,17 +19,19 @@ interface Props {
   links?: ComponentProps<typeof TitleTags>['links'];
   /** The API's `during_credits` and `after_credits`. */
   credits?: ComponentProps<typeof TitleTags>['credits'];
+  /** A movie's or show's headline award, linking to its awards page. */
+  awards?: ComponentProps<typeof TitleTags>['awards'];
   /** The tag bar's gold lead: a person's birthday. */
   highlight?: ComponentProps<typeof TitleTags>['highlight'];
   /** A movie's or show's parental guide page and its guide, empty without one. */
   parental?: { readonly page: string; readonly guide: ParentalGuide };
 }
 
-const { title, year, certification, links, credits, highlight, parental }: Props = $props();
+const { title, year, certification, links, credits, awards, highlight, parental }: Props = $props();
 </script>
 
 <div class="summary-title">
-  <TitleTags {highlight} {links} {credits} />
+  <TitleTags {highlight} {links} {awards} {credits} />
   <h1>
     {title}
     {#if year}<span class="year">{year}</span>{/if}

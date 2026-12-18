@@ -177,18 +177,18 @@ $effect(() => {
 });
 
 // It opens on its preferred side, then flips once if it runs off the screen there, and above or below, slides back
-// inside the page's edges. Shut, it goes back. Focused as a popover it opened closes, it waits a frame for that to
-// finish.
+// inside the page's edges. Shut, by us or by the browser, it goes back, so the next opening measures from where it
+// starts. Focused as a popover it opened closes, it waits a frame for that to finish.
 $effect(() => {
   void retry;
   if (!tip || !anchor) return;
-  if (status.open === tip.matches(':popover-open')) return;
   if (!status.open) {
     tip.hidePopover();
     side = undefined;
     nudge = undefined;
     return;
   }
+  if (tip.matches(':popover-open')) return;
   if (!tryShowPopover(tip, anchor)) {
     requestAnimationFrame(() => retry++);
     return;
